@@ -214,7 +214,7 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
     }
   })
 
-  it('renders all 27 showcase routes cleanly in WeChat DevTools WebView simulator with zero runtime exceptions', async () => {
+  it('renders all 35 showcase routes cleanly in WeChat DevTools WebView simulator with zero runtime exceptions', async () => {
     const mp = await ensureWebviewMiniProgram()
 
     const sysInfo = (await mp.systemInfo()) as { SDKVersion?: string }
@@ -224,7 +224,7 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
     const appConfig = JSON.parse(await readFile(join(tempProjectDir, 'app.json'), 'utf8')) as {
       pages: string[]
     }
-    expect(appConfig.pages).toHaveLength(27)
+    expect(appConfig.pages).toHaveLength(35)
 
     for (const route of appConfig.pages) {
       const page = await reLaunchFast(mp, route)
@@ -481,6 +481,66 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
     expect(runtimeExceptions).toEqual([])
   }, 45000)
 
+  it('verifies Wave 2 Form 3-level relations + useTemplateRef validate(), Select action sheet, Result, and List/ListItem', async () => {
+    const mp = await ensureWebviewMiniProgram()
+
+    const formPage = await reLaunchFast(mp, 'pages/form')
+    await formPage.waitFor(250)
+    expect(await formPage.data('validationSummary')).toBe('待校验')
+
+    const formButtons = await queryAll(formPage, 'n-button')
+    expect(formButtons.length).toBeGreaterThanOrEqual(3)
+    await (await formButtons[0]!.$('.fmp-ui-button'))!.tap()
+    await formPage.waitFor(250)
+    expect(String(await formPage.data('validationSummary'))).toContain('未通过：请输入至少 2 个字符的应用名称')
+
+    const formInputHost = (await formPage.$('n-input')) as CustomComponentElement | null
+    expect(formInputHost).not.toBeNull()
+    expect(await formInputHost!.data('mergedStatus')).toBe('error')
+
+    await (await formButtons[2]!.$('.fmp-ui-button'))!.tap()
+    await formPage.waitFor(200)
+    expect(await formPage.data('formDisabled')).toBe(true)
+    expect(await formInputHost!.data('isDisabled')).toBe(true)
+
+    await (await formButtons[2]!.$('.fmp-ui-button'))!.tap()
+    await (await formButtons[1]!.$('.fmp-ui-button'))!.tap()
+    await formPage.waitFor(200)
+    expect(await formInputHost!.data('mergedStatus')).toBe('')
+
+    const selectPage = await reLaunchFast(mp, 'pages/select')
+    await selectPage.waitFor(200)
+    expect(await selectPage.data('engine')).toBe('skyline')
+    const selectHosts = (await queryAll(selectPage, 'n-select')) as CustomComponentElement[]
+    expect(selectHosts).toHaveLength(3)
+    const clearBtn = await selectHosts[0]!.$('.fmp-ui-select__clear')
+    expect(clearBtn).not.toBeNull()
+    await clearBtn!.tap()
+    await selectPage.waitFor(200)
+    expect((await selectPage.data('engine')) ?? null).toBeNull()
+    expect(await (await selectPage.$('.demo-result'))!.text()).toContain('引擎：未选')
+
+    const listPage = await reLaunchFast(mp, 'pages/list')
+    await listPage.waitFor(200)
+    const listItems = await queryAll(listPage, 'n-list-item')
+    expect(listItems).toHaveLength(3)
+    await (await listItems[1]!.$('.fmp-ui-list-item'))!.tap()
+    await listPage.waitFor(200)
+    expect(await listPage.data('lastClicked')).toBe('Skyline')
+    await (await listItems[2]!.$('.fmp-ui-list-item'))!.tap()
+    await listPage.waitFor(150)
+    expect(await listPage.data('lastClicked')).toBe('Skyline')
+
+    const resultPage = await reLaunchFast(mp, 'pages/result')
+    await resultPage.waitFor(200)
+    const resultBtns = await queryAll(resultPage, 'n-button')
+    await (await resultBtns[2]!.$('.fmp-ui-button'))!.tap()
+    await resultPage.waitFor(200)
+    expect(await resultPage.data('currentStatus')).toBe('404')
+
+    expect(runtimeExceptions).toEqual([])
+  }, 60000)
+
   it('renders and executes interactive components cleanly under Skyline / glass-easel engine via official wechatide skill CLI', async () => {
     await closeProjectCleanly(miniProgram, tempProjectDir)
     miniProgram = undefined
@@ -563,6 +623,13 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
       for (const route of [
         'pages/button',
         'pages/nav-bar',
+        'pages/form',
+        'pages/form-item',
+        'pages/select',
+        'pages/slider',
+        'pages/drawer',
+        'pages/result',
+        'pages/list',
         'pages/rate',
         'pages/input-number',
         'pages/collapse',
@@ -587,7 +654,7 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
         expect(info.currentPage?.path).toBe(route)
         if (
           screenshotDir &&
-          ['pages/button', 'pages/spin', 'pages/rate', 'pages/collapse', 'pages/nav-bar'].includes(route)
+          ['pages/form', 'pages/select', 'pages/result', 'pages/list', 'pages/nav-bar'].includes(route)
         ) {
           const shotName = route.replace(/^pages\//, '').replaceAll('/', '-') + '.jpg'
           runWechatIde([

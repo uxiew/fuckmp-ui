@@ -1,0 +1,264 @@
+--- WXML ---
+<wxs module="fmpBindings">
+function isArray(value) { return value && value.constructor === 'Array'; }
+function pairs(value) {
+  var text = JSON.stringify(value);
+  var out = [];
+  var depth = 0;
+  var start = -1;
+  var key = true;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (start !== -1) {
+      if (ch.charCodeAt(0) === 92) i++;
+      else if (ch === '"') {
+        if (depth === 1 && key) {
+          var name = JSON.parse(text.slice(start, i + 1));
+          out.push([name, value[name]]);
+          key = false;
+        }
+        start = -1;
+      }
+    } else if (ch === '"') start = i;
+    else if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') depth--;
+    else if (ch === ',' && depth === 1) key = true;
+  }
+  return out;
+}
+function classes(value, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (typeof value === 'string') return value.trim();
+  if (!value || typeof value !== 'object') return '';
+  var out = [];
+  var i;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (i = 0; i < value.length; i++) {
+      var entry = classes(value[i], kind === 1);
+      if (entry) out.push(entry);
+    }
+  } else {
+    var entries = kind === 2 ? value : pairs(value);
+    for (i = 0; i < entries.length; i++) if (entries[i] && entries[i][1]) out.push(entries[i][0]);
+  }
+  return out.join(' ').trim();
+}
+
+module.exports = { classes: classes };
+</wxs>
+<view class="{{'fmp-ui-result' + ' ' + (fmpBindings.classes([0, ('fmp-ui-result--' + size)], true))}} fmp-scope-SCOPE"><view class="fmp-ui-result__icon-wrap fmp-scope-SCOPE"><block><block wx:if="{{fmpSlotPresence.s_69636f6e}}"><slot name="icon"></slot></block><block wx:else><view class="{{'fmp-ui-result__badge' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-result__badge--' + tone)], [2, [['fmp-ui-result__badge--code', isHttpCode]]]]], true))}} fmp-scope-SCOPE"><text class="fmp-ui-result__glyph fmp-scope-SCOPE">{{glyphText}}</text></view></block></block></view><text wx:if="{{title}}" class="fmp-ui-result__title fmp-scope-SCOPE">{{title}}</text><text wx:if="{{description}}" class="fmp-ui-result__desc fmp-scope-SCOPE">{{description}}</text><view class="fmp-ui-result__body fmp-scope-SCOPE"><slot></slot></view><view class="fmp-ui-result__footer fmp-scope-SCOPE"><slot name="footer"></slot></view></view>
+
+--- WXSS ---
+:host { display: block; width: 100%; }
+.fmp-ui-result.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+}
+.fmp-ui-result--small.fmp-scope-SCOPE {
+  padding: 16px 12px;
+}
+.fmp-ui-result--large.fmp-scope-SCOPE {
+  padding: 32px 20px;
+}
+.fmp-ui-result__icon-wrap.fmp-scope-SCOPE {
+  margin-bottom: 14px;
+}
+.fmp-ui-result__badge.fmp-scope-SCOPE {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  color: #fff;
+}
+.fmp-ui-result--small .fmp-ui-result__badge.fmp-scope-SCOPE {
+  width: 44px;
+  height: 44px;
+}
+.fmp-ui-result--large .fmp-ui-result__badge.fmp-scope-SCOPE {
+  width: 68px;
+  height: 68px;
+}
+.fmp-ui-result__badge--code.fmp-scope-SCOPE {
+  width: auto;
+  min-width: 72px;
+  padding: 0 18px;
+}
+.fmp-ui-result__badge--success.fmp-scope-SCOPE {
+  background: var(--fmp-ui-success-color, #18a058);
+}
+.fmp-ui-result__badge--info.fmp-scope-SCOPE {
+  background: var(--fmp-ui-info-color, #2080f0);
+}
+.fmp-ui-result__badge--warning.fmp-scope-SCOPE {
+  background: var(--fmp-ui-warning-color, #f0a020);
+}
+.fmp-ui-result__badge--error.fmp-scope-SCOPE {
+  background: var(--fmp-ui-error-color, #d03050);
+}
+.fmp-ui-result__glyph.fmp-scope-SCOPE {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+}
+.fmp-ui-result--small .fmp-ui-result__glyph.fmp-scope-SCOPE {
+  font-size: 20px;
+}
+.fmp-ui-result__badge--code .fmp-ui-result__glyph.fmp-scope-SCOPE {
+  font-size: 20px;
+  letter-spacing: 1px;
+}
+.fmp-ui-result__title.fmp-scope-SCOPE {
+  font-size: 17px;
+  font-weight: 600;
+  color: rgb(31, 34, 37);
+  margin-bottom: 6px;
+}
+.fmp-ui-result--small .fmp-ui-result__title.fmp-scope-SCOPE {
+  font-size: 15px;
+}
+.fmp-ui-result--large .fmp-ui-result__title.fmp-scope-SCOPE {
+  font-size: 20px;
+}
+.fmp-ui-result__desc.fmp-scope-SCOPE {
+  font-size: 13px;
+  line-height: 1.6;
+  color: rgb(118, 124, 130);
+}
+.fmp-ui-result__body.fmp-scope-SCOPE {
+  margin-top: 8px;
+}
+.fmp-ui-result__footer.fmp-scope-SCOPE {
+  margin-top: 16px;
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "apply-shared"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: function() {
+            return {};
+          },
+    properties: {
+      status: {
+        type: String,
+        value: "info"
+      },
+      title: {
+        type: String,
+        value: ""
+      },
+      description: {
+        type: String,
+        value: ""
+      },
+      size: {
+        type: String,
+        value: "medium"
+      },
+      fmpSlotPresence: {
+        type: Object,
+        value: {}
+      }
+    },
+    methods: {
+      _computed_isHttpCode: function() {
+    return this.properties.status === '404' || this.properties.status === '403' || this.properties.status === '500'
+  },
+      _computed_tone: function() {
+    if (this.properties.status === 'success') return 'success';
+  if (this.properties.status === 'warning' || this.properties.status === '403') return 'warning';
+  if (this.properties.status === 'error' || this.properties.status === '500') return 'error';
+  return 'info';
+  },
+      _computed_glyphText: function() {
+    if (this.properties.status === 'success') return '✓';
+  if (this.properties.status === 'warning') return '!';
+  if (this.properties.status === 'error') return '×';
+  if (this.properties.status === 'info') return 'i';
+  return this.properties.status;
+  },
+      _updateComputed: function(changes) {
+    const table = [["isHttpCode",["status"]],["tone",["status"]],["glyphText",["status"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  }
+    },
+    observers: {
+      status: function() {
+    if (this.__computedReady) this._updateComputed(["status"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    options: {
+      multipleSlots: true
+    },
+    _reactiveVariables: [{
+        name: "isHttpCode",
+        type: "computed",
+        initialValue: function() { return this.properties.status === '404' || this.properties.status === '403' || this.properties.status === '500' }
+      }, {
+        name: "tone",
+        type: "computed",
+        initialValue: function() {
+  if (this.properties.status === 'success') return 'success';
+  if (this.properties.status === 'warning' || this.properties.status === '403') return 'warning';
+  if (this.properties.status === 'error' || this.properties.status === '500') return 'error';
+  return 'info';
+}
+      }, {
+        name: "glyphText",
+        type: "computed",
+        initialValue: function() {
+  if (this.properties.status === 'success') return '✓';
+  if (this.properties.status === 'warning') return '!';
+  if (this.properties.status === 'error') return '×';
+  if (this.properties.status === 'info') return 'i';
+  return this.properties.status;
+}
+      }]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

@@ -1,0 +1,156 @@
+--- WXML ---
+<view class="{{'fmp-ui-list' + ' ' + (bordered ? 'fmp-ui-list--bordered' : '')}} fmp-scope-SCOPE"><view class="fmp-ui-list__header fmp-scope-SCOPE"><slot name="header"></slot></view><view class="fmp-ui-list__items fmp-scope-SCOPE"><slot></slot></view><view class="fmp-ui-list__footer fmp-scope-SCOPE"><slot name="footer"></slot></view></view>
+
+--- WXSS ---
+:host { display: block; width: 100%; }
+.fmp-ui-list.fmp-scope-SCOPE {
+  box-sizing: border-box;
+  width: 100%;
+  background: var(--fmp-ui-surface, #fff);
+  color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+}
+.fmp-ui-list--bordered.fmp-scope-SCOPE {
+  border: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
+  border-radius: var(--fmp-ui-radius, 6px);
+  overflow: hidden;
+}
+.fmp-ui-list__header.fmp-scope-SCOPE:empty, .fmp-ui-list__footer.fmp-scope-SCOPE:empty {
+  display: none;
+}
+.fmp-ui-list__header.fmp-scope-SCOPE {
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgb(118, 124, 130);
+  border-bottom: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
+}
+.fmp-ui-list__footer.fmp-scope-SCOPE {
+  padding: 10px 14px;
+  font-size: 12px;
+  color: rgb(118, 124, 130);
+  background: rgb(250, 250, 252);
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "apply-shared"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: {
+    fmpProvide_k_fmp_2d_ui_2d_list: null
+  },
+    properties: {
+      bordered: {
+        type: Boolean,
+        value: false
+      },
+      hoverable: {
+        type: Boolean,
+        value: false
+      },
+      clickable: {
+        type: Boolean,
+        value: false
+      },
+      showDivider: {
+        type: Boolean,
+        value: true
+      }
+    },
+    methods: {
+      _fmpReadProvide: function(key) {
+  switch (key) {
+    case "k_fmp_2d_ui_2d_list": return __fmpComposition.providedObject({ "hoverable": __fmpComposition.providedRef(this, "_fmpProvide"), "clickable": __fmpComposition.providedRef(this, "_fmpProvide2"), "showDivider": __fmpComposition.providedRef(this, "_fmpProvide3") });
+  }
+  return undefined;
+},
+      _computed__fmpProvide: function() {
+    return Boolean(this.properties.hoverable)
+  },
+      _computed__fmpProvide2: function() {
+    return Boolean(this.properties.clickable)
+  },
+      _computed__fmpProvide3: function() {
+    return this.properties.showDivider !== false
+  },
+      _updateComputed: function(changes) {
+    const table = [["_fmpProvide",["hoverable"]],["_fmpProvide2",["clickable"]],["_fmpProvide3",["showDivider"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  }
+    },
+    observers: {
+      hoverable: function() {
+    if (this.__computedReady) this._updateComputed(["hoverable"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      clickable: function() {
+    if (this.__computedReady) this._updateComputed(["clickable"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      showDivider: function() {
+    if (this.__computedReady) this._updateComputed(["showDivider"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    lifetimes: {
+      attached: function() {
+    __fmpComposition.registerProviderTokens(this, ["fmpProvide_k_fmp_2d_ui_2d_list"]);
+  },
+      detached: function() {
+    __fmpComposition.unregisterProvides(this, ["fmpProvide_k_fmp_2d_ui_2d_list"]);
+  }
+    },
+    options: {
+      multipleSlots: true
+    },
+    _reactiveVariables: [{
+        name: "_fmpProvide",
+        type: "computed",
+        initialValue: function() { return Boolean(this.properties.hoverable) }
+      }, {
+        name: "_fmpProvide2",
+        type: "computed",
+        initialValue: function() { return Boolean(this.properties.clickable) }
+      }, {
+        name: "_fmpProvide3",
+        type: "computed",
+        initialValue: function() { return this.properties.showDivider !== false }
+      }],
+    _fmpProvideKeys: ["k_fmp_2d_ui_2d_list"]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

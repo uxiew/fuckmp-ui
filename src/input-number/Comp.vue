@@ -1,17 +1,17 @@
 <template fmp-mode="native">
   <view class="fmp-ui-input-number" :class="[
-    'fmp-ui-input-number--' + props.size,
+    'fmp-ui-input-number--' + mergedSize,
     {
-      'fmp-ui-input-number--focused': focused && !props.disabled,
-      'fmp-ui-input-number--disabled': props.disabled,
-      'fmp-ui-input-number--success': props.status === 'success',
-      'fmp-ui-input-number--warning': props.status === 'warning',
-      'fmp-ui-input-number--error': props.status === 'error'
+      'fmp-ui-input-number--focused': focused && !isDisabled,
+      'fmp-ui-input-number--disabled': isDisabled,
+      'fmp-ui-input-number--success': mergedStatus === 'success',
+      'fmp-ui-input-number--warning': mergedStatus === 'warning',
+      'fmp-ui-input-number--error': mergedStatus === 'error'
     }
   ]">
     <view class="fmp-ui-input-number__prefix"><slot name="prefix" /></view>
     <input class="fmp-ui-input-number__field" type="digit" :value="displayValue"
-      :placeholder="props.placeholder" :disabled="props.disabled || props.readonly"
+      :placeholder="props.placeholder" :disabled="isDisabled || props.readonly"
       @input="onInput" @focus="onFocus" @blur="onBlur" />
     <view class="fmp-ui-input-number__suffix"><slot name="suffix" /></view>
     <view v-if="props.showButton" class="fmp-ui-input-number__controls">
@@ -28,8 +28,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import type { InputNumberProps } from './types'
+import { computed, inject, ref } from 'vue'
+import type { FormItemContext } from '../form-item/types'
+import type { InputNumberProps, InputNumberSize } from './types'
 
 defineOptions({ name: 'NInputNumber' })
 
@@ -38,7 +39,6 @@ const props = withDefaults(defineProps<InputNumberProps>(), {
   max: 9007199254740991,
   step: 1,
   precision: -1,
-  size: 'medium',
   disabled: false,
   readonly: false,
   showButton: true,
@@ -47,10 +47,15 @@ const props = withDefaults(defineProps<InputNumberProps>(), {
 
 const value = defineModel<number>('value', { default: 0 })
 const emit = defineEmits<{ focus: []; blur: [] }>()
+const formItem = inject<FormItemContext | null>('fmp-ui-form-item', null)
 
 const focused = ref(false)
 const draft = ref('')
 const hasDraft = ref(false)
+
+const isDisabled = computed(() => Boolean(props.disabled) || (formItem ? formItem.disabled.value : false))
+const mergedSize = computed<InputNumberSize>(() => props.size || (formItem ? formItem.size.value : 'medium') || 'medium')
+const mergedStatus = computed(() => props.status || (formItem ? formItem.status.value : ''))
 
 const effectivePrecision = computed(() => {
   if (props.precision >= 0) return Math.min(12, Math.floor(props.precision))
@@ -66,8 +71,8 @@ const formattedValue = computed(() => {
 
 const displayValue = computed(() => (hasDraft.value ? draft.value : formattedValue.value))
 
-const canDecrease = computed(() => !props.disabled && !props.readonly && value.value > props.min)
-const canIncrease = computed(() => !props.disabled && !props.readonly && value.value < props.max)
+const canDecrease = computed(() => !isDisabled.value && !props.readonly && value.value > props.min)
+const canIncrease = computed(() => !isDisabled.value && !props.readonly && value.value < props.max)
 
 function normalizeNumber(raw: number): number {
   const factor = Math.pow(10, effectivePrecision.value)
@@ -82,6 +87,7 @@ function decrease() {
   const stepVal = props.step > 0 ? props.step : 1
   hasDraft.value = false
   value.value = normalizeNumber(value.value - stepVal)
+  if (formItem) formItem.notifyChange()
 }
 
 function increase() {
@@ -89,6 +95,7 @@ function increase() {
   const stepVal = props.step > 0 ? props.step : 1
   hasDraft.value = false
   value.value = normalizeNumber(value.value + stepVal)
+  if (formItem) formItem.notifyChange()
 }
 
 function onInput(event: Event | { detail: { value: string } }) {
@@ -104,11 +111,12 @@ function onInput(event: Event | { detail: { value: string } }) {
   const parsed = Number(text)
   if (text.trim() !== '' && text !== '-' && !text.endsWith('.') && Number.isFinite(parsed)) {
     value.value = normalizeNumber(parsed)
+    if (formItem) formItem.notifyChange()
   }
 }
 
 function onFocus() {
-  if (props.disabled) return
+  if (isDisabled.value) return
   focused.value = true
   emit('focus')
 }
@@ -126,6 +134,7 @@ function onBlur() {
     draft.value = ''
   }
   emit('blur')
+  if (formItem) formItem.notifyBlur()
 }
 </script>
 

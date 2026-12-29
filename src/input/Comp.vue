@@ -1,24 +1,24 @@
 <template fmp-mode="native">
   <view class="fmp-ui-input-frame" :class="[
-    'fmp-ui-input-frame--' + props.size,
+    'fmp-ui-input-frame--' + mergedSize,
     {
-      'fmp-ui-input-frame--focused': focused && !props.disabled,
+      'fmp-ui-input-frame--focused': focused && !isDisabled,
       'fmp-ui-input-frame--with-clear': showClear,
       'fmp-ui-input-frame--round': props.round,
-      'fmp-ui-input-frame--disabled': props.disabled,
+      'fmp-ui-input-frame--disabled': isDisabled,
       'fmp-ui-input-frame--textarea': props.type === 'textarea',
-      'fmp-ui-input-frame--warning': props.status === 'warning',
-      'fmp-ui-input-frame--error': props.status === 'error',
-      'fmp-ui-input-frame--success': props.status === 'success'
+      'fmp-ui-input-frame--warning': mergedStatus === 'warning',
+      'fmp-ui-input-frame--error': mergedStatus === 'error',
+      'fmp-ui-input-frame--success': mergedStatus === 'success'
     }
   ]">
     <view class="fmp-ui-input__prefix"><slot name="prefix" /></view>
     <textarea v-if="props.type === 'textarea'" class="fmp-ui-input fmp-ui-input--textarea"
-      :value="value" :placeholder="props.placeholder" :disabled="props.disabled || props.readonly"
+      :value="value" :placeholder="props.placeholder" :disabled="isDisabled || props.readonly"
       :maxlength="props.maxlength" :focus="focusRequested && !props.disabled"
       @input="onInput" @focus="onFocus" @blur="onBlur" />
     <input v-else class="fmp-ui-input" :value="value" :placeholder="props.placeholder"
-      :disabled="props.disabled || props.readonly" :password="props.type === 'password'"
+      :disabled="isDisabled || props.readonly" :password="props.type === 'password'"
       :maxlength="props.maxlength" :focus="focusRequested && !props.disabled"
       @input="onInput" @focus="onFocus" @blur="onBlur" />
     <view class="fmp-ui-input__suffix"><slot name="suffix" /></view>
@@ -31,19 +31,24 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
-import type { InputProps } from './types'
+import { computed, inject, nextTick, ref } from 'vue'
+import type { FormItemContext } from '../form-item/types'
+import type { InputProps, InputSize } from './types'
 
 const props = withDefaults(defineProps<InputProps>(), {
   placeholder: '', disabled: false, readonly: false, clearable: false, round: false,
-  size: 'medium', type: 'text', maxlength: 140, showCount: false
+  type: 'text', maxlength: 140, showCount: false
 })
 const value = defineModel<string>('value', { default: '' })
 const emit = defineEmits<{ clear: [] }>()
+const formItem = inject<FormItemContext | null>('fmp-ui-form-item', null)
 const focused = ref(false)
 const focusRequested = ref(false)
 const clearing = ref(false)
-const showClear = computed(() => props.clearable && !props.disabled && !props.readonly && value.value !== '' && (focused.value || clearing.value))
+const isDisabled = computed(() => Boolean(props.disabled) || (formItem ? formItem.disabled.value : false))
+const mergedSize = computed<InputSize>(() => props.size || (formItem ? formItem.size.value : 'medium') || 'medium')
+const mergedStatus = computed(() => props.status || (formItem ? formItem.status.value : ''))
+const showClear = computed(() => props.clearable && !isDisabled.value && !props.readonly && value.value !== '' && (focused.value || clearing.value))
 const countText = computed(() => props.maxlength > 0 ? value.value.length + ' / ' + props.maxlength : String(value.value.length))
 
 function clear() {
@@ -51,9 +56,10 @@ function clear() {
   clearing.value = false
   value.value = ''
   emit('clear')
+  if (formItem) formItem.notifyChange()
   focusRequested.value = false
   nextTick(() => {
-    if (!props.disabled) focusRequested.value = true
+    if (!isDisabled.value) focusRequested.value = true
   })
 }
 
@@ -66,12 +72,13 @@ function onClearCancel() {
 }
 
 function onFocus() {
-  if (!props.disabled) focused.value = true
+  if (!isDisabled.value) focused.value = true
 }
 
 function onBlur() {
   focused.value = false
   focusRequested.value = false
+  if (formItem) formItem.notifyBlur()
 }
 
 function onInput(event: Event | { detail: { value: string } }) {
@@ -81,6 +88,7 @@ function onInput(event: Event | { detail: { value: string } }) {
     const field = event.target as HTMLInputElement | null
     if (field) value.value = field.value
   }
+  if (formItem) formItem.notifyChange()
 }
 </script>
 

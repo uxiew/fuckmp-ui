@@ -87,7 +87,7 @@ function styles(value, encoded) {
 }
 module.exports = { styles: styles };
 </wxs>
-<view class="{{'fmp-ui-rate' + ' ' + (((disabled ? 'fmp-ui-rate--disabled' : '') + ' ' + (readonly ? 'fmp-ui-rate--readonly' : '')))}} fmp-scope-SCOPE"><view wx:for="{{wxsH.range(count)}}" wx:for-item="star" wx:for-index="__fmpIndex134" wx:key="*this" bind:tap="selectStar" data-arg0="{{star}}" data-fmp-args="v" class="{{'fmp-ui-rate__item' + ' ' + (star <= value ? 'fmp-ui-rate__item--active' : '')}} fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (star <= value ? activeStarStyle : inactiveStarStyle)], true)}}"><text class="fmp-ui-rate__glyph fmp-scope-SCOPE">★</text></view></view>
+<view class="{{'fmp-ui-rate' + ' ' + (((isDisabled ? 'fmp-ui-rate--disabled' : '') + ' ' + (readonly ? 'fmp-ui-rate--readonly' : '')))}} fmp-scope-SCOPE"><view wx:for="{{wxsH.range(count)}}" wx:for-item="star" wx:for-index="__fmpIndex130" wx:key="*this" bind:tap="selectStar" data-arg0="{{star}}" data-fmp-args="v" class="{{'fmp-ui-rate__item' + ' ' + (star <= value ? 'fmp-ui-rate__item--active' : '')}} fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (star <= value ? activeStarStyle : inactiveStarStyle)], true)}}"><text class="fmp-ui-rate__glyph fmp-scope-SCOPE">★</text></view></view>
 
 --- WXSS ---
 .fmp-ui-rate.fmp-scope-SCOPE {
@@ -143,7 +143,7 @@ const componentOptions = {
       },
       size: {
         type: null,
-        value: "medium"
+        value: null
       },
       readonly: {
         type: Boolean,
@@ -164,6 +164,10 @@ const componentOptions = {
       value: {
         type: null,
         value: 0
+      },
+      fmpInject: {
+        type: Object,
+        value: {}
       }
     },
     methods: {
@@ -171,7 +175,7 @@ const componentOptions = {
     const dataset = event && event.currentTarget && event.currentTarget.dataset;
     const types = dataset && dataset.fmpArgs;
     const handler = (function(star) {
-  if (this.properties.readonly || this.properties.disabled) return;
+  if (this.properties.readonly || this.isDisabled.value) return;
   if (this.properties.clearable && this.data.value === star) {
     {
       const _modelValue = 0;
@@ -191,6 +195,7 @@ const componentOptions = {
       this.triggerEvent('update:value', _modelValue2);
     }
   }
+  if (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false)) __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).notifyChange();
 });
     if (typeof types !== 'string' || !types.length) {
       
@@ -207,10 +212,14 @@ const componentOptions = {
     return handler.apply(this, args);
   },
       _emitUpdateValue: function(detail) { this.triggerEvent('update:value', detail) },
+      _computed_isDisabled: function() {
+    return Boolean(this.properties.disabled) || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).disabled.value : false)
+  },
       _computed_sizePx: function() {
     if (typeof this.properties.size === 'number') return this.properties.size + 'px';
-  if (this.properties.size === 'small') return '16px';
-  if (this.properties.size === 'large') return '24px';
+  const effectiveSize = this.properties.size || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).size.value : 'medium') || 'medium';
+  if (effectiveSize === 'small') return '16px';
+  if (effectiveSize === 'large') return '24px';
   return '20px';
   },
       _computed_activeStarStyle: function() {
@@ -219,8 +228,11 @@ const componentOptions = {
       _computed_inactiveStarStyle: function() {
     return 'font-size: ' + this.sizePx.value + ';'
   },
+      _computed_formItem: function() {
+    return __fmpComposition.readInject(this, this.properties.fmpInject, "k_fmp_2d_ui_2d_form_2d_item", "formItem", null, true)
+  },
       _updateComputed: function(changes) {
-    const table = [["sizePx",["size"]],["activeStarStyle",["color","size"]],["inactiveStarStyle",["size"]]];
+    const table = [["isDisabled",["disabled","fmpInject"]],["sizePx",["size","fmpInject"]],["activeStarStyle",["color","size","fmpInject"]],["inactiveStarStyle",["size","fmpInject"]],["formItem",["fmpInject"]]];
     const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
     const affected = deps => !deps || writes.some(write => deps.some(dep =>
       dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
@@ -244,6 +256,14 @@ const componentOptions = {
   }
     },
     observers: {
+      disabled: function() {
+    if (this.__computedReady) this._updateComputed(["disabled"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      fmpInject: function() {
+    if (this.__computedReady) this._updateComputed(["fmpInject"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
       size: function() {
     if (this.__computedReady) this._updateComputed(["size"]);
     if (typeof this._queueWatchers === 'function') this._queueWatchers();
@@ -253,13 +273,23 @@ const componentOptions = {
     if (typeof this._queueWatchers === 'function') this._queueWatchers();
   }
     },
+    lifetimes: {
+      attached: function() {
+    this.__fmpInjectDetached = false; if (typeof this._updateComputed === 'function') { this._updateComputed(); }
+  }
+    },
     _reactiveVariables: [{
+        name: "isDisabled",
+        type: "computed",
+        initialValue: function() { return Boolean(this.properties.disabled) || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).disabled.value : false) }
+      }, {
         name: "sizePx",
         type: "computed",
         initialValue: function() {
   if (typeof this.properties.size === 'number') return this.properties.size + 'px';
-  if (this.properties.size === 'small') return '16px';
-  if (this.properties.size === 'large') return '24px';
+  const effectiveSize = this.properties.size || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).size.value : 'medium') || 'medium';
+  if (effectiveSize === 'small') return '16px';
+  if (effectiveSize === 'large') return '24px';
   return '20px';
 }
       }, {
@@ -270,7 +300,12 @@ const componentOptions = {
         name: "inactiveStarStyle",
         type: "computed",
         initialValue: function() { return 'font-size: ' + this.sizePx.value + ';' }
-      }]
+      }, {
+        name: "formItem",
+        type: "computed",
+        initialValue: function() { return __fmpComposition.readInject(this, this.properties.fmpInject, "k_fmp_2d_ui_2d_form_2d_item", "formItem", null, true) }
+      }],
+    _fmpInjectKeys: ["k_fmp_2d_ui_2d_form_2d_item"]
   };
 
 // 创建组件

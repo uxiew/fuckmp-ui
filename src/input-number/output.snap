@@ -47,7 +47,7 @@ function classes(value, encoded) {
 
 module.exports = { classes: classes };
 </wxs>
-<view class="{{'fmp-ui-input-number' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-input-number--' + size)], [2, [['fmp-ui-input-number--focused', focused && !disabled], ['fmp-ui-input-number--disabled', disabled], ['fmp-ui-input-number--success', status === 'success'], ['fmp-ui-input-number--warning', status === 'warning'], ['fmp-ui-input-number--error', status === 'error']]]]], true))}} fmp-scope-SCOPE"><view class="fmp-ui-input-number__prefix fmp-scope-SCOPE"><slot name="prefix"></slot></view><input type="digit" value="{{displayValue}}" placeholder="{{placeholder}}" disabled="{{disabled || readonly}}" bind:input="onInput" bind:focus="onFocus" bind:blur="onBlur" class="fmp-ui-input-number__field fmp-scope-SCOPE" /><view class="fmp-ui-input-number__suffix fmp-scope-SCOPE"><slot name="suffix"></slot></view><view wx:if="{{showButton}}" class="fmp-ui-input-number__controls fmp-scope-SCOPE"><button disabled="{{!canDecrease}}" aria-label="减少" catch:tap="decrease" class="{{'fmp-ui-input-number__btn' + ' ' + (!canDecrease ? 'fmp-ui-input-number__btn--disabled' : '')}} fmp-scope-SCOPE"><text class="fmp-ui-input-number__btn-text fmp-scope-SCOPE">−</text></button><button disabled="{{!canIncrease}}" aria-label="增加" catch:tap="increase" class="{{'fmp-ui-input-number__btn' + ' ' + (!canIncrease ? 'fmp-ui-input-number__btn--disabled' : '')}} fmp-scope-SCOPE"><text class="fmp-ui-input-number__btn-text fmp-scope-SCOPE">＋</text></button></view></view>
+<view class="{{'fmp-ui-input-number' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-input-number--' + mergedSize)], [2, [['fmp-ui-input-number--focused', focused && !isDisabled], ['fmp-ui-input-number--disabled', isDisabled], ['fmp-ui-input-number--success', mergedStatus === 'success'], ['fmp-ui-input-number--warning', mergedStatus === 'warning'], ['fmp-ui-input-number--error', mergedStatus === 'error']]]]], true))}} fmp-scope-SCOPE"><view class="fmp-ui-input-number__prefix fmp-scope-SCOPE"><slot name="prefix"></slot></view><input type="digit" value="{{displayValue}}" placeholder="{{placeholder}}" disabled="{{isDisabled || readonly}}" bind:input="onInput" bind:focus="onFocus" bind:blur="onBlur" class="fmp-ui-input-number__field fmp-scope-SCOPE" /><view class="fmp-ui-input-number__suffix fmp-scope-SCOPE"><slot name="suffix"></slot></view><view wx:if="{{showButton}}" class="fmp-ui-input-number__controls fmp-scope-SCOPE"><button disabled="{{!canDecrease}}" aria-label="减少" catch:tap="decrease" class="{{'fmp-ui-input-number__btn' + ' ' + (!canDecrease ? 'fmp-ui-input-number__btn--disabled' : '')}} fmp-scope-SCOPE"><text class="fmp-ui-input-number__btn-text fmp-scope-SCOPE">−</text></button><button disabled="{{!canIncrease}}" aria-label="增加" catch:tap="increase" class="{{'fmp-ui-input-number__btn' + ' ' + (!canIncrease ? 'fmp-ui-input-number__btn--disabled' : '')}} fmp-scope-SCOPE"><text class="fmp-ui-input-number__btn-text fmp-scope-SCOPE">＋</text></button></view></view>
 
 --- WXSS ---
 :host { display: block; width: 100%; }
@@ -159,7 +159,7 @@ const componentOptions = {
       },
       size: {
         type: String,
-        value: "medium"
+        value: ""
       },
       disabled: {
         type: Boolean,
@@ -184,6 +184,10 @@ const componentOptions = {
       value: {
         type: null,
         value: 0
+      },
+      fmpInject: {
+        type: Object,
+        value: {}
       }
     },
     methods: {
@@ -206,6 +210,7 @@ const componentOptions = {
     this._updateComputed();
     this.triggerEvent('update:value', _modelValue);
   }
+  if (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false)) __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).notifyChange();
 },
       increase: function() {
   if (!this.canIncrease.value) return;
@@ -219,6 +224,7 @@ const componentOptions = {
     this._updateComputed();
     this.triggerEvent('update:value', _modelValue2);
   }
+  if (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false)) __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).notifyChange();
 },
       onInput: function(event) {
   let text = '';
@@ -240,10 +246,11 @@ const componentOptions = {
       this._updateComputed();
       this.triggerEvent('update:value', _modelValue3);
     }
+    if (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false)) __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).notifyChange();
   }
 },
       onFocus: function() {
-  if (this.properties.disabled) return;
+  if (this.isDisabled.value) return;
   this.focused.value = true;
   this.triggerEvent('focus');
 },
@@ -274,10 +281,20 @@ const componentOptions = {
     this.draft.value = '';
   }
   this.triggerEvent('blur');
+  if (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false)) __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).notifyBlur();
 },
       _emitFocus: function(detail) { this.triggerEvent('focus', detail) },
       _emitBlur: function(detail) { this.triggerEvent('blur', detail) },
       _emitUpdateValue: function(detail) { this.triggerEvent('update:value', detail) },
+      _computed_isDisabled: function() {
+    return Boolean(this.properties.disabled) || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).disabled.value : false)
+  },
+      _computed_mergedSize: function() {
+    return this.properties.size || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).size.value : 'medium') || 'medium'
+  },
+      _computed_mergedStatus: function() {
+    return this.properties.status || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).status.value : '')
+  },
       _computed_effectivePrecision: function() {
     if (this.properties.precision >= 0) return Math.min(12, Math.floor(this.properties.precision));
   const stepText = String(this.properties.step);
@@ -292,13 +309,16 @@ const componentOptions = {
     return this.data.hasDraft ? this.data.draft : this.formattedValue.value
   },
       _computed_canDecrease: function() {
-    return !this.properties.disabled && !this.properties.readonly && this.data.value > this.properties.min
+    return !this.isDisabled.value && !this.properties.readonly && this.data.value > this.properties.min
   },
       _computed_canIncrease: function() {
-    return !this.properties.disabled && !this.properties.readonly && this.data.value < this.properties.max
+    return !this.isDisabled.value && !this.properties.readonly && this.data.value < this.properties.max
+  },
+      _computed_formItem: function() {
+    return __fmpComposition.readInject(this, this.properties.fmpInject, "k_fmp_2d_ui_2d_form_2d_item", "formItem", null, true)
   },
       _updateComputed: function(changes) {
-    const table = [["effectivePrecision",["precision","step"]],["formattedValue",["value","precision","step"]],["displayValue",["hasDraft","draft","value","precision","step"]],["canDecrease",["disabled","readonly","value","min"]],["canIncrease",["disabled","readonly","value","max"]]];
+    const table = [["isDisabled",["disabled","fmpInject"]],["mergedSize",["size","fmpInject"]],["mergedStatus",["status","fmpInject"]],["effectivePrecision",["precision","step"]],["formattedValue",["value","precision","step"]],["displayValue",["hasDraft","draft","value","precision","step"]],["canDecrease",["readonly","value","min","disabled","fmpInject"]],["canIncrease",["readonly","value","max","disabled","fmpInject"]],["formItem",["fmpInject"]]];
     const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
     const affected = deps => !deps || writes.some(write => deps.some(dep =>
       dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
@@ -322,6 +342,22 @@ const componentOptions = {
   }
     },
     observers: {
+      disabled: function() {
+    if (this.__computedReady) this._updateComputed(["disabled"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      fmpInject: function() {
+    if (this.__computedReady) this._updateComputed(["fmpInject"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      size: function() {
+    if (this.__computedReady) this._updateComputed(["size"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      status: function() {
+    if (this.__computedReady) this._updateComputed(["status"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
       step: function() {
     if (this.__computedReady) this._updateComputed(["step"]);
     if (typeof this._queueWatchers === 'function') this._queueWatchers();
@@ -338,10 +374,6 @@ const componentOptions = {
     if (this.__computedReady) this._updateComputed(["min"]);
     if (typeof this._queueWatchers === 'function') this._queueWatchers();
   },
-      disabled: function() {
-    if (this.__computedReady) this._updateComputed(["disabled"]);
-    if (typeof this._queueWatchers === 'function') this._queueWatchers();
-  },
       readonly: function() {
     if (this.__computedReady) this._updateComputed(["readonly"]);
     if (typeof this._queueWatchers === 'function') this._queueWatchers();
@@ -349,6 +381,11 @@ const componentOptions = {
       max: function() {
     if (this.__computedReady) this._updateComputed(["max"]);
     if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    lifetimes: {
+      attached: function() {
+    this.__fmpInjectDetached = false; if (typeof this._updateComputed === 'function') { this._updateComputed(); }
   }
     },
     options: {
@@ -366,6 +403,18 @@ const componentOptions = {
         name: "hasDraft",
         type: "ref",
         initialValue: false
+      }, {
+        name: "isDisabled",
+        type: "computed",
+        initialValue: function() { return Boolean(this.properties.disabled) || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).disabled.value : false) }
+      }, {
+        name: "mergedSize",
+        type: "computed",
+        initialValue: function() { return this.properties.size || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).size.value : 'medium') || 'medium' }
+      }, {
+        name: "mergedStatus",
+        type: "computed",
+        initialValue: function() { return this.properties.status || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).status.value : '') }
       }, {
         name: "effectivePrecision",
         type: "computed",
@@ -389,12 +438,17 @@ const componentOptions = {
       }, {
         name: "canDecrease",
         type: "computed",
-        initialValue: function() { return !this.properties.disabled && !this.properties.readonly && this.data.value > this.properties.min }
+        initialValue: function() { return !this.isDisabled.value && !this.properties.readonly && this.data.value > this.properties.min }
       }, {
         name: "canIncrease",
         type: "computed",
-        initialValue: function() { return !this.properties.disabled && !this.properties.readonly && this.data.value < this.properties.max }
-      }]
+        initialValue: function() { return !this.isDisabled.value && !this.properties.readonly && this.data.value < this.properties.max }
+      }, {
+        name: "formItem",
+        type: "computed",
+        initialValue: function() { return __fmpComposition.readInject(this, this.properties.fmpInject, "k_fmp_2d_ui_2d_form_2d_item", "formItem", null, true) }
+      }],
+    _fmpInjectKeys: ["k_fmp_2d_ui_2d_form_2d_item"]
   };
 
 // 创建组件

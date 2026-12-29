@@ -1,0 +1,202 @@
+--- WXML ---
+<view class="{{'fmp-ui-slider' + ' ' + (isDisabled ? 'fmp-ui-slider--disabled' : '')}} fmp-scope-SCOPE"><slider min="{{min}}" max="{{max}}" step="{{step}}" value="{{value}}" disabled="{{isDisabled}}" activeColor="{{activeColor}}" backgroundColor="{{backgroundColor}}" block-size="{{blockSize}}" bind:changing="onSliding" bind:change="onSlideChange" class="fmp-ui-slider__control fmp-scope-SCOPE" /><view wx:if="{{showTooltip}}" class="{{'fmp-ui-slider__badge' + ' ' + (dragging ? 'fmp-ui-slider__badge--dragging' : '')}} fmp-scope-SCOPE"><text class="fmp-ui-slider__badge-text fmp-scope-SCOPE">{{value}}</text></view></view>
+
+--- WXSS ---
+:host { display: block; width: 100%; }
+.fmp-ui-slider.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  -moz-column-gap: 10px;
+       column-gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+}
+.fmp-ui-slider--disabled.fmp-scope-SCOPE {
+  opacity: 0.55;
+}
+.fmp-ui-slider__control.fmp-scope-SCOPE {
+  flex: 1;
+  margin: 6px 4px;
+}
+.fmp-ui-slider__badge.fmp-scope-SCOPE {
+  min-width: 34px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: rgba(24, 160, 88, 0.12);
+  color: var(--fmp-ui-primary-color, #18a058);
+  text-align: center;
+}
+.fmp-ui-slider__badge--dragging.fmp-scope-SCOPE {
+  background: var(--fmp-ui-primary-color, #18a058);
+  color: #fff;
+}
+.fmp-ui-slider__badge-text.fmp-scope-SCOPE {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "isolated"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: {
+    dragging: false
+  },
+    properties: {
+      min: {
+        type: Number,
+        value: 0
+      },
+      max: {
+        type: Number,
+        value: 100
+      },
+      step: {
+        type: Number,
+        value: 1
+      },
+      disabled: {
+        type: Boolean,
+        value: false
+      },
+      showTooltip: {
+        type: Boolean,
+        value: false
+      },
+      activeColor: {
+        type: String,
+        value: "#18a058"
+      },
+      backgroundColor: {
+        type: String,
+        value: "#e0e0e6"
+      },
+      blockSize: {
+        type: Number,
+        value: 18
+      },
+      value: {
+        type: null,
+        value: 0
+      },
+      fmpInject: {
+        type: Object,
+        value: {}
+      }
+    },
+    methods: {
+      clampValue: function(raw) {
+  const num = Number.isFinite(raw) ? raw : this.properties.min;
+  if (num < this.properties.min) return this.properties.min;
+  if (num > this.properties.max) return this.properties.max;
+  return num;
+},
+      onSliding: function(event) {
+  if (this.isDisabled.value) return;
+  this.dragging.value = true;
+  const next = this.clampValue(Number(event?.detail?.value ?? this.data.value));
+  {
+    const _modelValue = next;
+    this.setData({
+      'value': _modelValue
+    });
+    this._updateComputed();
+    this.triggerEvent('update:value', _modelValue);
+  }
+},
+      onSlideChange: function(event) {
+  if (this.isDisabled.value) return;
+  this.dragging.value = false;
+  const next = this.clampValue(Number(event?.detail?.value ?? this.data.value));
+  {
+    const _modelValue2 = next;
+    this.setData({
+      'value': _modelValue2
+    });
+    this._updateComputed();
+    this.triggerEvent('update:value', _modelValue2);
+  }
+  this.triggerEvent('change', next);
+  if (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false)) __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).notifyChange();
+},
+      _emitChange: function(detail) { this.triggerEvent('change', detail) },
+      _emitUpdateValue: function(detail) { this.triggerEvent('update:value', detail) },
+      _computed_isDisabled: function() {
+    return Boolean(this.properties.disabled) || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).disabled.value : false)
+  },
+      _computed_formItem: function() {
+    return __fmpComposition.readInject(this, this.properties.fmpInject, "k_fmp_2d_ui_2d_form_2d_item", "formItem", null, true)
+  },
+      _updateComputed: function(changes) {
+    const table = [["isDisabled",["disabled","fmpInject"]],["formItem",["fmpInject"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  }
+    },
+    observers: {
+      disabled: function() {
+    if (this.__computedReady) this._updateComputed(["disabled"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      fmpInject: function() {
+    if (this.__computedReady) this._updateComputed(["fmpInject"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    lifetimes: {
+      attached: function() {
+    this.__fmpInjectDetached = false; if (typeof this._updateComputed === 'function') { this._updateComputed(); }
+  }
+    },
+    _reactiveVariables: [{
+        name: "dragging",
+        type: "ref",
+        initialValue: false
+      }, {
+        name: "isDisabled",
+        type: "computed",
+        initialValue: function() { return Boolean(this.properties.disabled) || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).disabled.value : false) }
+      }, {
+        name: "formItem",
+        type: "computed",
+        initialValue: function() { return __fmpComposition.readInject(this, this.properties.fmpInject, "k_fmp_2d_ui_2d_form_2d_item", "formItem", null, true) }
+      }],
+    _fmpInjectKeys: ["k_fmp_2d_ui_2d_form_2d_item"]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

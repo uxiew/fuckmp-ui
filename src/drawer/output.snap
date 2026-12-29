@@ -1,0 +1,349 @@
+--- WXML ---
+<wxs module="fmpBindings">
+function isArray(value) { return value && value.constructor === 'Array'; }
+function pairs(value) {
+  var text = JSON.stringify(value);
+  var out = [];
+  var depth = 0;
+  var start = -1;
+  var key = true;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (start !== -1) {
+      if (ch.charCodeAt(0) === 92) i++;
+      else if (ch === '"') {
+        if (depth === 1 && key) {
+          var name = JSON.parse(text.slice(start, i + 1));
+          out.push([name, value[name]]);
+          key = false;
+        }
+        start = -1;
+      }
+    } else if (ch === '"') start = i;
+    else if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') depth--;
+    else if (ch === ',' && depth === 1) key = true;
+  }
+  return out;
+}
+function classes(value, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (typeof value === 'string') return value.trim();
+  if (!value || typeof value !== 'object') return '';
+  var out = [];
+  var i;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (i = 0; i < value.length; i++) {
+      var entry = classes(value[i], kind === 1);
+      if (entry) out.push(entry);
+    }
+  } else {
+    var entries = kind === 2 ? value : pairs(value);
+    for (i = 0; i < entries.length; i++) if (entries[i] && entries[i][1]) out.push(entries[i][0]);
+  }
+  return out.join(' ').trim();
+}
+var unitless = ' animation-iteration-count aspect-ratio border-image-outset border-image-slice border-image-width box-flex box-flex-group box-ordinal-group column-count columns fill-opacity flex flex-grow flex-negative flex-order flex-positive flex-shrink flood-opacity font-weight grid-area grid-column grid-column-end grid-column-span grid-column-start grid-row grid-row-end grid-row-span grid-row-start line-clamp line-height opacity order orphans scale stop-opacity stroke-dasharray stroke-dashoffset stroke-miterlimit stroke-opacity stroke-width tab-size widows z-index zoom ';
+function declaration(name, value) {
+  if (isArray(value)) {
+    var out = '';
+    for (var i = 0; i < value.length; i++) out += declaration(name, value[i]);
+    return out;
+  }
+  if (typeof value !== 'string' && typeof value !== 'number') return '';
+  if (typeof value === 'number' && value !== 0 && name.slice(0, 2) !== '--') {
+    var property = name.replace(getRegExp('^-(webkit|moz|ms|o)-'), '');
+    if (unitless.indexOf(' ' + property + ' ') === -1) value += 'px';
+  }
+  return name + ': ' + value + ';';
+}
+function mergeStyles(value, names, values, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (!value) return;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (var i = 0; i < value.length; i++) mergeStyles(value[i], names, values, kind === 1);
+    return;
+  }
+  var entries = [];
+  if (typeof value === 'string') {
+    var list = value.split(getRegExp(';(?![^(]*[)])'));
+    for (var j = 0; j < list.length; j++) {
+      var colon = list[j].indexOf(':');
+      if (colon !== -1) entries.push([list[j].slice(0, colon).trim(), list[j].slice(colon + 1).trim()]);
+    }
+  } else if (typeof value === 'object') entries = kind === 2 ? value : pairs(value);
+  for (var k = 0; k < entries.length; k++) {
+    if (!entries[k]) continue;
+    var name = entries[k][0];
+    if (name.slice(0, 2) !== '--') {
+      var css = '';
+      for (var c = 0; c < name.length; c++) {
+        var ch = name.charAt(c);
+        css += ch.toLowerCase() === ch ? ch : '-' + ch.toLowerCase();
+      }
+      name = css.slice(0, 3) === 'ms-' ? '-' + css : css;
+    }
+    var index = names.indexOf(name);
+    if (index === -1) {
+      index = names.length;
+      names.push(name);
+    }
+    values[index] = entries[k][1];
+  }
+}
+function styles(value, encoded) {
+  if (encoded && value[0] === 0 && typeof value[1] === 'string') return value[1];
+  if (typeof value === 'string') return value;
+  var names = [], values = [], out = '';
+  mergeStyles(value, names, values, encoded);
+  for (var i = 0; i < names.length; i++) out += declaration(names[i], values[i]);
+  return out;
+}
+module.exports = { classes: classes, styles: styles };
+</wxs>
+<page-container show="{{show}}" position="{{containerPosition}}" round="{{round}}" overlay="{{true}}" close-on-slide-down="{{false}}" custom-style="background: transparent;" bind:clickoverlay="onMaskTap" bind:afterleave="onAfterLeave" class="fmp-scope-SCOPE"><view bind:tap="onMaskTap" class="{{'fmp-ui-drawer-shell' + ' ' + (fmpBindings.classes([0, ('fmp-ui-drawer-shell--' + placement)], true))}} fmp-scope-SCOPE"><view catch:tap="noop" class="{{'fmp-ui-drawer' + ' ' + (fmpBindings.classes([0, ('fmp-ui-drawer--' + placement)], true))}} fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (panelStyle)], true)}}"><view class="fmp-ui-drawer__header fmp-scope-SCOPE"><view class="fmp-ui-drawer__title-wrap fmp-scope-SCOPE"><text wx:if="{{title}}" class="fmp-ui-drawer__title fmp-scope-SCOPE">{{title}}</text><slot wx:else name="header"></slot></view><button wx:if="{{closable}}" aria-label="关闭抽屉" catch:tap="closeDrawer" class="fmp-ui-drawer__close fmp-scope-SCOPE"><text class="fmp-ui-drawer__close-icon fmp-scope-SCOPE">×</text></button></view><scroll-view scroll-y class="fmp-ui-drawer__body fmp-scope-SCOPE"><slot></slot></scroll-view><view class="fmp-ui-drawer__footer fmp-scope-SCOPE"><slot name="footer"></slot></view></view></view></page-container>
+
+--- WXSS ---
+.fmp-ui-drawer-shell.fmp-scope-SCOPE {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+}
+.fmp-ui-drawer-shell--right.fmp-scope-SCOPE {
+  min-height: 100vh;
+  justify-content: flex-end;
+  align-items: stretch;
+}
+.fmp-ui-drawer-shell--left.fmp-scope-SCOPE {
+  min-height: 100vh;
+  justify-content: flex-start;
+  align-items: stretch;
+}
+.fmp-ui-drawer-shell--bottom.fmp-scope-SCOPE {
+  justify-content: center;
+  align-items: flex-end;
+}
+.fmp-ui-drawer-shell--top.fmp-scope-SCOPE {
+  justify-content: center;
+  align-items: flex-start;
+}
+.fmp-ui-drawer.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  background: var(--fmp-ui-surface, #fff);
+  color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
+}
+.fmp-ui-drawer--bottom.fmp-scope-SCOPE {
+  border-radius: 14px 14px 0 0;
+}
+.fmp-ui-drawer--top.fmp-scope-SCOPE {
+  border-radius: 0 0 14px 14px;
+}
+.fmp-ui-drawer__header.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
+}
+.fmp-ui-drawer__title-wrap.fmp-scope-SCOPE {
+  flex: 1;
+}
+.fmp-ui-drawer__title.fmp-scope-SCOPE {
+  font-size: 16px;
+  font-weight: 600;
+  color: rgb(31, 34, 37);
+}
+.fmp-ui-drawer__close.fmp-scope-SCOPE {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: rgb(118, 124, 130);
+}
+.fmp-ui-drawer__close.fmp-scope-SCOPE::after { border: 0; }
+.fmp-ui-drawer__close-icon.fmp-scope-SCOPE {
+  font-size: 18px;
+  line-height: 1;
+}
+.fmp-ui-drawer__body.fmp-scope-SCOPE {
+  flex: 1;
+  box-sizing: border-box;
+  padding: 16px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.fmp-ui-drawer__footer.fmp-scope-SCOPE {
+  padding: 0 16px 16px;
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "apply-shared"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: function() {
+            return {};
+          },
+    properties: {
+      placement: {
+        type: String,
+        value: "right"
+      },
+      title: {
+        type: String,
+        value: ""
+      },
+      width: {
+        type: null,
+        value: 280
+      },
+      height: {
+        type: null,
+        value: 280
+      },
+      closable: {
+        type: Boolean,
+        value: true
+      },
+      maskClosable: {
+        type: Boolean,
+        value: true
+      },
+      round: {
+        type: Boolean,
+        value: false
+      },
+      show: {
+        type: null,
+        value: false
+      }
+    },
+    methods: {
+      noop: function() {},
+      closeDrawer: function() {
+  {
+    const _modelValue = false;
+    this.setData({
+      'show': _modelValue
+    });
+    this._updateComputed();
+    this.triggerEvent('update:show', _modelValue);
+  }
+  this.triggerEvent('close');
+},
+      onMaskTap: function() {
+  this.triggerEvent('maskClick');
+  if (this.properties.maskClosable) {
+    {
+      const _modelValue2 = false;
+      this.setData({
+        'show': _modelValue2
+      });
+      this._updateComputed();
+      this.triggerEvent('update:show', _modelValue2);
+    }
+  }
+},
+      onAfterLeave: function() {
+  this.triggerEvent('afterLeave');
+},
+      _emitClose: function(detail) { this.triggerEvent('close', detail) },
+      _emitMaskClick: function(detail) { this.triggerEvent('maskClick', detail) },
+      _emitAfterLeave: function(detail) { this.triggerEvent('afterLeave', detail) },
+      _emitUpdateShow: function(detail) { this.triggerEvent('update:show', detail) },
+      _computed_containerPosition: function() {
+    return this.properties.placement === 'left' ? 'center' : this.properties.placement
+  },
+      _computed_panelStyle: function() {
+    if (this.properties.placement === 'left' || this.properties.placement === 'right') {
+    const w = typeof this.properties.width === 'number' ? this.properties.width + 'px' : this.properties.width;
+    return 'width: ' + w + '; height: 100vh;';
+  }
+  const h = typeof this.properties.height === 'number' ? this.properties.height + 'px' : this.properties.height;
+  return 'width: 100%; height: ' + h + ';';
+  },
+      _updateComputed: function(changes) {
+    const table = [["containerPosition",["placement"]],["panelStyle",["placement","width","height"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  }
+    },
+    observers: {
+      placement: function() {
+    if (this.__computedReady) this._updateComputed(["placement"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      width: function() {
+    if (this.__computedReady) this._updateComputed(["width"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      height: function() {
+    if (this.__computedReady) this._updateComputed(["height"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    options: {
+      multipleSlots: true
+    },
+    _reactiveVariables: [{
+        name: "containerPosition",
+        type: "computed",
+        initialValue: function() { return this.properties.placement === 'left' ? 'center' : this.properties.placement }
+      }, {
+        name: "panelStyle",
+        type: "computed",
+        initialValue: function() {
+  if (this.properties.placement === 'left' || this.properties.placement === 'right') {
+    const w = typeof this.properties.width === 'number' ? this.properties.width + 'px' : this.properties.width;
+    return 'width: ' + w + '; height: 100vh;';
+  }
+  const h = typeof this.properties.height === 'number' ? this.properties.height + 'px' : this.properties.height;
+  return 'width: 100%; height: ' + h + ';';
+}
+      }]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

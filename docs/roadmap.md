@@ -36,7 +36,7 @@
   - 反馈 / 导航：`NAlert`、`NProgress`、`NSpin`、`NTabs`
 - **双仓基础设施**：独立 `fuckmp-ui` 仓库、纯 ESM 构建脚本、生成器契约（`Demo.vue` `data-demo-source` 片段提取）、Node 沙箱运行时测试与微信开发者工具 WebView + Skyline 自动化验收套件。
 
-### Wave 1：核心交互扩充与首批编译器反向增强（当前执行 · 新增 7 个组件目录 → 共 25 个组件）
+### Wave 1：核心交互扩充与首批编译器反向增强（已完成 · 新增 7 个组件目录 → 共 25 个组件）
 
 - **反向驱动 `fuckmp` 编译器增强**：
   1. **动态数值范围 `v-for` 原生降级**：扩展 `transformVueTemplateForNode` 与 `helpers.wxs` `wxsH.range()`，使 `Number` prop、`ref<number>`、数值型 `computed` 及算术表达式在 WXML 中保持 Vue `1..N` 语义并对 `<= 0` / 非整数安全兜底。
@@ -44,8 +44,9 @@
   3. **自定义组件声明式宿主样式 `fmp-host-style` / `fmp-host-style-expr`**：支持在 `<template fmp-mode="native">` 声明基于组件 props 的宿主节点样式，在调用方编译期静态求值或降级为 `<n-* style="{{...}}">` 表达式，彻底解决 `<NButton block>` 在 `align-items: flex-start` 纵向弹性容器中的宽度收缩问题。
   4. **`defineProps<T>()` 跨目录多跳 `import type` / re-export 联合类型递归展开**：升级 `type-reference-resolver`，确保 `collapse-item/types.ts` 跨目录引用 `../collapse/types.ts` 的 `string | number` 联合类型准确编译为 `type: null`（而非未展开 `TSTypeReference` 误落入 `Object`）。
 - **Skyline 视觉缺陷修复**：
-  1. `NButton` 启用 `fmp-host-style` 支持 `block` 满宽宿主，并将 `.fmp-ui-button__spinner` 升级为 Skyline 兼容圆弧 SVG 图标。
-  2. `NSpin` 将 `.fmp-ui-spin__icon` 升级为 Skyline 兼容圆弧 SVG 图标，消除 Skyline 下的方形边框退化。
+  1. `NButton` 启用 `fmp-host-style-expr` 支持 `block` 满宽宿主，并将 `.fmp-ui-button__spinner` 升级为均匀边框色双圆裁剪圆弧旋转环。
+  2. `NSpin` 将 `.fmp-ui-spin__icon` 升级为均匀边框色双圆裁剪圆弧旋转环，消除 Skyline 下的方形边框退化。
+  3. `NNavBar` 在 `capsulePadding === false` 内嵌导航条场景下动态切换对称标题安全边距，避免标题过早省略截断。
 - **新增 Naive UI 组件（7 个目录）**：
   1. `nav-bar`（`NNavBar`，导航）：适配 Skyline 自定义导航栏与胶囊避让，支持 `title`、`backText`、`showBack`、`bordered`、`safeAreaInsetTop`、`#left` / `#right` 插槽及 `back` 事件。
   2. `rate`（`NRate`，表单）：星级评分，支持 `v-model:value`、`count`、`size`、`readonly`、`disabled`、`clearable`、`color`，直接验证动态数值 `v-for` 与 `defineOptions({ name })`。
@@ -54,15 +55,16 @@
   5. `modal`（`NModal`，反馈）：受控弹窗，基于微信原生 `<page-container>` 实现 `preset="dialog" | "card"`、`v-model:show`、`title`、`content`、`closable`、`maskClosable`、`positiveText`、`negativeText`、`position` 与 `#header` / `#footer` / `#action` 插槽。
   6. `skeleton`（`NSkeleton`，反馈）：骨架屏占位，支持 `text`、`repeat`、`round`、`circle`、`sharp`、`animated`、`width`、`height`，验证动态 `v-for="n in props.repeat"` 与闪烁动画。
 
-### Wave 2：表单校验体系、选择器与抽屉容器（规划 · 新增 8 个组件 → 共 33 个组件）
+### Wave 2：表单校验体系、选择器与抽屉容器（已完成 · 新增 8 个组件 → 共 33 个组件）
 
-- **目标组件**：
-  - 表单：`NForm`、`NFormItem`（异步规则校验、错误态下发至 `Input` / `InputNumber` / `Rate`）、`NSelect`（单选/多选底部弹层选择器）、`NSlider`（原生 `<slider>` + WXS 跟手数值气泡）
-  - 反馈 / 展示：`NDrawer`（四向 `<page-container>` 抽屉）、`NResult`（状态结果页）、`NList`、`NListItem`
-- **配对 `fuckmp` 编译器增强**：
-  1. 强类型 `useTemplateRef` + 子组件 `defineExpose` 方法跨组件调用类型校验（支持 `formRef.value?.validate()` 映射至原生 `selectComponent` 调用）。
-  2. 多层级 `provide` / `inject`（如 `NForm` → `NFormItem` → `NInput`）级联 `relations` 稳定注入与默认值优先级验证。
-  3. 内联 WXS 手势辅助模块（`touchmove` 零逻辑层通信跟手位移计算）。
+- **反向驱动 `fuckmp` 编译器增强**：
+  1. **三层及以上原生 `relations` 级联同步广播与防环保护**：扩展 `refreshInjects` 与 `createComponent` 提供方 `setData` / `_setComputedData` 写入钩子，确保 `NForm` → `NFormItem` → `NInput` / `NSelect` / `NSlider` / `NInputNumber` / `NRate` 跨三层组件不论正序或逆序关联，均能同步无延迟传递 `disabled`、`size` 与校验 `status`。
+  2. **`provide(key, { ... })` 对象字面量内联 `toRef(props, 'key', default?)` 与响应式成员自动提升**：升级 `hoistInlineProvides` 与 `readProvideMembers`，允许在 `provide` 对象字面量中直接书写 `toRef(props, 'model')`、`props.key`、`computed(...)`、`ref(...)` 及 `toRef(state, 'key')` 并自动区分只读 `ref` 成员与值快照成员。
+  3. **`<script setup>` 顶层函数一等值传递自动绑定实例 `this`**：升级 `lowerMacroReferences`，在生命周期钩子（如 `onMounted` 向 `NForm` 注册 `{ runValidate, clearValidate }`）与方法体内将非直接调用的函数标识符重写为 `this.<fn>.bind(this)`，彻底消除跨组件回调注册时的未定义作用域错误。
+  4. **强类型 `useTemplateRef<FormInst>('formRef')` + `defineExpose({ validate, restoreValidation })` 端到端闭环验证**：基于 `wx://component-export` 支持页面与父组件异步 `await formRef.value?.validate()` 获取结构化校验结果。
+- **已交付组件（8 个目录）与存量表单控件升级**：
+  - 表单：`NForm`、`NFormItem`（同步/异步规则校验，`disabled` / `size` / `status` 自动下发至升级后的 `NInput`、`NInputNumber`、`NRate` 以及新组件 `NSelect`、`NSlider`）、`NSelect`（单选/多选 `<page-container>` 底部弹层选择器）、`NSlider`（封装原生 `<slider>` 跟手数值徽标）
+  - 反馈 / 展示：`NDrawer`（四向 `<page-container>` 抽屉）、`NResult`（Skyline 兼容纯填充圆章状态结果页）、`NList`、`NListItem`（`provide` / `inject` 原生 `relations` 分割线与点击态联动）
 
 ### Wave 3：复杂数据录入、分页步骤与命令式反馈（规划 · 新增 8 个组件 → 共 41 个组件）
 

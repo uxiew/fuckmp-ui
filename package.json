@@ -81,9 +81,21 @@
     "./divider/types": {
       "types": "./src/divider/types.ts"
     },
+    "./drawer": "./src/drawer/Comp.vue",
+    "./drawer/types": {
+      "types": "./src/drawer/types.ts"
+    },
     "./empty": "./src/empty/Comp.vue",
     "./empty/types": {
       "types": "./src/empty/types.ts"
+    },
+    "./form": "./src/form/Comp.vue",
+    "./form/types": {
+      "types": "./src/form/types.ts"
+    },
+    "./form-item": "./src/form-item/Comp.vue",
+    "./form-item/types": {
+      "types": "./src/form-item/types.ts"
     },
     "./input": "./src/input/Comp.vue",
     "./input/types": {
@@ -92,6 +104,14 @@
     "./input-number": "./src/input-number/Comp.vue",
     "./input-number/types": {
       "types": "./src/input-number/types.ts"
+    },
+    "./list": "./src/list/Comp.vue",
+    "./list/types": {
+      "types": "./src/list/types.ts"
+    },
+    "./list-item": "./src/list-item/Comp.vue",
+    "./list-item/types": {
+      "types": "./src/list-item/types.ts"
     },
     "./modal": "./src/modal/Comp.vue",
     "./modal/types": {
@@ -117,9 +137,21 @@
     "./rate/types": {
       "types": "./src/rate/types.ts"
     },
+    "./result": "./src/result/Comp.vue",
+    "./result/types": {
+      "types": "./src/result/types.ts"
+    },
+    "./select": "./src/select/Comp.vue",
+    "./select/types": {
+      "types": "./src/select/types.ts"
+    },
     "./skeleton": "./src/skeleton/Comp.vue",
     "./skeleton/types": {
       "types": "./src/skeleton/types.ts"
+    },
+    "./slider": "./src/slider/Comp.vue",
+    "./slider/types": {
+      "types": "./src/slider/types.ts"
     },
     "./space": "./src/space/Comp.vue",
     "./space/types": {

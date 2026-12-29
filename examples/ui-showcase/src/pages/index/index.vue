@@ -17,11 +17,15 @@
       <text class="demo-section-title">表单</text>
       <navigator class="demo-link" url="/pages/checkbox">Checkbox 复选框</navigator>
       <navigator class="demo-link" url="/pages/checkbox-group">CheckboxGroup 复选组</navigator>
+      <navigator class="demo-link" url="/pages/form">Form 表单</navigator>
+      <navigator class="demo-link" url="/pages/form-item">FormItem 表单项</navigator>
       <navigator class="demo-link" url="/pages/input">Input 输入框</navigator>
       <navigator class="demo-link" url="/pages/input-number">InputNumber 数字输入</navigator>
       <navigator class="demo-link" url="/pages/radio">Radio 单选框</navigator>
       <navigator class="demo-link" url="/pages/radio-group">RadioGroup 单选组</navigator>
       <navigator class="demo-link" url="/pages/rate">Rate 评分</navigator>
+      <navigator class="demo-link" url="/pages/select">Select 选择器</navigator>
+      <navigator class="demo-link" url="/pages/slider">Slider 滑块</navigator>
       <navigator class="demo-link" url="/pages/switch">Switch 开关</navigator>
     </view>
     <view class="demo-card">
@@ -32,13 +36,17 @@
       <navigator class="demo-link" url="/pages/collapse">Collapse 折叠面板</navigator>
       <navigator class="demo-link" url="/pages/collapse-item">CollapseItem 折叠项</navigator>
       <navigator class="demo-link" url="/pages/empty">Empty 空状态</navigator>
+      <navigator class="demo-link" url="/pages/list">List 列表</navigator>
+      <navigator class="demo-link" url="/pages/list-item">ListItem 列表项</navigator>
       <navigator class="demo-link" url="/pages/tag">Tag 标签</navigator>
     </view>
     <view class="demo-card">
       <text class="demo-section-title">反馈</text>
       <navigator class="demo-link" url="/pages/alert">Alert 提示</navigator>
+      <navigator class="demo-link" url="/pages/drawer">Drawer 抽屉</navigator>
       <navigator class="demo-link" url="/pages/modal">Modal 模态框</navigator>
       <navigator class="demo-link" url="/pages/progress">Progress 进度条</navigator>
+      <navigator class="demo-link" url="/pages/result">Result 结果页</navigator>
       <navigator class="demo-link" url="/pages/skeleton">Skeleton 骨架屏</navigator>
       <navigator class="demo-link" url="/pages/spin">Spin 加载</navigator>
     </view>

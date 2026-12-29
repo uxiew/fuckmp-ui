@@ -2,15 +2,15 @@
 
 面向原生微信小程序目标的 Vue 3 SFC 组件源码库（当前处于 `0.1.0-beta.x` 预发布协同演进阶段），由 [`fuckmp`](https://github.com/uxiew/fuckmp) 编译器直接编译为原生 WXML / WXSS / JS / JSON；不需要 Vue 渲染器，也不引用编译器的任何内部私有模块。
 
-## 组件清单与按需导入（当前 25 个组件）
+## 组件清单与按需导入（当前 33 个组件）
 
 通过公开子路径按需导入 `fuckmp-ui/<组件名>`：
 
 - **基础与布局（3）**：`button`、`space`（inline）、`divider`（inline）
 - **导航（2）**：`nav-bar`（适配 Skyline 自定义导航栏与胶囊安全区）、`tabs`
-- **表单（8）**：`input`、`input-number`、`rate`、`checkbox`、`checkbox-group`、`radio`、`radio-group`、`switch`
-- **数据展示（7）**：`avatar`、`badge`、`card`、`collapse`、`collapse-item`、`empty`、`tag`
-- **反馈（5）**：`alert`、`modal`（基于原生 `<page-container>`）、`progress`、`skeleton`、`spin`
+- **表单（12）**：`form`、`form-item`、`input`、`input-number`、`select`、`slider`、`rate`、`checkbox`、`checkbox-group`、`radio`、`radio-group`、`switch`
+- **数据展示（9）**：`avatar`、`badge`、`card`、`collapse`、`collapse-item`、`empty`、`list`、`list-item`、`tag`
+- **反馈（7）**：`alert`、`drawer`（四向 `<page-container>`）、`modal`（原生 `<page-container>`）、`progress`、`result`、`skeleton`、`spin`
 
 视觉对齐 Naive UI 默认浅色主题，API 为小程序原生子集（非 Naive UI 的浏览器端完整替代品）。分波次组件扩充与编译器反向驱动计划详见 [协同演进路线图](docs/roadmap.md)。
 

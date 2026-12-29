@@ -22,8 +22,9 @@ interface WeChatComponentOptions {
   methods?: Record<string, (...args: unknown[]) => unknown>
   lifetimes?: Record<string, (...args: unknown[]) => unknown>
   observers?: Record<string, (...args: unknown[]) => void>
-  behaviors?: object[]
+  behaviors?: Array<object | string>
   relations?: Record<string, WeChatRelation>
+  export?: () => Record<string, unknown>
 }
 
 interface WeChatInstance {
@@ -33,7 +34,7 @@ interface WeChatInstance {
   methods?: Record<string, (...args: unknown[]) => unknown>
   lifetimes?: Record<string, (...args: unknown[]) => unknown>
   observers?: Record<string, (...args: unknown[]) => void>
-  behaviors?: object[]
+  behaviors?: Array<object | string>
   relations?: Record<string, WeChatRelation>
   triggerEvent: ReturnType<typeof vi.fn>
   setData: ReturnType<typeof vi.fn>
@@ -226,6 +227,17 @@ describe('fuckmp-ui 原生组件运行时行为回归', () => {
           </NCollapse>
           <NModal title="确认" positive-text="确定" negative-text="取消" />
           <NSkeleton text :repeat="3" />
+          <NForm>
+            <NFormItem label="名称" path="name">
+              <NSelect />
+            </NFormItem>
+          </NForm>
+          <NSlider show-tooltip />
+          <NDrawer title="详情" />
+          <NResult status="success" title="完成" />
+          <NList bordered>
+            <NListItem title="条目" show-arrow />
+          </NList>
         </view>
       </template>
       <script setup lang="ts">
@@ -238,15 +250,23 @@ describe('fuckmp-ui 原生组件运行时行为回归', () => {
       import NCheckboxGroup from 'fuckmp-ui/checkbox-group'
       import NCollapse from 'fuckmp-ui/collapse'
       import NCollapseItem from 'fuckmp-ui/collapse-item'
+      import NDrawer from 'fuckmp-ui/drawer'
+      import NForm from 'fuckmp-ui/form'
+      import NFormItem from 'fuckmp-ui/form-item'
       import NInput from 'fuckmp-ui/input'
       import NInputNumber from 'fuckmp-ui/input-number'
+      import NList from 'fuckmp-ui/list'
+      import NListItem from 'fuckmp-ui/list-item'
       import NModal from 'fuckmp-ui/modal'
       import NNavBar from 'fuckmp-ui/nav-bar'
       import NProgress from 'fuckmp-ui/progress'
       import NRadio from 'fuckmp-ui/radio'
       import NRadioGroup from 'fuckmp-ui/radio-group'
       import NRate from 'fuckmp-ui/rate'
+      import NResult from 'fuckmp-ui/result'
+      import NSelect from 'fuckmp-ui/select'
       import NSkeleton from 'fuckmp-ui/skeleton'
+      import NSlider from 'fuckmp-ui/slider'
       import NSwitch from 'fuckmp-ui/switch'
       import NTabs from 'fuckmp-ui/tabs'
       import NTag from 'fuckmp-ui/tag'
@@ -603,5 +623,169 @@ describe('fuckmp-ui 原生组件运行时行为回归', () => {
     expect(skelWxml).toContain('wxsH.range(repeatCount)')
     expect(skel.viewData.repeatCount).toBe(3)
     expect(skel.viewData.blockStyle).toBe('width: 48px; height: 48px;')
+  })
+
+  it('Wave 2 新增 Form/FormItem 三层级联校验、Select 单多选、Slider、Drawer、Result 与 List/ListItem 行为符合预期', async () => {
+    const { instance: form, options: formOpts } = await createUiInstance('n-form', {
+      model: { appName: 'a', env: null },
+      rules: {
+        appName: { required: true, min: 2, message: '名称至少 2 个字符' },
+        env: { required: true, message: '请选择环境' }
+      },
+      size: 'large',
+      labelPlacement: 'left',
+      disabled: false
+    })
+    const { instance: itemName, options: itemNameOpts } = await createUiInstance('n-form-item', {
+      label: '名称',
+      path: 'appName'
+    })
+    const { instance: itemEnv, options: itemEnvOpts } = await createUiInstance('n-form-item', {
+      label: '环境',
+      path: 'env'
+    })
+    const { instance: nameInput } = await createUiInstance('n-input', { value: 'a' })
+    const { instance: envSelect } = await createUiInstance('n-select', {
+      value: null,
+      clearable: true,
+      options: [
+        { label: '体验版', value: 'staging' },
+        { label: '正式版', value: 'prod' },
+        { label: '锁定环境', value: 'locked', disabled: true }
+      ]
+    })
+
+    const unlinkNameInput = linkRelations(nameInput, [itemName, form])
+    const unlinkEnvSelect = linkRelations(envSelect, [itemEnv, form])
+    const unlinkItemName = linkRelations(itemName, [form])
+    const unlinkItemEnv = linkRelations(itemEnv, [form])
+
+    itemNameOpts.lifetimes?.ready?.call(itemName)
+    itemEnvOpts.lifetimes?.ready?.call(itemEnv)
+    formOpts.lifetimes?.ready?.call(form)
+    await flushMicrotasks()
+
+    expect(nameInput.viewData.mergedSize).toBe('large')
+    expect(envSelect.viewData.mergedSize).toBe('large')
+
+    updateProps(form, { disabled: true })
+    expect(nameInput.data.isDisabled).toBe(true)
+    expect(envSelect.data.isDisabled).toBe(true)
+    await flushMicrotasks()
+    expect(nameInput.viewData.isDisabled).toBe(true)
+    expect(envSelect.viewData.isDisabled).toBe(true)
+    updateProps(form, { disabled: false })
+    await flushMicrotasks()
+    expect(nameInput.viewData.isDisabled).toBe(false)
+
+    const exportedForm = formOpts.export!.call(form) as {
+      validate: () => Promise<{ valid: boolean; errors: Array<{ path: string; message: string }> }>
+      restoreValidation: () => void
+    }
+    const firstCheck = await exportedForm.validate()
+    await flushMicrotasks()
+    expect(firstCheck.valid).toBe(false)
+    expect(firstCheck.errors).toEqual([
+      { path: 'appName', message: '名称至少 2 个字符' },
+      { path: 'env', message: '请选择环境' }
+    ])
+    expect(nameInput.viewData.mergedStatus).toBe('error')
+    expect(envSelect.viewData.mergedStatus).toBe('error')
+
+    const chooseOption = envSelect.chooseOption as (event: unknown) => void
+    chooseOption.call(envSelect, { currentTarget: { dataset: { arg0: 'locked', fmpArgs: 's' } } })
+    expect(envSelect.viewData.value).toBeNull()
+
+    updateProps(form, { model: { appName: 'FuckMP', env: 'prod' } })
+    chooseOption.call(envSelect, { currentTarget: { dataset: { arg0: 'prod', fmpArgs: 's' } } })
+    await flushMicrotasks()
+    expect(envSelect.viewData.value).toBe('prod')
+    expect(envSelect.viewData.displayLabel).toBe('正式版')
+    expect(envSelect.viewData.mergedStatus).toBe('')
+
+    const secondCheck = await exportedForm.validate()
+    await flushMicrotasks()
+    expect(secondCheck).toEqual({ valid: true, errors: [] })
+    expect(nameInput.viewData.mergedStatus).toBe('')
+
+    const { instance: multiSelect } = await createUiInstance('n-select', {
+      multiple: true,
+      clearable: true,
+      value: ['wxml'],
+      options: [
+        { label: 'WXML', value: 'wxml' },
+        { label: 'WXS', value: 'wxs' }
+      ]
+    })
+    ;(multiSelect.chooseOption as (e: unknown) => void).call(multiSelect, {
+      currentTarget: { dataset: { arg0: 'wxs', fmpArgs: 's' } }
+    })
+    await flushMicrotasks()
+    expect(multiSelect.viewData.value).toEqual(['wxml', 'wxs'])
+    ;(multiSelect.clearSelection as () => void).call(multiSelect)
+    await flushMicrotasks()
+    expect(multiSelect.viewData.value).toEqual([])
+    expect(multiSelect.triggerEvent).toHaveBeenCalledWith('clear')
+
+    const { instance: slider } = await createUiInstance('n-slider', {
+      min: 10,
+      max: 90,
+      value: 20,
+      showTooltip: true
+    })
+    ;(slider.onSliding as (e: { detail: { value: number } }) => void).call(slider, { detail: { value: 65 } })
+    await flushMicrotasks()
+    expect(slider.viewData.dragging).toBe(true)
+    expect(slider.viewData.value).toBe(65)
+    ;(slider.onSlideChange as (e: { detail: { value: number } }) => void).call(slider, { detail: { value: 120 } })
+    await flushMicrotasks()
+    expect(slider.viewData.dragging).toBe(false)
+    expect(slider.viewData.value).toBe(90)
+    expect(slider.triggerEvent).toHaveBeenCalledWith('change', 90)
+
+    const { instance: drawer } = await createUiInstance('n-drawer', {
+      show: true,
+      placement: 'left',
+      width: 240,
+      maskClosable: false
+    })
+    expect(drawer.viewData.containerPosition).toBe('center')
+    expect(drawer.viewData.panelStyle).toBe('width: 240px; height: 100vh;')
+    ;(drawer.onMaskTap as () => void).call(drawer)
+    expect(drawer.viewData.show).toBe(true)
+    ;(drawer.closeDrawer as () => void).call(drawer)
+    await flushMicrotasks()
+    expect(drawer.viewData.show).toBe(false)
+    expect(drawer.triggerEvent).toHaveBeenCalledWith('close')
+
+    const { instance: result } = await createUiInstance('n-result', { status: '404', title: '未找到' })
+    expect(result.viewData.isHttpCode).toBe(true)
+    expect(result.viewData.tone).toBe('info')
+    expect(result.viewData.glyphText).toBe('404')
+    updateProps(result, { status: '500' })
+    await flushMicrotasks()
+    expect(result.viewData.tone).toBe('error')
+
+    const { instance: list } = await createUiInstance('n-list', {
+      bordered: true,
+      clickable: true,
+      showDivider: false
+    })
+    const { instance: listItem } = await createUiInstance('n-list-item', { title: '首项' })
+    const unlinkListItem = linkRelations(listItem, [list])
+    await flushMicrotasks()
+    expect(listItem.viewData.hasDivider).toBe(false)
+    expect(listItem.viewData.isInteractive).toBe(true)
+    ;(listItem.onItemTap as (e: unknown) => void).call(listItem, { type: 'tap' })
+    expect(listItem.triggerEvent).toHaveBeenCalledTimes(1)
+    updateProps(listItem, { disabled: true })
+    ;(listItem.onItemTap as (e: unknown) => void).call(listItem, { type: 'tap' })
+    expect(listItem.triggerEvent).toHaveBeenCalledTimes(1)
+
+    unlinkListItem()
+    unlinkNameInput()
+    unlinkEnvSelect()
+    unlinkItemName()
+    unlinkItemEnv()
   })
 })

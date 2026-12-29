@@ -1,0 +1,542 @@
+--- WXML ---
+<wxs module="fmpBindings">
+function isArray(value) { return value && value.constructor === 'Array'; }
+function pairs(value) {
+  var text = JSON.stringify(value);
+  var out = [];
+  var depth = 0;
+  var start = -1;
+  var key = true;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (start !== -1) {
+      if (ch.charCodeAt(0) === 92) i++;
+      else if (ch === '"') {
+        if (depth === 1 && key) {
+          var name = JSON.parse(text.slice(start, i + 1));
+          out.push([name, value[name]]);
+          key = false;
+        }
+        start = -1;
+      }
+    } else if (ch === '"') start = i;
+    else if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') depth--;
+    else if (ch === ',' && depth === 1) key = true;
+  }
+  return out;
+}
+function classes(value, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (typeof value === 'string') return value.trim();
+  if (!value || typeof value !== 'object') return '';
+  var out = [];
+  var i;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (i = 0; i < value.length; i++) {
+      var entry = classes(value[i], kind === 1);
+      if (entry) out.push(entry);
+    }
+  } else {
+    var entries = kind === 2 ? value : pairs(value);
+    for (i = 0; i < entries.length; i++) if (entries[i] && entries[i][1]) out.push(entries[i][0]);
+  }
+  return out.join(' ').trim();
+}
+
+module.exports = { classes: classes };
+</wxs>
+<view class="fmp-ui-select-root fmp-scope-SCOPE"><view bind:tap="openDropdown" class="{{'fmp-ui-select' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-select--' + mergedSize)], [2, [['fmp-ui-select--open', show && !isDisabled], ['fmp-ui-select--disabled', isDisabled], ['fmp-ui-select--success', mergedStatus === 'success'], ['fmp-ui-select--warning', mergedStatus === 'warning'], ['fmp-ui-select--error', mergedStatus === 'error']]]]], true))}} fmp-scope-SCOPE"><text class="{{'fmp-ui-select__label' + ' ' + (!hasSelection ? 'fmp-ui-select__label--placeholder' : '')}} fmp-scope-SCOPE">{{displayLabel}}</text><view class="fmp-ui-select__suffix fmp-scope-SCOPE"><button wx:if="{{showClear}}" aria-label="清空已选项" catch:tap="clearSelection" class="fmp-ui-select__clear fmp-scope-SCOPE"><text class="fmp-ui-select__clear-icon fmp-scope-SCOPE">×</text></button><view wx:else class="{{'fmp-ui-select__arrow' + ' ' + (show ? 'fmp-ui-select__arrow--open' : '')}} fmp-scope-SCOPE"></view></view></view><page-container show="{{show}}" position="bottom" round="{{true}}" overlay="{{true}}" close-on-slide-down="{{true}}" custom-style="background: transparent;" bind:clickoverlay="closeDropdown" bind:afterleave="onSheetLeave" class="fmp-scope-SCOPE"><view catch:tap="noop" class="fmp-ui-select-sheet fmp-scope-SCOPE"><view class="fmp-ui-select-sheet__header fmp-scope-SCOPE"><text class="fmp-ui-select-sheet__title fmp-scope-SCOPE">{{sheetTitle}}</text><button catch:tap="closeDropdown" class="fmp-ui-select-sheet__done fmp-scope-SCOPE">{{multiple ? '完成' : '关闭'}}</button></view><scroll-view scroll-y class="fmp-ui-select-sheet__list fmp-scope-SCOPE"><view wx:if="{{optionItems.length === 0}}" class="fmp-ui-select-sheet__empty fmp-scope-SCOPE"><text class="fmp-scope-SCOPE">暂无可选项</text></view><view wx:for="{{optionItems}}" wx:for-item="item" wx:for-index="__fmpIndex1724" wx:key="value" bind:tap="chooseOption" data-arg0="{{item.value}}" data-fmp-args="v" class="{{'fmp-ui-select-sheet__option' + ' ' + (((item.selected ? 'fmp-ui-select-sheet__option--selected' : '') + ' ' + (item.disabled ? 'fmp-ui-select-sheet__option--disabled' : '')))}} fmp-scope-SCOPE"><text class="fmp-ui-select-sheet__option-label fmp-scope-SCOPE">{{item.label}}</text><text wx:if="{{item.selected}}" class="fmp-ui-select-sheet__check fmp-scope-SCOPE">✓</text></view></scroll-view></view></page-container></view>
+
+--- WXSS ---
+:host { display: block; width: 100%; }
+.fmp-ui-select-root.fmp-scope-SCOPE {
+  width: 100%;
+}
+.fmp-ui-select.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--fmp-ui-border-color, rgb(224, 224, 230));
+  border-radius: var(--fmp-ui-radius, 3px);
+  background: var(--fmp-ui-surface, #fff);
+}
+.fmp-ui-select--small.fmp-scope-SCOPE { min-height: 28px; padding: 0 10px; }
+.fmp-ui-select--large.fmp-scope-SCOPE { min-height: 40px; padding: 0 14px; }
+.fmp-ui-select--open.fmp-scope-SCOPE {
+  border-color: var(--fmp-ui-primary-color, #18a058);
+  box-shadow: 0 0 0 2px rgba(24, 160, 88, 0.2);
+}
+.fmp-ui-select--success.fmp-scope-SCOPE { border-color: var(--fmp-ui-success-color, #18a058); }
+.fmp-ui-select--warning.fmp-scope-SCOPE { border-color: var(--fmp-ui-warning-color, #f0a020); }
+.fmp-ui-select--error.fmp-scope-SCOPE { border-color: var(--fmp-ui-error-color, #d03050); }
+.fmp-ui-select--disabled.fmp-scope-SCOPE {
+  background: rgb(250, 250, 252);
+  opacity: 0.7;
+}
+.fmp-ui-select__label.fmp-scope-SCOPE {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+}
+.fmp-ui-select--small .fmp-ui-select__label.fmp-scope-SCOPE { font-size: 13px; }
+.fmp-ui-select--large .fmp-ui-select__label.fmp-scope-SCOPE { font-size: 15px; }
+.fmp-ui-select__label--placeholder.fmp-scope-SCOPE {
+  color: rgb(194, 194, 194);
+}
+.fmp-ui-select__suffix.fmp-scope-SCOPE {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 8px;
+}
+.fmp-ui-select__arrow.fmp-scope-SCOPE {
+  box-sizing: border-box;
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid rgb(118, 124, 130);
+  border-bottom: 1.5px solid rgb(118, 124, 130);
+  transform: rotate(45deg);
+}
+.fmp-ui-select__arrow--open.fmp-scope-SCOPE {
+  transform: rotate(225deg);
+}
+.fmp-ui-select__clear.fmp-scope-SCOPE {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+.fmp-ui-select__clear.fmp-scope-SCOPE::after { border: 0; }
+.fmp-ui-select__clear-icon.fmp-scope-SCOPE {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgb(194, 194, 194);
+  color: #fff;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+}
+.fmp-ui-select-sheet.fmp-scope-SCOPE {
+  box-sizing: border-box;
+  width: 100%;
+  padding-bottom: 20px;
+  border-radius: 14px 14px 0 0;
+  background: var(--fmp-ui-surface, #fff);
+  color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+}
+.fmp-ui-select-sheet__header.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
+}
+.fmp-ui-select-sheet__title.fmp-scope-SCOPE {
+  font-size: 15px;
+  font-weight: 600;
+  color: rgb(31, 34, 37);
+}
+.fmp-ui-select-sheet__done.fmp-scope-SCOPE {
+  margin: 0;
+  padding: 4px 10px;
+  background: transparent;
+  color: var(--fmp-ui-primary-color, #18a058);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.fmp-ui-select-sheet__done.fmp-scope-SCOPE::after { border: 0; }
+.fmp-ui-select-sheet__list.fmp-scope-SCOPE {
+  max-height: 260px;
+}
+.fmp-ui-select-sheet__empty.fmp-scope-SCOPE {
+  padding: 24px 16px;
+  text-align: center;
+  font-size: 13px;
+  color: rgb(158, 164, 170);
+}
+.fmp-ui-select-sheet__option.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 16px;
+  border-bottom: 1px solid rgba(239, 239, 245, 0.7);
+}
+.fmp-ui-select-sheet__option--selected.fmp-scope-SCOPE {
+  background: rgba(24, 160, 88, 0.08);
+  color: var(--fmp-ui-primary-color, #18a058);
+}
+.fmp-ui-select-sheet__option--disabled.fmp-scope-SCOPE {
+  opacity: 0.42;
+}
+.fmp-ui-select-sheet__option-label.fmp-scope-SCOPE {
+  font-size: 14px;
+}
+.fmp-ui-select-sheet__check.fmp-scope-SCOPE {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fmp-ui-primary-color, #18a058);
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "isolated"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: function() {
+            return {};
+          },
+    properties: {
+      options: {
+        type: Array,
+        value: []
+      },
+      placeholder: {
+        type: String,
+        value: "请选择"
+      },
+      disabled: {
+        type: Boolean,
+        value: false
+      },
+      clearable: {
+        type: Boolean,
+        value: false
+      },
+      multiple: {
+        type: Boolean,
+        value: false
+      },
+      size: {
+        type: String,
+        value: ""
+      },
+      status: {
+        type: String,
+        value: ""
+      },
+      title: {
+        type: String,
+        value: ""
+      },
+      value: {
+        type: null,
+        value: null
+      },
+      show: {
+        type: null,
+        value: false
+      },
+      fmpInject: {
+        type: Object,
+        value: {}
+      }
+    },
+    methods: {
+      noop: function() {},
+      openDropdown: function() {
+  if (this.isDisabled.value) return;
+  {
+    const _modelValue = true;
+    this.setData({
+      'show': _modelValue
+    });
+    this._updateComputed();
+    this.triggerEvent('update:show', _modelValue);
+  }
+},
+      closeDropdown: function() {
+  {
+    const _modelValue2 = false;
+    this.setData({
+      'show': _modelValue2
+    });
+    this._updateComputed();
+    this.triggerEvent('update:show', _modelValue2);
+  }
+},
+      onSheetLeave: function() {
+  if (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false)) __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).notifyBlur();
+},
+      chooseOption: function(event) {
+    const dataset = event && event.currentTarget && event.currentTarget.dataset;
+    const types = dataset && dataset.fmpArgs;
+    const handler = (function(targetValue) {
+  if (this.isDisabled.value) return;
+  const matched = (this.properties.options ?? []).find(opt => opt.value === targetValue);
+  if (matched?.disabled) return;
+  if (this.properties.multiple) {
+    const current = this.selectedValues.value.slice();
+    const idx = current.indexOf(targetValue);
+    if (idx >= 0) current.splice(idx, 1);else current.push(targetValue);
+    {
+      const _modelValue3 = current;
+      this.setData({
+        'value': _modelValue3
+      });
+      this._updateComputed();
+      this.triggerEvent('update:value', _modelValue3);
+    }
+    this.triggerEvent('change', current);
+  } else {
+    {
+      const _modelValue4 = targetValue;
+      this.setData({
+        'value': _modelValue4
+      });
+      this._updateComputed();
+      this.triggerEvent('update:value', _modelValue4);
+    }
+    this.triggerEvent('change', targetValue);
+    {
+      const _modelValue5 = false;
+      this.setData({
+        'show': _modelValue5
+      });
+      this._updateComputed();
+      this.triggerEvent('update:show', _modelValue5);
+    }
+  }
+  if (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false)) __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).notifyChange();
+});
+    if (typeof types !== 'string' || !types.length) {
+      
+      return handler.apply(this, arguments);
+    }
+    const args = Array.from(types, (type, index) => {
+      const value = dataset['arg' + index];
+      if (type === 'n') return Number(value);
+      if (type === 'b') return value === true || value === 'true';
+      if (type === 'l') return null;
+      if (type === 'u') return undefined;
+      return value;
+    });
+    return handler.apply(this, args);
+  },
+      clearSelection: function() {
+  if (!this.showClear.value) return;
+  const emptyVal = this.properties.multiple ? [] : null;
+  {
+    const _modelValue6 = emptyVal;
+    this.setData({
+      'value': _modelValue6
+    });
+    this._updateComputed();
+    this.triggerEvent('update:value', _modelValue6);
+  }
+  this.triggerEvent('clear');
+  this.triggerEvent('change', emptyVal);
+  if (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false)) __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).notifyChange();
+},
+      _emitClear: function(detail) { this.triggerEvent('clear', detail) },
+      _emitChange: function(detail) { this.triggerEvent('change', detail) },
+      _emitUpdateValue: function(detail) { this.triggerEvent('update:value', detail) },
+      _emitUpdateShow: function(detail) { this.triggerEvent('update:show', detail) },
+      _computed_isDisabled: function() {
+    return Boolean(this.properties.disabled) || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).disabled.value : false)
+  },
+      _computed_mergedSize: function() {
+    return this.properties.size || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).size.value : 'medium') || 'medium'
+  },
+      _computed_mergedStatus: function() {
+    return this.properties.status || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).status.value : '')
+  },
+      _computed_selectedValues: function() {
+    const current = this.data.value;
+  if (Array.isArray(current)) return current;
+  if (current === null || current === undefined || current === '') return [];
+  return [current];
+  },
+      _computed_hasSelection: function() {
+    return this.selectedValues.value.length > 0
+  },
+      _computed_optionItems: function() {
+    const picked = this.selectedValues.value;
+  return (this.properties.options ?? []).map(opt => ({
+    label: opt.label,
+    value: opt.value,
+    disabled: Boolean(opt.disabled),
+    selected: picked.includes(opt.value)
+  }));
+  },
+      _computed_displayLabel: function() {
+    const selected = this.optionItems.value.filter(item => item.selected);
+  if (selected.length === 0) {
+    if (!this.hasSelection.value) return this.properties.placeholder || '请选择';
+    return this.selectedValues.value.map(item => String(item)).join('、');
+  }
+  return selected.map(item => item.label).join('、');
+  },
+      _computed_showClear: function() {
+    return this.properties.clearable && !this.isDisabled.value && this.hasSelection.value
+  },
+      _computed_sheetTitle: function() {
+    return this.properties.title || this.properties.placeholder || '请选择'
+  },
+      _computed_formItem: function() {
+    return __fmpComposition.readInject(this, this.properties.fmpInject, "k_fmp_2d_ui_2d_form_2d_item", "formItem", null, true)
+  },
+      _updateComputed: function(changes) {
+    const table = [["isDisabled",["disabled","fmpInject"]],["mergedSize",["size","fmpInject"]],["mergedStatus",["status","fmpInject"]],["selectedValues",["value"]],["hasSelection",["value"]],["optionItems",["options","value"]],["displayLabel",["placeholder","options","value"]],["showClear",["clearable","disabled","fmpInject","value"]],["sheetTitle",["title","placeholder"]],["formItem",["fmpInject"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  }
+    },
+    observers: {
+      disabled: function() {
+    if (this.__computedReady) this._updateComputed(["disabled"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      fmpInject: function() {
+    if (this.__computedReady) this._updateComputed(["fmpInject"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      size: function() {
+    if (this.__computedReady) this._updateComputed(["size"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      status: function() {
+    if (this.__computedReady) this._updateComputed(["status"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      value: function() {
+    if (this.__computedReady) this._updateComputed(["value"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      options: function() {
+    if (this.__computedReady) this._updateComputed(["options"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      placeholder: function() {
+    if (this.__computedReady) this._updateComputed(["placeholder"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      clearable: function() {
+    if (this.__computedReady) this._updateComputed(["clearable"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      title: function() {
+    if (this.__computedReady) this._updateComputed(["title"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    lifetimes: {
+      attached: function() {
+    this.__fmpInjectDetached = false; if (typeof this._updateComputed === 'function') { this._updateComputed(); }
+  }
+    },
+    _reactiveVariables: [{
+        name: "isDisabled",
+        type: "computed",
+        initialValue: function() { return Boolean(this.properties.disabled) || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).disabled.value : false) }
+      }, {
+        name: "mergedSize",
+        type: "computed",
+        initialValue: function() { return this.properties.size || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).size.value : 'medium') || 'medium' }
+      }, {
+        name: "mergedStatus",
+        type: "computed",
+        initialValue: function() { return this.properties.status || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).status.value : '') }
+      }, {
+        name: "selectedValues",
+        type: "computed",
+        initialValue: function() {
+  const current = this.data.value;
+  if (Array.isArray(current)) return current;
+  if (current === null || current === undefined || current === '') return [];
+  return [current];
+}
+      }, {
+        name: "hasSelection",
+        type: "computed",
+        initialValue: function() { return this.selectedValues.value.length > 0 }
+      }, {
+        name: "optionItems",
+        type: "computed",
+        initialValue: function() {
+  const picked = this.selectedValues.value;
+  return (this.properties.options ?? []).map(opt => ({
+    label: opt.label,
+    value: opt.value,
+    disabled: Boolean(opt.disabled),
+    selected: picked.includes(opt.value)
+  }));
+}
+      }, {
+        name: "displayLabel",
+        type: "computed",
+        initialValue: function() {
+  const selected = this.optionItems.value.filter(item => item.selected);
+  if (selected.length === 0) {
+    if (!this.hasSelection.value) return this.properties.placeholder || '请选择';
+    return this.selectedValues.value.map(item => String(item)).join('、');
+  }
+  return selected.map(item => item.label).join('、');
+}
+      }, {
+        name: "showClear",
+        type: "computed",
+        initialValue: function() { return this.properties.clearable && !this.isDisabled.value && this.hasSelection.value }
+      }, {
+        name: "sheetTitle",
+        type: "computed",
+        initialValue: function() { return this.properties.title || this.properties.placeholder || '请选择' }
+      }, {
+        name: "formItem",
+        type: "computed",
+        initialValue: function() { return __fmpComposition.readInject(this, this.properties.fmpInject, "k_fmp_2d_ui_2d_form_2d_item", "formItem", null, true) }
+      }],
+    _fmpInjectKeys: ["k_fmp_2d_ui_2d_form_2d_item"]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));
