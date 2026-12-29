@@ -88,7 +88,10 @@ async function loadCompiledComponent(
       componentCalls.push(opts)
     },
     wx: {
-      nextTick: (cb: () => void) => queueMicrotask(cb)
+      nextTick: (cb: () => void) => queueMicrotask(cb),
+      getWindowInfo: () => ({ statusBarHeight: 47, windowWidth: 390 }),
+      getMenuButtonBoundingClientRect: () => ({ left: 296, width: 87, top: 51, height: 32 }),
+      navigateBack: () => {}
     }
   }
   const cjsKey = 'req' + 'uire'
@@ -215,6 +218,14 @@ describe('fuckmp-ui 原生组件运行时行为回归', () => {
           <NSwitch />
           <NTabs :options="tabs" />
           <NTag checkable closable>标签</NTag>
+          <NNavBar title="订单" back-text="返回" />
+          <NRate :count="5" clearable />
+          <NInputNumber :min="0" :max="10" :step="0.5" :precision="1" />
+          <NCollapse>
+            <NCollapseItem title="第一项" name="one" />
+          </NCollapse>
+          <NModal title="确认" positive-text="确定" negative-text="取消" />
+          <NSkeleton text :repeat="3" />
         </view>
       </template>
       <script setup lang="ts">
@@ -225,10 +236,17 @@ describe('fuckmp-ui 原生组件运行时行为回归', () => {
       import NButton from 'fuckmp-ui/button'
       import NCheckbox from 'fuckmp-ui/checkbox'
       import NCheckboxGroup from 'fuckmp-ui/checkbox-group'
+      import NCollapse from 'fuckmp-ui/collapse'
+      import NCollapseItem from 'fuckmp-ui/collapse-item'
       import NInput from 'fuckmp-ui/input'
+      import NInputNumber from 'fuckmp-ui/input-number'
+      import NModal from 'fuckmp-ui/modal'
+      import NNavBar from 'fuckmp-ui/nav-bar'
       import NProgress from 'fuckmp-ui/progress'
       import NRadio from 'fuckmp-ui/radio'
       import NRadioGroup from 'fuckmp-ui/radio-group'
+      import NRate from 'fuckmp-ui/rate'
+      import NSkeleton from 'fuckmp-ui/skeleton'
       import NSwitch from 'fuckmp-ui/switch'
       import NTabs from 'fuckmp-ui/tabs'
       import NTag from 'fuckmp-ui/tag'
@@ -463,5 +481,127 @@ describe('fuckmp-ui 原生组件运行时行为回归', () => {
 
     unlinkR1()
     unlinkR2()
+  })
+
+  it('Wave 1 新增 NavBar、Rate、InputNumber、Collapse/CollapseItem、Modal 与 Skeleton 原生行为符合预期', async () => {
+    // 1) NavBar 安全区与胶囊宽度计算 + back 事件
+    const { instance: nav, options: navOpts } = await createUiInstance('n-nav-bar', {
+      title: '详情',
+      safeAreaInsetTop: true,
+      capsulePadding: true
+    })
+    navOpts.lifetimes?.ready?.call(nav)
+    await flushMicrotasks()
+    expect(nav.viewData.statusBarHeight).toBe(47)
+    expect(nav.viewData.capsuleWidth).toBe(102)
+    expect(nav.viewData.barPaddingStyle).toBe('padding-top: 47px;')
+    expect(nav.viewData.rightStyle).toBe('padding-right: 102px;')
+    ;(nav.onBack as () => void).call(nav)
+    expect(nav.triggerEvent).toHaveBeenCalledWith('back')
+
+    // 2) Rate 1..N 动态星级点选、再次点击清零与只读/禁用守卫
+    const { instance: rate, wxml: rateWxml } = await createUiInstance('n-rate', {
+      value: 0,
+      count: 5,
+      clearable: true
+    })
+    expect(rateWxml).toContain('wxsH.range(count)')
+    const selectStar = rate.selectStar as (event: unknown) => void
+    selectStar.call(rate, { currentTarget: { dataset: { arg0: 4, fmpArgs: 'n' } } })
+    await flushMicrotasks()
+    expect(rate.viewData.value).toBe(4)
+    expect(rate.triggerEvent).toHaveBeenLastCalledWith('update:value', 4)
+    selectStar.call(rate, { currentTarget: { dataset: { arg0: 4, fmpArgs: 'n' } } })
+    await flushMicrotasks()
+    expect(rate.viewData.value).toBe(0)
+    updateProps(rate, { readonly: true })
+    selectStar.call(rate, { currentTarget: { dataset: { arg0: 3, fmpArgs: 'n' } } })
+    await flushMicrotasks()
+    expect(rate.viewData.value).toBe(0)
+
+    // 3) InputNumber 浮点步进精度、上下界钳制与输入失焦规整
+    const { instance: stepper } = await createUiInstance('n-input-number', {
+      value: 0.1,
+      min: 0,
+      max: 1,
+      step: 0.2,
+      precision: 1
+    })
+    expect(stepper.viewData.displayValue).toBe('0.1')
+    ;(stepper.increase as () => void).call(stepper)
+    await flushMicrotasks()
+    expect(stepper.viewData.value).toBe(0.3)
+    expect(stepper.viewData.displayValue).toBe('0.3')
+    ;(stepper.onInput as (e: { detail: { value: string } }) => void).call(stepper, { detail: { value: '9.9' } })
+    ;(stepper.onBlur as () => void).call(stepper)
+    await flushMicrotasks()
+    expect(stepper.viewData.value).toBe(1)
+    expect(stepper.viewData.canIncrease).toBe(false)
+    ;(stepper.decrease as () => void).call(stepper)
+    await flushMicrotasks()
+    expect(stepper.viewData.value).toBe(0.8)
+
+    // 4) Collapse + CollapseItem 原生 relations 多开、手风琴单开与独立降级
+    const { instance: collapse } = await createUiInstance('n-collapse', {
+      expandedNames: ['a'],
+      accordion: false
+    })
+    const { instance: itemA } = await createUiInstance('n-collapse-item', { name: 'a', title: 'A' })
+    const { instance: itemB } = await createUiInstance('n-collapse-item', { name: 'b', title: 'B' })
+    const unlinkItemA = linkRelations(itemA, [collapse])
+    const unlinkItemB = linkRelations(itemB, [collapse])
+    await flushMicrotasks()
+    expect(itemA.viewData.isExpanded).toBe(true)
+    expect(itemB.viewData.isExpanded).toBe(false)
+
+    ;(itemB.onHeaderTap as () => void).call(itemB)
+    await flushMicrotasks()
+    expect(collapse.viewData.expandedNames).toEqual(['a', 'b'])
+    expect(itemB.viewData.isExpanded).toBe(true)
+    expect(collapse.triggerEvent).toHaveBeenCalledWith('itemHeaderClick', { name: 'b', expanded: true })
+
+    updateProps(collapse, { accordion: true })
+    ;(itemA.onHeaderTap as () => void).call(itemA)
+    await flushMicrotasks()
+    expect(collapse.viewData.expandedNames).toEqual([])
+    ;(itemB.onHeaderTap as () => void).call(itemB)
+    await flushMicrotasks()
+    expect(collapse.viewData.expandedNames).toEqual(['b'])
+    ;(itemA.onHeaderTap as () => void).call(itemA)
+    await flushMicrotasks()
+    expect(collapse.viewData.expandedNames).toEqual(['a'])
+    expect(itemA.viewData.isExpanded).toBe(true)
+    expect(itemB.viewData.isExpanded).toBe(false)
+    unlinkItemA()
+    unlinkItemB()
+
+    // 5) Modal 受控显隐、遮罩关闭守卫与确认/取消事件
+    const { instance: modal, wxml: modalWxml } = await createUiInstance('n-modal', {
+      show: true,
+      maskClosable: false,
+      positiveText: '确定',
+      negativeText: '取消'
+    })
+    expect(modalWxml).toContain('<page-container')
+    ;(modal.onMaskClick as () => void).call(modal)
+    await flushMicrotasks()
+    expect(modal.viewData.show).toBe(true)
+    expect(modal.triggerEvent).toHaveBeenCalledWith('maskClick')
+    ;(modal.handlePositive as () => void).call(modal)
+    await flushMicrotasks()
+    expect(modal.viewData.show).toBe(false)
+    expect(modal.triggerEvent).toHaveBeenCalledWith('positiveClick')
+    expect(modal.triggerEvent).toHaveBeenCalledWith('update:show', false)
+
+    // 6) Skeleton 重复行数钳制与圆形宽高派生
+    const { instance: skel, wxml: skelWxml } = await createUiInstance('n-skeleton', {
+      text: true,
+      repeat: 3.8,
+      circle: true,
+      width: '48px'
+    })
+    expect(skelWxml).toContain('wxsH.range(repeatCount)')
+    expect(skel.viewData.repeatCount).toBe(3)
+    expect(skel.viewData.blockStyle).toBe('width: 48px; height: 48px;')
   })
 })

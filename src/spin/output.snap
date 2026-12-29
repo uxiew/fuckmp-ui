@@ -47,7 +47,7 @@ function classes(value, encoded) {
 
 module.exports = { classes: classes };
 </wxs>
-<view class="fmp-ui-spin fmp-scope-SCOPE"><view class="{{'fmp-ui-spin__content' + ' ' + (show ? 'fmp-ui-spin__content--masked' : '')}} fmp-scope-SCOPE"><slot></slot></view><view wx:if="{{show}}" class="fmp-ui-spin__body fmp-scope-SCOPE"><view class="{{'fmp-ui-spin__icon' + ' ' + (fmpBindings.classes([0, ('fmp-ui-spin__icon--' + size)], true))}} fmp-scope-SCOPE"></view><text wx:if="{{description}}" class="fmp-ui-spin__description fmp-scope-SCOPE">{{description}}</text></view></view>
+<view class="fmp-ui-spin fmp-scope-SCOPE"><view class="{{'fmp-ui-spin__content' + ' ' + (show ? 'fmp-ui-spin__content--masked' : '')}} fmp-scope-SCOPE"><slot></slot></view><view wx:if="{{show}}" class="fmp-ui-spin__body fmp-scope-SCOPE"><view class="{{'fmp-ui-spin__icon' + ' ' + (fmpBindings.classes([0, ('fmp-ui-spin__icon--' + size)], true))}} fmp-scope-SCOPE"><view class="fmp-ui-spin__track fmp-scope-SCOPE"></view><view class="fmp-ui-spin__clip fmp-scope-SCOPE"><view class="fmp-ui-spin__arc fmp-scope-SCOPE"></view></view></view><text wx:if="{{description}}" class="fmp-ui-spin__description fmp-scope-SCOPE">{{description}}</text></view></view>
 
 --- WXSS ---
 .fmp-ui-spin.fmp-scope-SCOPE { position: relative; }
@@ -61,17 +61,48 @@ module.exports = { classes: classes };
   flex-direction: column;
   align-items: center;
 }
+/* 采用四边全等边框轨道 + 半圆裁剪圆弧，保证 WebView 与 Skyline 双引擎下均为平滑真圆环 */
 .fmp-ui-spin__icon.fmp-scope-SCOPE {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  animation: fmp-ui-spin 0.8s linear infinite;
+}
+.fmp-ui-spin__track.fmp-scope-SCOPE, .fmp-ui-spin__arc.fmp-scope-SCOPE {
   box-sizing: border-box;
   width: 28px;
   height: 28px;
-  border: 3px solid rgba(24, 160, 88, 0.2);
-  border-top-color: var(--fmp-ui-primary-color, #18a058);
+  border: 3px solid var(--fmp-ui-primary-color, #18a058);
   border-radius: 50%;
-  animation: fmp-ui-spin 0.8s linear infinite;
 }
-.fmp-ui-spin__icon--small.fmp-scope-SCOPE { width: 20px; height: 20px; border-width: 2px; }
+.fmp-ui-spin__track.fmp-scope-SCOPE {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0.2;
+}
+.fmp-ui-spin__clip.fmp-scope-SCOPE {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 28px;
+  overflow: hidden;
+}
+.fmp-ui-spin__icon--small.fmp-scope-SCOPE { width: 20px; height: 20px; }
+.fmp-ui-spin__icon--small .fmp-ui-spin__track.fmp-scope-SCOPE, .fmp-ui-spin__icon--small .fmp-ui-spin__arc.fmp-scope-SCOPE {
+  width: 20px;
+  height: 20px;
+  border-width: 2px;
+}
+.fmp-ui-spin__icon--small .fmp-ui-spin__clip.fmp-scope-SCOPE { width: 10px; height: 20px; }
 .fmp-ui-spin__icon--large.fmp-scope-SCOPE { width: 36px; height: 36px; }
+.fmp-ui-spin__icon--large .fmp-ui-spin__track.fmp-scope-SCOPE, .fmp-ui-spin__icon--large .fmp-ui-spin__arc.fmp-scope-SCOPE {
+  width: 36px;
+  height: 36px;
+  border-width: 3px;
+}
+.fmp-ui-spin__icon--large .fmp-ui-spin__clip.fmp-scope-SCOPE { width: 18px; height: 36px; }
 .fmp-ui-spin__description.fmp-scope-SCOPE { margin-top: 8px; color: var(--fmp-ui-primary-color, #18a058); font-size: 14px; }
 @keyframes fmp-ui-spin {
   from { transform: rotate(0deg); }

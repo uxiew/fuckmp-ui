@@ -1,0 +1,184 @@
+--- WXML ---
+<view class="{{'fmp-ui-collapse-item' + ' ' + (((isExpanded ? 'fmp-ui-collapse-item--expanded' : '') + ' ' + (isDisabled ? 'fmp-ui-collapse-item--disabled' : '')))}} fmp-scope-SCOPE"><view hover-class="{{isDisabled ? 'none' : 'fmp-ui-collapse-item__header--pressed'}}" bind:tap="onHeaderTap" class="fmp-ui-collapse-item__header fmp-scope-SCOPE"><view class="fmp-ui-collapse-item__title-wrap fmp-scope-SCOPE"><view class="{{'fmp-ui-collapse-item__arrow' + ' ' + (isExpanded ? 'fmp-ui-collapse-item__arrow--expanded' : '')}} fmp-scope-SCOPE"></view><text wx:if="{{title}}" class="fmp-ui-collapse-item__title fmp-scope-SCOPE">{{title}}</text><slot wx:else name="header"></slot></view><view class="fmp-ui-collapse-item__extra fmp-scope-SCOPE"><slot name="header-extra"></slot></view></view><view wx:if="{{isExpanded}}" class="fmp-ui-collapse-item__body fmp-scope-SCOPE"><slot></slot></view></view>
+
+--- WXSS ---
+:host { display: block; width: 100%; }
+.fmp-ui-collapse-item.fmp-scope-SCOPE {
+  box-sizing: border-box;
+  width: 100%;
+  border-bottom: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
+}
+.fmp-ui-collapse-item--disabled.fmp-scope-SCOPE {
+  opacity: 0.5;
+}
+.fmp-ui-collapse-item__header.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 4px;
+}
+.fmp-ui-collapse-item__header--pressed.fmp-scope-SCOPE {
+  opacity: 0.72;
+}
+.fmp-ui-collapse-item__title-wrap.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  -moz-column-gap: 8px;
+       column-gap: 8px;
+  flex: 1;
+}
+.fmp-ui-collapse-item__arrow.fmp-scope-SCOPE {
+  box-sizing: border-box;
+  width: 7px;
+  height: 7px;
+  border-top: 1.5px solid rgb(118, 124, 130);
+  border-right: 1.5px solid rgb(118, 124, 130);
+  transform: rotate(45deg);
+}
+.fmp-ui-collapse-item__arrow--expanded.fmp-scope-SCOPE {
+  transform: rotate(135deg);
+}
+.fmp-ui-collapse-item__title.fmp-scope-SCOPE {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--fmp-ui-text-color, rgb(31, 34, 37));
+}
+.fmp-ui-collapse-item__extra.fmp-scope-SCOPE {
+  font-size: 13px;
+  color: rgb(118, 124, 130);
+}
+.fmp-ui-collapse-item__body.fmp-scope-SCOPE {
+  padding: 0 4px 12px 19px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "apply-shared"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: {
+    standaloneExpanded: false
+  },
+    properties: {
+      title: {
+        type: String,
+        value: ""
+      },
+      name: {
+        type: null,
+        value: null
+      },
+      disabled: {
+        type: Boolean,
+        value: false
+      },
+      fmpInject: {
+        type: Object,
+        value: {}
+      }
+    },
+    methods: {
+      onHeaderTap: function() {
+  if (this.isDisabled.value) return;
+  if (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_collapse', 'collapse', null, false)) {
+    __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_collapse', 'collapse', null, false).toggleItem(this.properties.name);
+  } else {
+    this.standaloneExpanded.value = !this.standaloneExpanded.value;
+  }
+},
+      _computed_isExpanded: function() {
+    return __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_collapse', 'collapse', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_collapse', 'collapse', null, false).expandedNames.value.includes(this.properties.name) : this.data.standaloneExpanded
+  },
+      _computed_isDisabled: function() {
+    return this.properties.disabled || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_collapse', 'collapse', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_collapse', 'collapse', null, false).disabled.value : false)
+  },
+      _computed_collapse: function() {
+    return __fmpComposition.readInject(this, this.properties.fmpInject, "k_fmp_2d_ui_2d_collapse", "collapse", null, true)
+  },
+      _updateComputed: function(changes) {
+    const table = [["isExpanded",["fmpInject","name","standaloneExpanded"]],["isDisabled",["disabled","fmpInject"]],["collapse",["fmpInject"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  }
+    },
+    observers: {
+      name: function() {
+    if (this.__computedReady) this._updateComputed(["name"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      fmpInject: function() {
+    if (this.__computedReady) this._updateComputed(["fmpInject"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      disabled: function() {
+    if (this.__computedReady) this._updateComputed(["disabled"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    lifetimes: {
+      attached: function() {
+    this.__fmpInjectDetached = false; if (typeof this._updateComputed === 'function') { this._updateComputed(); }
+  }
+    },
+    options: {
+      multipleSlots: true
+    },
+    _reactiveVariables: [{
+        name: "standaloneExpanded",
+        type: "ref",
+        initialValue: false
+      }, {
+        name: "isExpanded",
+        type: "computed",
+        initialValue: function() { return __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_collapse', 'collapse', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_collapse', 'collapse', null, false).expandedNames.value.includes(this.properties.name) : this.standaloneExpanded.value }
+      }, {
+        name: "isDisabled",
+        type: "computed",
+        initialValue: function() { return this.properties.disabled || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_collapse', 'collapse', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_collapse', 'collapse', null, false).disabled.value : false) }
+      }, {
+        name: "collapse",
+        type: "computed",
+        initialValue: function() { return __fmpComposition.readInject(this, this.properties.fmpInject, "k_fmp_2d_ui_2d_collapse", "collapse", null, true) }
+      }],
+    _fmpInjectKeys: ["k_fmp_2d_ui_2d_collapse"]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

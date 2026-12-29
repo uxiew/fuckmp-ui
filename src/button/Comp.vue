@@ -1,4 +1,4 @@
-<template fmp-mode="native">
+<template fmp-mode="native" fmp-host-style-expr="props.block ? 'display: block; width: 100%;' : ''">
   <button class="fmp-ui-button" :class="[
     'fmp-ui-button--' + props.type,
     'fmp-ui-button--' + props.size,
@@ -14,7 +14,12 @@
     }
   ]" :disabled="props.disabled" :hover-class="props.disabled || props.loading ? 'none' : 'fmp-ui-button--pressed'"
     @tap="handleClick">
-    <view v-if="props.loading" class="fmp-ui-button__spinner" />
+    <view v-if="props.loading" class="fmp-ui-button__spinner">
+      <view class="fmp-ui-button__spinner-track" />
+      <view class="fmp-ui-button__spinner-clip">
+        <view class="fmp-ui-button__spinner-arc" />
+      </view>
+    </view>
     <slot v-else name="icon" />
     <slot />
   </button>
@@ -22,6 +27,8 @@
 
 <script setup lang="ts">
 import type { ButtonProps } from './types'
+
+defineOptions({ name: 'NButton' })
 
 const props = withDefaults(defineProps<ButtonProps>(), {
   type: 'default', size: 'medium', round: false, circle: false, dashed: false,
@@ -131,14 +138,39 @@ function handleClick(event: unknown) {
 .fmp-ui-button--pressed { opacity: 0.82; }
 .fmp-ui-button--disabled,
 .fmp-ui-button--loading { opacity: 0.5; }
+/* Skyline 下四边颜色不一致的 border-radius: 50% 会退化为尖角方形；改为全等边轨道 + 半圆裁剪圆弧，双引擎均为真圆弧且继承 currentColor。 */
 .fmp-ui-button__spinner {
+  position: relative;
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  animation: fmp-ui-button-spin 0.8s linear infinite;
+}
+.fmp-ui-button__spinner-track {
+  position: absolute;
+  top: 0;
+  left: 0;
   box-sizing: border-box;
   width: 14px;
   height: 14px;
   border: 2px solid currentColor;
-  border-right-color: transparent;
   border-radius: 50%;
-  animation: fmp-ui-button-spin 0.8s linear infinite;
+  opacity: 0.24;
+}
+.fmp-ui-button__spinner-clip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 7px;
+  height: 14px;
+  overflow: hidden;
+}
+.fmp-ui-button__spinner-arc {
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
 }
 @keyframes fmp-ui-button-spin {
   from { transform: rotate(0deg); }

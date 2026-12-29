@@ -1,0 +1,331 @@
+--- WXML ---
+<wxs module="fmpBindings">
+function isArray(value) { return value && value.constructor === 'Array'; }
+function pairs(value) {
+  var text = JSON.stringify(value);
+  var out = [];
+  var depth = 0;
+  var start = -1;
+  var key = true;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (start !== -1) {
+      if (ch.charCodeAt(0) === 92) i++;
+      else if (ch === '"') {
+        if (depth === 1 && key) {
+          var name = JSON.parse(text.slice(start, i + 1));
+          out.push([name, value[name]]);
+          key = false;
+        }
+        start = -1;
+      }
+    } else if (ch === '"') start = i;
+    else if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') depth--;
+    else if (ch === ',' && depth === 1) key = true;
+  }
+  return out;
+}
+
+var unitless = ' animation-iteration-count aspect-ratio border-image-outset border-image-slice border-image-width box-flex box-flex-group box-ordinal-group column-count columns fill-opacity flex flex-grow flex-negative flex-order flex-positive flex-shrink flood-opacity font-weight grid-area grid-column grid-column-end grid-column-span grid-column-start grid-row grid-row-end grid-row-span grid-row-start line-clamp line-height opacity order orphans scale stop-opacity stroke-dasharray stroke-dashoffset stroke-miterlimit stroke-opacity stroke-width tab-size widows z-index zoom ';
+function declaration(name, value) {
+  if (isArray(value)) {
+    var out = '';
+    for (var i = 0; i < value.length; i++) out += declaration(name, value[i]);
+    return out;
+  }
+  if (typeof value !== 'string' && typeof value !== 'number') return '';
+  if (typeof value === 'number' && value !== 0 && name.slice(0, 2) !== '--') {
+    var property = name.replace(getRegExp('^-(webkit|moz|ms|o)-'), '');
+    if (unitless.indexOf(' ' + property + ' ') === -1) value += 'px';
+  }
+  return name + ': ' + value + ';';
+}
+function mergeStyles(value, names, values, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (!value) return;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (var i = 0; i < value.length; i++) mergeStyles(value[i], names, values, kind === 1);
+    return;
+  }
+  var entries = [];
+  if (typeof value === 'string') {
+    var list = value.split(getRegExp(';(?![^(]*[)])'));
+    for (var j = 0; j < list.length; j++) {
+      var colon = list[j].indexOf(':');
+      if (colon !== -1) entries.push([list[j].slice(0, colon).trim(), list[j].slice(colon + 1).trim()]);
+    }
+  } else if (typeof value === 'object') entries = kind === 2 ? value : pairs(value);
+  for (var k = 0; k < entries.length; k++) {
+    if (!entries[k]) continue;
+    var name = entries[k][0];
+    if (name.slice(0, 2) !== '--') {
+      var css = '';
+      for (var c = 0; c < name.length; c++) {
+        var ch = name.charAt(c);
+        css += ch.toLowerCase() === ch ? ch : '-' + ch.toLowerCase();
+      }
+      name = css.slice(0, 3) === 'ms-' ? '-' + css : css;
+    }
+    var index = names.indexOf(name);
+    if (index === -1) {
+      index = names.length;
+      names.push(name);
+    }
+    values[index] = entries[k][1];
+  }
+}
+function styles(value, encoded) {
+  if (encoded && value[0] === 0 && typeof value[1] === 'string') return value[1];
+  if (typeof value === 'string') return value;
+  var names = [], values = [], out = '';
+  mergeStyles(value, names, values, encoded);
+  for (var i = 0; i < names.length; i++) out += declaration(names[i], values[i]);
+  return out;
+}
+module.exports = { styles: styles };
+</wxs>
+<view class="{{'fmp-ui-nav-bar' + ' ' + (bordered ? 'fmp-ui-nav-bar--bordered' : '')}} fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (barPaddingStyle)], true)}}"><view class="fmp-ui-nav-bar__row fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (rowStyle)], true)}}"><view class="fmp-ui-nav-bar__left fmp-scope-SCOPE"><view wx:if="{{showBack}}" hover-class="fmp-ui-nav-bar__back--pressed" bind:tap="onBack" class="fmp-ui-nav-bar__back fmp-scope-SCOPE"><view class="fmp-ui-nav-bar__arrow fmp-scope-SCOPE"></view><text wx:if="{{backText}}" class="fmp-ui-nav-bar__back-text fmp-scope-SCOPE">{{backText}}</text></view><slot name="left"></slot></view><view class="fmp-ui-nav-bar__title-wrap fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (titleWrapStyle)], true)}}"><text wx:if="{{title}}" class="fmp-ui-nav-bar__title fmp-scope-SCOPE">{{title}}</text><slot wx:else></slot></view><view class="fmp-ui-nav-bar__right fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (rightStyle)], true)}}"><slot name="right"></slot></view></view></view>
+
+--- WXSS ---
+:host { display: block; width: 100%; }
+.fmp-ui-nav-bar.fmp-scope-SCOPE {
+  box-sizing: border-box;
+  width: 100%;
+  background: var(--fmp-ui-surface, #fff);
+  color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+}
+.fmp-ui-nav-bar--bordered.fmp-scope-SCOPE {
+  border-bottom: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
+}
+.fmp-ui-nav-bar__row.fmp-scope-SCOPE {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  padding: 0 12px;
+}
+.fmp-ui-nav-bar__left.fmp-scope-SCOPE, .fmp-ui-nav-bar__right.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  -moz-column-gap: 6px;
+       column-gap: 6px;
+  min-width: 56px;
+  z-index: 1;
+}
+.fmp-ui-nav-bar__right.fmp-scope-SCOPE {
+  justify-content: flex-end;
+}
+.fmp-ui-nav-bar__back.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  -moz-column-gap: 4px;
+       column-gap: 4px;
+  padding: 6px 4px;
+}
+.fmp-ui-nav-bar__back--pressed.fmp-scope-SCOPE {
+  opacity: 0.65;
+}
+.fmp-ui-nav-bar__arrow.fmp-scope-SCOPE {
+  box-sizing: border-box;
+  width: 9px;
+  height: 9px;
+  border-left: 2px solid var(--fmp-ui-text-color, rgb(51, 54, 57));
+  border-bottom: 2px solid var(--fmp-ui-text-color, rgb(51, 54, 57));
+  transform: rotate(45deg);
+}
+.fmp-ui-nav-bar__back-text.fmp-scope-SCOPE {
+  font-size: 14px;
+  color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+}
+.fmp-ui-nav-bar__title-wrap.fmp-scope-SCOPE {
+  position: absolute;
+  left: 72px;
+  right: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.fmp-ui-nav-bar__title.fmp-scope-SCOPE {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--fmp-ui-text-color, rgb(31, 34, 37));
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "apply-shared"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: {
+    statusBarHeight: 0,
+    capsuleWidth: 96
+  },
+    properties: {
+      title: {
+        type: String,
+        value: ""
+      },
+      backText: {
+        type: String,
+        value: ""
+      },
+      showBack: {
+        type: Boolean,
+        value: true
+      },
+      bordered: {
+        type: Boolean,
+        value: true
+      },
+      safeAreaInsetTop: {
+        type: Boolean,
+        value: true
+      },
+      capsulePadding: {
+        type: Boolean,
+        value: true
+      },
+      autoNavigateBack: {
+        type: Boolean,
+        value: false
+      },
+      height: {
+        type: Number,
+        value: 44
+      }
+    },
+    methods: {
+      onBack: function() {
+  this.triggerEvent('back');
+  if (this.properties.autoNavigateBack) {
+    const host = globalThis.wx;
+    if (host && host.navigateBack) host.navigateBack({
+      delta: 1
+    });
+  }
+},
+      _emitBack: function(detail) { this.triggerEvent('back', detail) },
+      _computed_barPaddingStyle: function() {
+    return this.properties.safeAreaInsetTop && this.data.statusBarHeight > 0 ? 'padding-top: ' + this.data.statusBarHeight + 'px;' : ''
+  },
+      _computed_rowStyle: function() {
+    return 'height: ' + (this.properties.height > 0 ? this.properties.height : 44) + 'px;'
+  },
+      _computed_rightStyle: function() {
+    return this.properties.capsulePadding && this.data.capsuleWidth > 0 ? 'padding-right: ' + this.data.capsuleWidth + 'px;' : ''
+  },
+      _computed_titleWrapStyle: function() {
+    return this.properties.capsulePadding && this.data.capsuleWidth > 0 ? 'left: 88px; right: ' + (this.data.capsuleWidth + 8) + 'px;' : 'left: 72px; right: 72px;'
+  },
+      _updateComputed: function(changes) {
+    const table = [["barPaddingStyle",["safeAreaInsetTop","statusBarHeight"]],["rowStyle",["height"]],["rightStyle",["capsulePadding","capsuleWidth"]],["titleWrapStyle",["capsulePadding","capsuleWidth"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  }
+    },
+    observers: {
+      safeAreaInsetTop: function() {
+    if (this.__computedReady) this._updateComputed(["safeAreaInsetTop"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      height: function() {
+    if (this.__computedReady) this._updateComputed(["height"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      capsulePadding: function() {
+    if (this.__computedReady) this._updateComputed(["capsulePadding"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    lifetimes: {
+      ready: function() {
+    (function() {
+  const host = globalThis.wx;
+  if (!host) return;
+  const info = host.getWindowInfo ? host.getWindowInfo() : undefined;
+  if (info && typeof info.statusBarHeight === 'number' && info.statusBarHeight >= 0) {
+    this.statusBarHeight.value = info.statusBarHeight;
+  }
+  const rect = host.getMenuButtonBoundingClientRect ? host.getMenuButtonBoundingClientRect() : undefined;
+  const winWidth = info && typeof info.windowWidth === 'number' && info.windowWidth > 0 ? info.windowWidth : 375;
+  if (rect && typeof rect.left === 'number' && rect.left > 0 && rect.left < winWidth) {
+    this.capsuleWidth.value = Math.max(0, Math.round(winWidth - rect.left + 8));
+  }
+}).call(this, ...arguments);;
+  }
+    },
+    options: {
+      multipleSlots: true
+    },
+    _reactiveVariables: [{
+        name: "statusBarHeight",
+        type: "ref",
+        initialValue: 0
+      }, {
+        name: "capsuleWidth",
+        type: "ref",
+        initialValue: 96
+      }, {
+        name: "barPaddingStyle",
+        type: "computed",
+        initialValue: function() { return this.properties.safeAreaInsetTop && this.statusBarHeight.value > 0 ? 'padding-top: ' + this.statusBarHeight.value + 'px;' : '' }
+      }, {
+        name: "rowStyle",
+        type: "computed",
+        initialValue: function() { return 'height: ' + (this.properties.height > 0 ? this.properties.height : 44) + 'px;' }
+      }, {
+        name: "rightStyle",
+        type: "computed",
+        initialValue: function() { return this.properties.capsulePadding && this.capsuleWidth.value > 0 ? 'padding-right: ' + this.capsuleWidth.value + 'px;' : '' }
+      }, {
+        name: "titleWrapStyle",
+        type: "computed",
+        initialValue: function() { return this.properties.capsulePadding && this.capsuleWidth.value > 0 ? 'left: 88px; right: ' + (this.capsuleWidth.value + 8) + 'px;' : 'left: 72px; right: 72px;' }
+      }]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

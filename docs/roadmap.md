@@ -1,0 +1,92 @@
+# FuckMP UI × FuckMP 协同演进路线图
+
+更新日期：2026-12-29  
+适用阶段：`0.1.0-beta.x`（Pre-1.0 Dogfooding 协同演进期）
+
+## 1. 核心目标与协同原则
+
+`fuckmp-ui` 既是对齐 Naive UI 设计语言与 API 习惯的微信小程序原生组件库，也是 `fuckmp` 编译器的真实压力测试场。双仓遵循**反向驱动（ Dogfooding Co-Evolution ）**原则：
+
+1. **绝不在业务组件里用脏 Hack 掩盖编译器短板**：在实现 Naive UI 组件时暴露出的 Vue 3 语法缺口、宿主节点样式限制或 WXML/WXSS 语义差异，优先下沉为 `fuckmp` 编译器的通用静态编译能力，并补充编译器端到端回归测试。
+2. **严守 Native-first 与零伪运行时底线**：不引入 VDOM、不模拟 `Teleport` / `createApp` 动态挂载。弹层统一映射至微信原生 `<page-container>` 或受控遮罩节点；跨层级组件通信（如 `CheckboxGroup`、`RadioGroup`、`Collapse`、`Form`）统一通过静态 `provide` / `inject` 编译为微信原生 `relations`。
+3. **WebView 与 Skyline（`glass-easel`）双引擎同验**：所有组件必须同时通过 `wcc` / `wcsc` 静态编译、WebView 渲染交互以及 Skyline（`navigationStyle: "custom"`）真机/模拟器截图巡检，规避 Skyline 不支持的 CSS 特性（如非均匀边框色圆环、`*` 通配选择器等）。
+4. **公开包边界零耦合**：`fuckmp-ui` 组件源码不导入任何 `fuckmp` 内部模块；展示页与测试仅通过 `fuckmp-ui/<name>` 公开导出子路径消费源码 SFC。
+
+## 2. Naive UI → 微信小程序原生架构映射表
+
+| Naive UI 能力域 | Web 端典型实现 | `fuckmp-ui` + `fuckmp` 原生映射方案 |
+| :--- | :--- | :--- |
+| 布局与零状态容器（`NSpace`、`NDivider`、`NGrid`） | 运行时 VNode 包装 + Flex/Grid | `<template fmp-mode="inline">` 编译期零实例内联展开，不产生成本高昂的自定义组件节点 |
+| 条件块级宿主（`<NButton block>`） | 直接作用在真实 `<button>` DOM | `<template fmp-mode="native" fmp-host-style="...">` 编译期将宿主布局样式下沉至调用点 `<n-button>` |
+| 数值范围渲染（`NRate`、`NSkeleton`、`NPagination`） | `v-for="n in count"`（1..N） | `fuckmp` 识别 `Number` 类型 prop / `ref` / `computed` 与算术表达式，编译为 `wxsH.range(...)`（修正微信原生 `wx:for="{{number}}"` 0..N-1 偏差） |
+| 组件元信息（`defineOptions({ name })`） | 运行时组件选项注册 | `fuckmp` 编译期静态擦除合法静态 `name` 与 `inheritAttrs`，仅对无法等价映射的动态选项产出明确降级诊断 |
+| 组合式父子通信（`NCollapse`、`NCheckboxGroup`、`NForm`） | `provide` / `inject` 树查找 | 编译为微信原生 `Behavior` + `Component.relations`（`ancestor` / `descendant`）自动双向同步 |
+| 模态框与抽屉（`NModal`、`NDrawer`、`NSelect` 弹层） | `<Teleport to="body">` + `Transition` | 微信原生 `<page-container>` 承载遮罩、圆角、滑入动画与物理返回键拦截 |
+| 顶部导航适配（`NNavBar`） | 普通 Web sticky header | 读取状态栏安全区与右上角胶囊按钮尺寸（`wx.getWindowInfo` + `wx.getMenuButtonBoundingClientRect`），原生适配 Skyline `navigationStyle: "custom"` |
+| 加载动效（`NButton` loading、`NSpin`、`NSkeleton`） | CSS `border-right-color: transparent` 或 SVG | 采用双引擎一致的内联 SVG Data URI / 渐变遮罩与标准 `@keyframes`，消除 Skyline 非均匀边框圆角方形退化 |
+
+## 3. 分波次演进计划（Waves 0–4）
+
+### Wave 0：基础闭环与双仓拆分基线（已完成 · 18 个组件）
+
+- **组件范围（18）**：
+  - 基础 / 布局：`NButton`、`NSpace`（inline）、`NDivider`（inline）
+  - 表单：`NInput`、`NCheckbox`、`NCheckboxGroup`、`NRadio`、`NRadioGroup`、`NSwitch`
+  - 数据展示：`NAvatar`、`NBadge`、`NCard`、`NEmpty`、`NTag`
+  - 反馈 / 导航：`NAlert`、`NProgress`、`NSpin`、`NTabs`
+- **双仓基础设施**：独立 `fuckmp-ui` 仓库、纯 ESM 构建脚本、生成器契约（`Demo.vue` `data-demo-source` 片段提取）、Node 沙箱运行时测试与微信开发者工具 WebView + Skyline 自动化验收套件。
+
+### Wave 1：核心交互扩充与首批编译器反向增强（当前执行 · 新增 7 个组件目录 → 共 25 个组件）
+
+- **反向驱动 `fuckmp` 编译器增强**：
+  1. **动态数值范围 `v-for` 原生降级**：扩展 `transformVueTemplateForNode` 与 `helpers.wxs` `wxsH.range()`，使 `Number` prop、`ref<number>`、数值型 `computed` 及算术表达式在 WXML 中保持 Vue `1..N` 语义并对 `<= 0` / 非整数安全兜底。
+  2. **`defineOptions({ name })` 静态擦除**：允许组件声明标准 Vue 3 `defineOptions({ name: 'NRate' })`（可与 `inheritAttrs: boolean` 组合）而不触发误报降级警告。
+  3. **自定义组件声明式宿主样式 `fmp-host-style` / `fmp-host-style-expr`**：支持在 `<template fmp-mode="native">` 声明基于组件 props 的宿主节点样式，在调用方编译期静态求值或降级为 `<n-* style="{{...}}">` 表达式，彻底解决 `<NButton block>` 在 `align-items: flex-start` 纵向弹性容器中的宽度收缩问题。
+  4. **`defineProps<T>()` 跨目录多跳 `import type` / re-export 联合类型递归展开**：升级 `type-reference-resolver`，确保 `collapse-item/types.ts` 跨目录引用 `../collapse/types.ts` 的 `string | number` 联合类型准确编译为 `type: null`（而非未展开 `TSTypeReference` 误落入 `Object`）。
+- **Skyline 视觉缺陷修复**：
+  1. `NButton` 启用 `fmp-host-style` 支持 `block` 满宽宿主，并将 `.fmp-ui-button__spinner` 升级为 Skyline 兼容圆弧 SVG 图标。
+  2. `NSpin` 将 `.fmp-ui-spin__icon` 升级为 Skyline 兼容圆弧 SVG 图标，消除 Skyline 下的方形边框退化。
+- **新增 Naive UI 组件（7 个目录）**：
+  1. `nav-bar`（`NNavBar`，导航）：适配 Skyline 自定义导航栏与胶囊避让，支持 `title`、`backText`、`showBack`、`bordered`、`safeAreaInsetTop`、`#left` / `#right` 插槽及 `back` 事件。
+  2. `rate`（`NRate`，表单）：星级评分，支持 `v-model:value`、`count`、`size`、`readonly`、`disabled`、`clearable`、`color`，直接验证动态数值 `v-for` 与 `defineOptions({ name })`。
+  3. `input-number`（`NInputNumber`，表单）：数字步进输入框，支持 `v-model:value`、`min`、`max`、`step`、`precision`、`size`、`disabled`、`readonly`、`showButton`、`placeholder` 与浮点精度规整。
+  4. `collapse` + `collapse-item`（`NCollapse` + `NCollapseItem`，数据展示）：手风琴与多面板折叠容器，支持 `v-model:expanded-names`、`accordion`、`disabled`、`bordered`、`#header-extra` 插槽，基于静态 `provide` / `inject` 原生 `relations` 联动。
+  5. `modal`（`NModal`，反馈）：受控弹窗，基于微信原生 `<page-container>` 实现 `preset="dialog" | "card"`、`v-model:show`、`title`、`content`、`closable`、`maskClosable`、`positiveText`、`negativeText`、`position` 与 `#header` / `#footer` / `#action` 插槽。
+  6. `skeleton`（`NSkeleton`，反馈）：骨架屏占位，支持 `text`、`repeat`、`round`、`circle`、`sharp`、`animated`、`width`、`height`，验证动态 `v-for="n in props.repeat"` 与闪烁动画。
+
+### Wave 2：表单校验体系、选择器与抽屉容器（规划 · 新增 8 个组件 → 共 33 个组件）
+
+- **目标组件**：
+  - 表单：`NForm`、`NFormItem`（异步规则校验、错误态下发至 `Input` / `InputNumber` / `Rate`）、`NSelect`（单选/多选底部弹层选择器）、`NSlider`（原生 `<slider>` + WXS 跟手数值气泡）
+  - 反馈 / 展示：`NDrawer`（四向 `<page-container>` 抽屉）、`NResult`（状态结果页）、`NList`、`NListItem`
+- **配对 `fuckmp` 编译器增强**：
+  1. 强类型 `useTemplateRef` + 子组件 `defineExpose` 方法跨组件调用类型校验（支持 `formRef.value?.validate()` 映射至原生 `selectComponent` 调用）。
+  2. 多层级 `provide` / `inject`（如 `NForm` → `NFormItem` → `NInput`）级联 `relations` 稳定注入与默认值优先级验证。
+  3. 内联 WXS 手势辅助模块（`touchmove` 零逻辑层通信跟手位移计算）。
+
+### Wave 3：复杂数据录入、分页步骤与命令式反馈（规划 · 新增 8 个组件 → 共 41 个组件）
+
+- **目标组件**：
+  - 表单：`NDatePicker`、`NTimePicker`（基于 `<picker-view>` 多列联动）、`NCascader`（级联选择）、`NUpload`（封装 `wx.chooseMedia`、上传进度、缩略图预览与删除）
+  - 导航 / 反馈：`NSteps`、`NStep`、`NPagination`、`NActionSheet`（对标 Naive `NDropdown` 移动端交互形态）
+  - 命令式反馈组合：受控 `<NMessageHost>` / `<NDialogHost>` + 静态 composable（自动兼容 `wx.showToast` / `wx.showModal` 降级）
+- **配对 `fuckmp` 编译器增强**：
+  1. 页面级单例宿主自动挂载约定或受控 composable 编译支持（在不引入动态 `createApp` 的前提下支持 `useMessage()` / `useDialog()`）。
+  2. 模板表达式静态 WXS 辅助扩展（安全支持受限的 `.slice()`、`.join()` 模板映射）。
+
+### Wave 4：主题系统、网格排版与 Skyline 高性能数据展示（规划 · 新增 8+ 个组件 → 共 49+ 个组件）
+
+- **目标组件**：
+  - 全局配置与布局：`NConfigProvider`（浅色/深色主题 CSS 变量作用域下发）、`NGrid` + `NGi`（`fmp-mode="inline"` 栅格系统）
+  - 数据展示：`NDescriptions` + `NDescriptionsItem`、`NStatistic`、`NTimeline` + `NTimelineItem`、`NImage`（懒加载、加载占位失败兜底、`wx.previewImage` 预览）、`NCarousel`（封装 `<swiper>` 指示器与受控索引）、`NVirtualList`（Skyline `<scroll-view type="list">` 长列表）
+- **配对 `fuckmp` 编译器增强**：
+  1. Skyline 专属原生节点与属性（`<scroll-view type="list">`、`<sticky-section>`、`<sticky-header>`、`<grid-view>`、`<share-element>`）白名单与编译期属性合法性校验。
+  2. 跨分包 UI 组件公共静态资源与 WXS 辅助模块按分包粒度去重打包。
+
+## 4. 每波次统一验收门禁
+
+每次合入新组件或编译器改动前，双仓必须全部通过以下检查：
+
+1. **`fuckmp` 编译器门禁**：`pnpm build`、`pnpm type-check`、`pnpm lint:check`、`pnpm check:exports`、`pnpm test:run`（V8 四项覆盖率均 `>= 80%`）以及 `pnpm test:linked-ui`。
+2. **`fuckmp-ui` 组件库门禁**：`pnpm generate`、`pnpm verify`（含 `check:generated`、`vue-tsc --noEmit`、`eslint --max-warnings=0`、`publint --strict`、快照测试、原生沙箱运行时测试、架构解耦边界测试及 `ui-showcase` 完整编译）。
+3. **微信开发者工具双引擎实机/模拟器门禁**：`wcc` / `wcsc` 零错误编译，WebView 与 Skyline（`glass-easel`）全路由零控制台报错及关键交互截图核验。

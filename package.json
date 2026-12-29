@@ -36,6 +36,7 @@
     "src/**/README.md",
     "src/**/demo.md",
     "docs/authoring.md",
+    "docs/roadmap.md",
     "README.md",
     "LICENSE"
   ],
@@ -68,6 +69,14 @@
     "./checkbox-group/types": {
       "types": "./src/checkbox-group/types.ts"
     },
+    "./collapse": "./src/collapse/Comp.vue",
+    "./collapse/types": {
+      "types": "./src/collapse/types.ts"
+    },
+    "./collapse-item": "./src/collapse-item/Comp.vue",
+    "./collapse-item/types": {
+      "types": "./src/collapse-item/types.ts"
+    },
     "./divider": "./src/divider/Comp.vue",
     "./divider/types": {
       "types": "./src/divider/types.ts"
@@ -80,6 +89,18 @@
     "./input/types": {
       "types": "./src/input/types.ts"
     },
+    "./input-number": "./src/input-number/Comp.vue",
+    "./input-number/types": {
+      "types": "./src/input-number/types.ts"
+    },
+    "./modal": "./src/modal/Comp.vue",
+    "./modal/types": {
+      "types": "./src/modal/types.ts"
+    },
+    "./nav-bar": "./src/nav-bar/Comp.vue",
+    "./nav-bar/types": {
+      "types": "./src/nav-bar/types.ts"
+    },
     "./progress": "./src/progress/Comp.vue",
     "./progress/types": {
       "types": "./src/progress/types.ts"
@@ -91,6 +112,14 @@
     "./radio-group": "./src/radio-group/Comp.vue",
     "./radio-group/types": {
       "types": "./src/radio-group/types.ts"
+    },
+    "./rate": "./src/rate/Comp.vue",
+    "./rate/types": {
+      "types": "./src/rate/types.ts"
+    },
+    "./skeleton": "./src/skeleton/Comp.vue",
+    "./skeleton/types": {
+      "types": "./src/skeleton/types.ts"
     },
     "./space": "./src/space/Comp.vue",
     "./space/types": {

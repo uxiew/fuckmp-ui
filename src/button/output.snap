@@ -47,7 +47,7 @@ function classes(value, encoded) {
 
 module.exports = { classes: classes };
 </wxs>
-<button disabled="{{disabled}}" hover-class="{{disabled || loading ? 'none' : 'fmp-ui-button--pressed'}}" bind:tap="handleClick" class="{{'fmp-ui-button' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-button--' + type)], [0, ('fmp-ui-button--' + size)], [2, [['fmp-ui-button--round', round], ['fmp-ui-button--circle', circle], ['fmp-ui-button--dashed', dashed], ['fmp-ui-button--ghost', ghost], ['fmp-ui-button--text', text], ['fmp-ui-button--block', block], ['fmp-ui-button--disabled', disabled], ['fmp-ui-button--loading', loading]]]]], true))}} fmp-scope-SCOPE" style="{{fmpAttrsStyle}}"><view wx:if="{{loading}}" class="fmp-ui-button__spinner fmp-scope-SCOPE"></view><slot wx:else name="icon"></slot><slot></slot></button>
+<button disabled="{{disabled}}" hover-class="{{disabled || loading ? 'none' : 'fmp-ui-button--pressed'}}" bind:tap="handleClick" class="{{'fmp-ui-button' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-button--' + type)], [0, ('fmp-ui-button--' + size)], [2, [['fmp-ui-button--round', round], ['fmp-ui-button--circle', circle], ['fmp-ui-button--dashed', dashed], ['fmp-ui-button--ghost', ghost], ['fmp-ui-button--text', text], ['fmp-ui-button--block', block], ['fmp-ui-button--disabled', disabled], ['fmp-ui-button--loading', loading]]]]], true))}} fmp-scope-SCOPE" style="{{fmpAttrsStyle}}"><view wx:if="{{loading}}" class="fmp-ui-button__spinner fmp-scope-SCOPE"><view class="fmp-ui-button__spinner-track fmp-scope-SCOPE"></view><view class="fmp-ui-button__spinner-clip fmp-scope-SCOPE"><view class="fmp-ui-button__spinner-arc fmp-scope-SCOPE"></view></view></view><slot wx:else name="icon"></slot><slot></slot></button>
 
 --- WXSS ---
 .fmp-ui-button.fmp-scope-SCOPE {
@@ -129,14 +129,39 @@ module.exports = { classes: classes };
 .fmp-ui-button--ghost.fmp-ui-button--error.fmp-scope-SCOPE, .fmp-ui-button--dashed.fmp-ui-button--error.fmp-scope-SCOPE { border-color: var(--fmp-ui-error-color, #d03050); }
 .fmp-ui-button--pressed.fmp-scope-SCOPE { opacity: 0.82; }
 .fmp-ui-button--disabled.fmp-scope-SCOPE, .fmp-ui-button--loading.fmp-scope-SCOPE { opacity: 0.5; }
+/* Skyline 下四边颜色不一致的 border-radius: 50% 会退化为尖角方形；改为全等边轨道 + 半圆裁剪圆弧，双引擎均为真圆弧且继承 currentColor。 */
 .fmp-ui-button__spinner.fmp-scope-SCOPE {
+  position: relative;
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  animation: fmp-ui-button-spin 0.8s linear infinite;
+}
+.fmp-ui-button__spinner-track.fmp-scope-SCOPE {
+  position: absolute;
+  top: 0;
+  left: 0;
   box-sizing: border-box;
   width: 14px;
   height: 14px;
   border: 2px solid currentColor;
-  border-right-color: transparent;
   border-radius: 50%;
-  animation: fmp-ui-button-spin 0.8s linear infinite;
+  opacity: 0.24;
+}
+.fmp-ui-button__spinner-clip.fmp-scope-SCOPE {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 7px;
+  height: 14px;
+  overflow: hidden;
+}
+.fmp-ui-button__spinner-arc.fmp-scope-SCOPE {
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
 }
 @keyframes fmp-ui-button-spin {
   from { transform: rotate(0deg); }

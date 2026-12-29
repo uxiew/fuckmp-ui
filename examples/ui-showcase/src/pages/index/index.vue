@@ -18,8 +18,10 @@
       <navigator class="demo-link" url="/pages/checkbox">Checkbox 复选框</navigator>
       <navigator class="demo-link" url="/pages/checkbox-group">CheckboxGroup 复选组</navigator>
       <navigator class="demo-link" url="/pages/input">Input 输入框</navigator>
+      <navigator class="demo-link" url="/pages/input-number">InputNumber 数字输入</navigator>
       <navigator class="demo-link" url="/pages/radio">Radio 单选框</navigator>
       <navigator class="demo-link" url="/pages/radio-group">RadioGroup 单选组</navigator>
+      <navigator class="demo-link" url="/pages/rate">Rate 评分</navigator>
       <navigator class="demo-link" url="/pages/switch">Switch 开关</navigator>
     </view>
     <view class="demo-card">
@@ -27,17 +29,22 @@
       <navigator class="demo-link" url="/pages/avatar">Avatar 头像</navigator>
       <navigator class="demo-link" url="/pages/badge">Badge 徽标</navigator>
       <navigator class="demo-link" url="/pages/card">Card 卡片</navigator>
+      <navigator class="demo-link" url="/pages/collapse">Collapse 折叠面板</navigator>
+      <navigator class="demo-link" url="/pages/collapse-item">CollapseItem 折叠项</navigator>
       <navigator class="demo-link" url="/pages/empty">Empty 空状态</navigator>
       <navigator class="demo-link" url="/pages/tag">Tag 标签</navigator>
     </view>
     <view class="demo-card">
       <text class="demo-section-title">反馈</text>
       <navigator class="demo-link" url="/pages/alert">Alert 提示</navigator>
+      <navigator class="demo-link" url="/pages/modal">Modal 模态框</navigator>
       <navigator class="demo-link" url="/pages/progress">Progress 进度条</navigator>
+      <navigator class="demo-link" url="/pages/skeleton">Skeleton 骨架屏</navigator>
       <navigator class="demo-link" url="/pages/spin">Spin 加载</navigator>
     </view>
     <view class="demo-card">
       <text class="demo-section-title">导航</text>
+      <navigator class="demo-link" url="/pages/nav-bar">NavBar 导航栏</navigator>
       <navigator class="demo-link" url="/pages/tabs">Tabs 标签页</navigator>
     </view>
     <view class="demo-card">

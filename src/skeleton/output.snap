@@ -1,0 +1,299 @@
+--- WXML ---
+<wxs src="../helpers.wxs" module="wxsH" />
+<wxs module="fmpBindings">
+function isArray(value) { return value && value.constructor === 'Array'; }
+function pairs(value) {
+  var text = JSON.stringify(value);
+  var out = [];
+  var depth = 0;
+  var start = -1;
+  var key = true;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (start !== -1) {
+      if (ch.charCodeAt(0) === 92) i++;
+      else if (ch === '"') {
+        if (depth === 1 && key) {
+          var name = JSON.parse(text.slice(start, i + 1));
+          out.push([name, value[name]]);
+          key = false;
+        }
+        start = -1;
+      }
+    } else if (ch === '"') start = i;
+    else if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') depth--;
+    else if (ch === ',' && depth === 1) key = true;
+  }
+  return out;
+}
+function classes(value, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (typeof value === 'string') return value.trim();
+  if (!value || typeof value !== 'object') return '';
+  var out = [];
+  var i;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (i = 0; i < value.length; i++) {
+      var entry = classes(value[i], kind === 1);
+      if (entry) out.push(entry);
+    }
+  } else {
+    var entries = kind === 2 ? value : pairs(value);
+    for (i = 0; i < entries.length; i++) if (entries[i] && entries[i][1]) out.push(entries[i][0]);
+  }
+  return out.join(' ').trim();
+}
+var unitless = ' animation-iteration-count aspect-ratio border-image-outset border-image-slice border-image-width box-flex box-flex-group box-ordinal-group column-count columns fill-opacity flex flex-grow flex-negative flex-order flex-positive flex-shrink flood-opacity font-weight grid-area grid-column grid-column-end grid-column-span grid-column-start grid-row grid-row-end grid-row-span grid-row-start line-clamp line-height opacity order orphans scale stop-opacity stroke-dasharray stroke-dashoffset stroke-miterlimit stroke-opacity stroke-width tab-size widows z-index zoom ';
+function declaration(name, value) {
+  if (isArray(value)) {
+    var out = '';
+    for (var i = 0; i < value.length; i++) out += declaration(name, value[i]);
+    return out;
+  }
+  if (typeof value !== 'string' && typeof value !== 'number') return '';
+  if (typeof value === 'number' && value !== 0 && name.slice(0, 2) !== '--') {
+    var property = name.replace(getRegExp('^-(webkit|moz|ms|o)-'), '');
+    if (unitless.indexOf(' ' + property + ' ') === -1) value += 'px';
+  }
+  return name + ': ' + value + ';';
+}
+function mergeStyles(value, names, values, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (!value) return;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (var i = 0; i < value.length; i++) mergeStyles(value[i], names, values, kind === 1);
+    return;
+  }
+  var entries = [];
+  if (typeof value === 'string') {
+    var list = value.split(getRegExp(';(?![^(]*[)])'));
+    for (var j = 0; j < list.length; j++) {
+      var colon = list[j].indexOf(':');
+      if (colon !== -1) entries.push([list[j].slice(0, colon).trim(), list[j].slice(colon + 1).trim()]);
+    }
+  } else if (typeof value === 'object') entries = kind === 2 ? value : pairs(value);
+  for (var k = 0; k < entries.length; k++) {
+    if (!entries[k]) continue;
+    var name = entries[k][0];
+    if (name.slice(0, 2) !== '--') {
+      var css = '';
+      for (var c = 0; c < name.length; c++) {
+        var ch = name.charAt(c);
+        css += ch.toLowerCase() === ch ? ch : '-' + ch.toLowerCase();
+      }
+      name = css.slice(0, 3) === 'ms-' ? '-' + css : css;
+    }
+    var index = names.indexOf(name);
+    if (index === -1) {
+      index = names.length;
+      names.push(name);
+    }
+    values[index] = entries[k][1];
+  }
+}
+function styles(value, encoded) {
+  if (encoded && value[0] === 0 && typeof value[1] === 'string') return value[1];
+  if (typeof value === 'string') return value;
+  var names = [], values = [], out = '';
+  mergeStyles(value, names, values, encoded);
+  for (var i = 0; i < names.length; i++) out += declaration(names[i], values[i]);
+  return out;
+}
+module.exports = { classes: classes, styles: styles };
+</wxs>
+<view class="{{'fmp-ui-skeleton' + ' ' + (text && repeatCount > 1 ? 'fmp-ui-skeleton--text-stack' : '')}} fmp-scope-SCOPE"><view wx:for="{{wxsH.range(repeatCount)}}" wx:for-item="idx" wx:for-index="__fmpIndex118" wx:key="*this" class="{{'fmp-ui-skeleton__block' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-skeleton__block--' + size)], [2, [['fmp-ui-skeleton__block--text', text], ['fmp-ui-skeleton__block--animated', animated], ['fmp-ui-skeleton__block--round', round], ['fmp-ui-skeleton__block--circle', circle], ['fmp-ui-skeleton__block--rounded', !sharp && !round && !circle]]]]], true))}} fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (blockStyle)], true)}}"></view></view>
+
+--- WXSS ---
+:host { display: block; width: 100%; }
+.fmp-ui-skeleton.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+.fmp-ui-skeleton--text-stack.fmp-scope-SCOPE {
+  row-gap: 8px;
+}
+.fmp-ui-skeleton__block.fmp-scope-SCOPE {
+  box-sizing: border-box;
+  width: 100%;
+  height: 34px;
+  border-radius: 0;
+  background: var(--fmp-ui-skeleton-color, rgb(238, 238, 242));
+}
+.fmp-ui-skeleton__block--small.fmp-scope-SCOPE { height: 28px; }
+.fmp-ui-skeleton__block--large.fmp-scope-SCOPE { height: 40px; }
+.fmp-ui-skeleton__block--text.fmp-scope-SCOPE {
+  height: 14px;
+  border-radius: var(--fmp-ui-radius, 3px);
+}
+.fmp-ui-skeleton__block--rounded.fmp-scope-SCOPE {
+  border-radius: var(--fmp-ui-radius, 3px);
+}
+.fmp-ui-skeleton__block--round.fmp-scope-SCOPE {
+  border-radius: 999px;
+}
+.fmp-ui-skeleton__block--circle.fmp-scope-SCOPE {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+.fmp-ui-skeleton__block--circle.fmp-ui-skeleton__block--small.fmp-scope-SCOPE {
+  width: 28px;
+  height: 28px;
+}
+.fmp-ui-skeleton__block--circle.fmp-ui-skeleton__block--large.fmp-scope-SCOPE {
+  width: 40px;
+  height: 40px;
+}
+.fmp-ui-skeleton__block--animated.fmp-scope-SCOPE {
+  animation: fmp-ui-skeleton-pulse 1.6s ease-in-out infinite;
+}
+@keyframes fmp-ui-skeleton-pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.45; }
+  100% { opacity: 1; }
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "isolated"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: function() {
+            return {};
+          },
+    properties: {
+      text: {
+        type: Boolean,
+        value: false
+      },
+      repeat: {
+        type: Number,
+        value: 1
+      },
+      animated: {
+        type: Boolean,
+        value: true
+      },
+      round: {
+        type: Boolean,
+        value: false
+      },
+      circle: {
+        type: Boolean,
+        value: false
+      },
+      sharp: {
+        type: Boolean,
+        value: true
+      },
+      size: {
+        type: String,
+        value: "medium"
+      },
+      width: {
+        type: String,
+        value: ""
+      },
+      height: {
+        type: String,
+        value: ""
+      }
+    },
+    methods: {
+      _computed_repeatCount: function() {
+    return this.properties.repeat > 1 ? Math.floor(this.properties.repeat) : 1
+  },
+      _computed_blockStyle: function() {
+    let css = '';
+  if (this.properties.width) css += 'width: ' + this.properties.width + ';';
+  if (this.properties.height) {
+    css += (css ? ' ' : '') + 'height: ' + this.properties.height + ';';
+    if (this.properties.circle && !this.properties.width) css += ' width: ' + this.properties.height + ';';
+  } else if (this.properties.circle && this.properties.width) {
+    css += ' height: ' + this.properties.width + ';';
+  }
+  return css;
+  },
+      _updateComputed: function(changes) {
+    const table = [["repeatCount",["repeat"]],["blockStyle",["width","height","circle"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  }
+    },
+    observers: {
+      repeat: function() {
+    if (this.__computedReady) this._updateComputed(["repeat"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      circle: function() {
+    if (this.__computedReady) this._updateComputed(["circle"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      width: function() {
+    if (this.__computedReady) this._updateComputed(["width"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      height: function() {
+    if (this.__computedReady) this._updateComputed(["height"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    _reactiveVariables: [{
+        name: "repeatCount",
+        type: "computed",
+        initialValue: function() { return this.properties.repeat > 1 ? Math.floor(this.properties.repeat) : 1 }
+      }, {
+        name: "blockStyle",
+        type: "computed",
+        initialValue: function() {
+  let css = '';
+  if (this.properties.width) css += 'width: ' + this.properties.width + ';';
+  if (this.properties.height) {
+    css += (css ? ' ' : '') + 'height: ' + this.properties.height + ';';
+    if (this.properties.circle && !this.properties.width) css += ' width: ' + this.properties.height + ';';
+  } else if (this.properties.circle && this.properties.width) {
+    css += ' height: ' + this.properties.width + ';';
+  }
+  return css;
+}
+      }]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

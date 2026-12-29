@@ -138,14 +138,13 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
   let miniProgram: MiniProgramInstance | undefined
   const runtimeExceptions: string[] = []
 
-  beforeAll(async () => {
-    if (!existsSync(join(showcaseDist, 'app.json'))) {
-      throw new Error('examples/ui-showcase/dist 未构建，请先运行 pnpm build:showcase')
+  async function ensureWebviewMiniProgram(): Promise<MiniProgramInstance> {
+    if (miniProgram) return miniProgram
+    if (!tempProjectDir) {
+      tempProjectDir = await mkdtemp(join(tmpdir(), 'fmp-ui-devtools-'))
+      await cp(showcaseDist, tempProjectDir, { recursive: true })
+      preLaunchHashes = await computeBusinessArtifactHashes(tempProjectDir)
     }
-    tempProjectDir = await mkdtemp(join(tmpdir(), 'fmp-ui-devtools-'))
-    await cp(showcaseDist, tempProjectDir, { recursive: true })
-    preLaunchHashes = await computeBusinessArtifactHashes(tempProjectDir)
-
     const port = await findFreePort()
     miniProgram = await automator.launch({
       cliPath,
@@ -157,13 +156,18 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
         appid: devtoolsAppId
       }
     })
-
     miniProgram.on('exception', (err: unknown) => {
       runtimeExceptions.push(typeof err === 'string' ? err : JSON.stringify(err))
     })
-
     await waitForSimulatorReady(miniProgram)
-  }, 90000)
+    return miniProgram
+  }
+
+  beforeAll(async () => {
+    if (!existsSync(join(showcaseDist, 'app.json'))) {
+      throw new Error('examples/ui-showcase/dist 未构建，请先运行 pnpm build:showcase')
+    }
+  })
 
   afterAll(async () => {
     await closeProjectCleanly(miniProgram, tempProjectDir)
@@ -210,9 +214,8 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
     }
   })
 
-  it('renders all 20 showcase routes cleanly in WeChat DevTools WebView simulator with zero runtime exceptions', async () => {
-    expect(miniProgram).toBeDefined()
-    const mp = miniProgram!
+  it('renders all 27 showcase routes cleanly in WeChat DevTools WebView simulator with zero runtime exceptions', async () => {
+    const mp = await ensureWebviewMiniProgram()
 
     const sysInfo = (await mp.systemInfo()) as { SDKVersion?: string }
     expect(typeof sysInfo.SDKVersion).toBe('string')
@@ -221,7 +224,7 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
     const appConfig = JSON.parse(await readFile(join(tempProjectDir, 'app.json'), 'utf8')) as {
       pages: string[]
     }
-    expect(appConfig.pages).toHaveLength(20)
+    expect(appConfig.pages).toHaveLength(27)
 
     for (const route of appConfig.pages) {
       const page = await reLaunchFast(mp, route)
@@ -235,7 +238,7 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
   }, 60000)
 
   it('verifies Button props/withDefaults, named + default slots, disabled/loading guards, and CSS custom properties', async () => {
-    const mp = miniProgram!
+    const mp = await ensureWebviewMiniProgram()
     const page = await reLaunchFast(mp, 'pages/button')
     await page.waitFor(200)
 
@@ -276,7 +279,7 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
   }, 45000)
 
   it('verifies Input defineModel v-model:value two-way sync, clearable @clear event, nextTick refocus, and textarea count', async () => {
-    const mp = miniProgram!
+    const mp = await ensureWebviewMiniProgram()
     const page = await reLaunchFast(mp, 'pages/input')
     await page.waitFor(200)
 
@@ -326,7 +329,7 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
   }, 45000)
 
   it('verifies CheckboxGroup and RadioGroup v-for + provide/inject native relations + computed sync', async () => {
-    const mp = miniProgram!
+    const mp = await ensureWebviewMiniProgram()
     const checkboxPage = await reLaunchFast(mp, 'pages/checkbox-group')
     await checkboxPage.waitFor(250)
 
@@ -378,7 +381,7 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
   }, 45000)
 
   it('verifies Tabs conditional slot, Tag @tap.stop + v-model:checked, Switch, Spin, Card multi-slots, and inline Space', async () => {
-    const mp = miniProgram!
+    const mp = await ensureWebviewMiniProgram()
 
     // Tabs
     const tabsPage = await reLaunchFast(mp, 'pages/tabs')
@@ -451,7 +454,7 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
   }, 60000)
 
   it('verifies 2-level inline WXS formatting, ownerInstance.callMethod tap, and change:prop observer', async () => {
-    const mp = miniProgram!
+    const mp = await ensureWebviewMiniProgram()
     const wxsPage = await reLaunchFast(mp, 'pages/wxs/index')
     await wxsPage.waitFor(250)
 
@@ -551,8 +554,20 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
       ]) as { currentPage?: { path?: string } }
       expect(initialInfo.currentPage?.path).toBe('pages/index/index')
 
+      const screenshotDir = process.env.FUCKMP_UI_DEVTOOLS_SCREENSHOT_DIR?.trim()
+      if (screenshotDir) {
+        const { mkdir: mkdirAsync } = await import('node:fs/promises')
+        await mkdirAsync(screenshotDir, { recursive: true })
+      }
+
       for (const route of [
         'pages/button',
+        'pages/nav-bar',
+        'pages/rate',
+        'pages/input-number',
+        'pages/collapse',
+        'pages/modal',
+        'pages/skeleton',
         'pages/input',
         'pages/checkbox-group',
         'pages/tabs',
@@ -570,6 +585,19 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
           'currentPage'
         ]) as { currentPage?: { path?: string } }
         expect(info.currentPage?.path).toBe(route)
+        if (
+          screenshotDir &&
+          ['pages/button', 'pages/spin', 'pages/rate', 'pages/collapse', 'pages/nav-bar'].includes(route)
+        ) {
+          const shotName = route.replace(/^pages\//, '').replaceAll('/', '-') + '.jpg'
+          runWechatIde([
+            'simulator_screenshot',
+            '--project',
+            skylineDir,
+            '--path',
+            join(screenshotDir, shotName)
+          ])
+        }
       }
 
       // Interactive Vue 3 reactive state + method execution under Skyline / glass-easel
@@ -626,5 +654,5 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
       })
       await rm(skylineDir, { recursive: true, force: true })
     }
-  }, 120000)
+  }, 180000)
 })

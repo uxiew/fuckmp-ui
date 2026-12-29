@@ -88,7 +88,9 @@ describe('UI native output through the public compiler', () => {
     const button = await read('pages/button.js')
     expect(button).toContain('#icon')
     expect(button).toContain('<text>＋</text>')
-    expect(await read('pages/button.wxml')).toMatch(/<n-button type="primary" round="\{\{true\}\}"[^>]*><view slot="icon"><text>＋<\/text><\/view>添加\s*<\/n-button>/)
+    const buttonPageWxml = await read('pages/button.wxml')
+    expect(buttonPageWxml).toMatch(/<n-button type="primary" round="\{\{true\}\}"[^>]*><view slot="icon"><text>＋<\/text><\/view>添加\s*<\/n-button>/)
+    expect(buttonPageWxml).toMatch(/<n-button type="primary" block="\{\{true\}\}" style="display: block; width: 100%;">块级按钮<\/n-button>/)
   })
 
   it('preserves Space named sizes, style, alignment and wrap without WXS for static props', async () => {

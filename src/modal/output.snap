@@ -1,0 +1,298 @@
+--- WXML ---
+<wxs module="fmpBindings">
+function isArray(value) { return value && value.constructor === 'Array'; }
+function pairs(value) {
+  var text = JSON.stringify(value);
+  var out = [];
+  var depth = 0;
+  var start = -1;
+  var key = true;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (start !== -1) {
+      if (ch.charCodeAt(0) === 92) i++;
+      else if (ch === '"') {
+        if (depth === 1 && key) {
+          var name = JSON.parse(text.slice(start, i + 1));
+          out.push([name, value[name]]);
+          key = false;
+        }
+        start = -1;
+      }
+    } else if (ch === '"') start = i;
+    else if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') depth--;
+    else if (ch === ',' && depth === 1) key = true;
+  }
+  return out;
+}
+function classes(value, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (typeof value === 'string') return value.trim();
+  if (!value || typeof value !== 'object') return '';
+  var out = [];
+  var i;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (i = 0; i < value.length; i++) {
+      var entry = classes(value[i], kind === 1);
+      if (entry) out.push(entry);
+    }
+  } else {
+    var entries = kind === 2 ? value : pairs(value);
+    for (i = 0; i < entries.length; i++) if (entries[i] && entries[i][1]) out.push(entries[i][0]);
+  }
+  return out.join(' ').trim();
+}
+
+module.exports = { classes: classes };
+</wxs>
+<page-container show="{{show}}" position="{{position}}" round="{{round}}" overlay="{{true}}" close-on-slide-down="{{false}}" custom-style="background: transparent;" bind:clickoverlay="onMaskClick" bind:afterleave="onAfterLeave" class="fmp-scope-SCOPE"><view bind:tap="onMaskClick" class="{{'fmp-ui-modal-shell' + ' ' + (fmpBindings.classes([0, ('fmp-ui-modal-shell--' + position)], true))}} fmp-scope-SCOPE"><view catch:tap="noop" class="{{'fmp-ui-modal' + ' ' + (fmpBindings.classes([0, ('fmp-ui-modal--' + preset)], true))}} fmp-scope-SCOPE"><view class="fmp-ui-modal__header fmp-scope-SCOPE"><view class="fmp-ui-modal__title-wrap fmp-scope-SCOPE"><text wx:if="{{title}}" class="fmp-ui-modal__title fmp-scope-SCOPE">{{title}}</text><slot wx:else name="header"></slot></view><button wx:if="{{closable}}" aria-label="关闭弹窗" catch:tap="handleClose" class="fmp-ui-modal__close fmp-scope-SCOPE"><text class="fmp-ui-modal__close-icon fmp-scope-SCOPE">×</text></button></view><view class="fmp-ui-modal__body fmp-scope-SCOPE"><text wx:if="{{content}}" class="fmp-ui-modal__content fmp-scope-SCOPE">{{content}}</text><slot></slot></view><view class="fmp-ui-modal__footer fmp-scope-SCOPE"><slot name="footer"></slot><slot name="action"></slot><view wx:if="{{negativeText || positiveText}}" class="fmp-ui-modal__actions fmp-scope-SCOPE"><button wx:if="{{negativeText}}" catch:tap="handleNegative" class="fmp-ui-modal__btn fmp-ui-modal__btn--ghost fmp-scope-SCOPE">{{negativeText}}</button><button wx:if="{{positiveText}}" catch:tap="handlePositive" class="fmp-ui-modal__btn fmp-ui-modal__btn--primary fmp-scope-SCOPE">{{positiveText}}</button></view></view></view></view></page-container>
+
+--- WXSS ---
+.fmp-ui-modal-shell.fmp-scope-SCOPE {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 24px;
+}
+.fmp-ui-modal-shell--center.fmp-scope-SCOPE {
+  align-items: center;
+  justify-content: center;
+}
+.fmp-ui-modal-shell--bottom.fmp-scope-SCOPE {
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+}
+.fmp-ui-modal-shell--top.fmp-scope-SCOPE {
+  align-items: flex-start;
+  justify-content: center;
+  padding: 0;
+}
+.fmp-ui-modal-shell--right.fmp-scope-SCOPE {
+  align-items: stretch;
+  justify-content: flex-end;
+  padding: 0;
+}
+.fmp-ui-modal.fmp-scope-SCOPE {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 320px;
+  padding: 16px 20px;
+  border-radius: var(--fmp-ui-modal-radius, 8px);
+  background: var(--fmp-ui-surface, #fff);
+  color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+}
+.fmp-ui-modal-shell--bottom .fmp-ui-modal.fmp-scope-SCOPE, .fmp-ui-modal-shell--top .fmp-ui-modal.fmp-scope-SCOPE {
+  max-width: none;
+  border-radius: 12px 12px 0 0;
+}
+.fmp-ui-modal--card.fmp-scope-SCOPE {
+  max-width: 340px;
+  padding: 18px 20px;
+}
+.fmp-ui-modal__header.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.fmp-ui-modal__title-wrap.fmp-scope-SCOPE {
+  flex: 1;
+}
+.fmp-ui-modal__title.fmp-scope-SCOPE {
+  font-size: 16px;
+  font-weight: 600;
+  color: rgb(31, 34, 37);
+}
+.fmp-ui-modal__close.fmp-scope-SCOPE {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: rgb(118, 124, 130);
+}
+.fmp-ui-modal__close.fmp-scope-SCOPE::after { border: 0; }
+.fmp-ui-modal__close-icon.fmp-scope-SCOPE {
+  font-size: 18px;
+  line-height: 1;
+}
+.fmp-ui-modal__body.fmp-scope-SCOPE {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.fmp-ui-modal__content.fmp-scope-SCOPE {
+  color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+}
+.fmp-ui-modal__footer.fmp-scope-SCOPE {
+  margin-top: 16px;
+}
+.fmp-ui-modal__actions.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  -moz-column-gap: 8px;
+       column-gap: 8px;
+}
+.fmp-ui-modal__btn.fmp-scope-SCOPE {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  margin: 0;
+  padding: 0 14px;
+  border-radius: var(--fmp-ui-radius, 3px);
+  font-size: 13px;
+  line-height: 1;
+}
+.fmp-ui-modal__btn.fmp-scope-SCOPE::after { border: 0; }
+.fmp-ui-modal__btn--ghost.fmp-scope-SCOPE {
+  border: 1px solid var(--fmp-ui-border-color, rgb(224, 224, 230));
+  background: transparent;
+  color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+}
+.fmp-ui-modal__btn--primary.fmp-scope-SCOPE {
+  border: 1px solid var(--fmp-ui-primary-color, #18a058);
+  background: var(--fmp-ui-primary-color, #18a058);
+  color: #fff;
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "apply-shared"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: function() {
+            return {};
+          },
+    properties: {
+      preset: {
+        type: String,
+        value: "dialog"
+      },
+      title: {
+        type: String,
+        value: ""
+      },
+      content: {
+        type: String,
+        value: ""
+      },
+      closable: {
+        type: Boolean,
+        value: true
+      },
+      maskClosable: {
+        type: Boolean,
+        value: true
+      },
+      positiveText: {
+        type: String,
+        value: ""
+      },
+      negativeText: {
+        type: String,
+        value: ""
+      },
+      position: {
+        type: String,
+        value: "center"
+      },
+      round: {
+        type: Boolean,
+        value: true
+      },
+      show: {
+        type: null,
+        value: false
+      }
+    },
+    methods: {
+      noop: function() {},
+      handleClose: function() {
+  {
+    const _modelValue = false;
+    this.setData({
+      'show': _modelValue
+    });
+    this._updateComputed();
+    this.triggerEvent('update:show', _modelValue);
+  }
+  this.triggerEvent('close');
+},
+      onMaskClick: function() {
+  this.triggerEvent('maskClick');
+  if (this.properties.maskClosable) {
+    {
+      const _modelValue2 = false;
+      this.setData({
+        'show': _modelValue2
+      });
+      this._updateComputed();
+      this.triggerEvent('update:show', _modelValue2);
+    }
+  }
+},
+      handlePositive: function() {
+  this.triggerEvent('positiveClick');
+  {
+    const _modelValue3 = false;
+    this.setData({
+      'show': _modelValue3
+    });
+    this._updateComputed();
+    this.triggerEvent('update:show', _modelValue3);
+  }
+},
+      handleNegative: function() {
+  this.triggerEvent('negativeClick');
+  {
+    const _modelValue4 = false;
+    this.setData({
+      'show': _modelValue4
+    });
+    this._updateComputed();
+    this.triggerEvent('update:show', _modelValue4);
+  }
+},
+      onAfterLeave: function() {
+  this.triggerEvent('afterLeave');
+},
+      _emitPositiveClick: function(detail) { this.triggerEvent('positiveClick', detail) },
+      _emitNegativeClick: function(detail) { this.triggerEvent('negativeClick', detail) },
+      _emitClose: function(detail) { this.triggerEvent('close', detail) },
+      _emitMaskClick: function(detail) { this.triggerEvent('maskClick', detail) },
+      _emitAfterLeave: function(detail) { this.triggerEvent('afterLeave', detail) },
+      _emitUpdateShow: function(detail) { this.triggerEvent('update:show', detail) },
+      _updateComputed: function() {
+    // 没有计算属性需要更新
+  }
+    },
+    options: {
+      multipleSlots: true
+    }
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));
