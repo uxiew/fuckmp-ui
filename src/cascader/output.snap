@@ -1,0 +1,725 @@
+--- WXML ---
+<wxs src="../helpers.wxs" module="wxsH" />
+<wxs module="fmpBindings">
+function isArray(value) { return value && value.constructor === 'Array'; }
+function pairs(value) {
+  var text = JSON.stringify(value);
+  var out = [];
+  var depth = 0;
+  var start = -1;
+  var key = true;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (start !== -1) {
+      if (ch.charCodeAt(0) === 92) i++;
+      else if (ch === '"') {
+        if (depth === 1 && key) {
+          var name = JSON.parse(text.slice(start, i + 1));
+          out.push([name, value[name]]);
+          key = false;
+        }
+        start = -1;
+      }
+    } else if (ch === '"') start = i;
+    else if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') depth--;
+    else if (ch === ',' && depth === 1) key = true;
+  }
+  return out;
+}
+function classes(value, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (typeof value === 'string') return value.trim();
+  if (!value || typeof value !== 'object') return '';
+  var out = [];
+  var i;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (i = 0; i < value.length; i++) {
+      var entry = classes(value[i], kind === 1);
+      if (entry) out.push(entry);
+    }
+  } else {
+    var entries = kind === 2 ? value : pairs(value);
+    for (i = 0; i < entries.length; i++) if (entries[i] && entries[i][1]) out.push(entries[i][0]);
+  }
+  return out.join(' ').trim();
+}
+
+module.exports = { classes: classes };
+</wxs>
+<view class="fmp-ui-cascader-root fmp-scope-SCOPE"><view bind:tap="openSheet" class="{{'fmp-ui-cascader' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-cascader--' + mergedSize)], [2, [['fmp-ui-cascader--open', show && !isDisabled], ['fmp-ui-cascader--disabled', isDisabled], ['fmp-ui-cascader--success', mergedStatus === 'success'], ['fmp-ui-cascader--warning', mergedStatus === 'warning'], ['fmp-ui-cascader--error', mergedStatus === 'error']]]]], true))}} fmp-scope-SCOPE"><text class="{{'fmp-ui-cascader__label' + ' ' + (!hasSelection ? 'fmp-ui-cascader__label--placeholder' : '')}} fmp-scope-SCOPE">{{hasSelection ? (checkStrategy === 'child' ? leafLabel : wxsH.join(selectedLabels, separatorText)) : placeholderText}}</text><view class="fmp-ui-cascader__suffix fmp-scope-SCOPE"><button wx:if="{{showClear}}" aria-label="清空级联选择" catch:tap="clearValue" class="fmp-ui-cascader__clear fmp-scope-SCOPE"><text class="fmp-ui-cascader__clear-icon fmp-scope-SCOPE">×</text></button><view wx:else class="{{'fmp-ui-cascader__arrow' + ' ' + (show ? 'fmp-ui-cascader__arrow--open' : '')}} fmp-scope-SCOPE"></view></view></view><page-container show="{{show}}" position="bottom" round="{{true}}" overlay="{{true}}" close-on-slide-down="{{true}}" custom-style="background: transparent;" bind:clickoverlay="closeSheet" bind:afterleave="onSheetLeave" class="fmp-scope-SCOPE"><view catch:tap="noop" class="fmp-ui-cascader-sheet fmp-scope-SCOPE"><view class="fmp-ui-cascader-sheet__header fmp-scope-SCOPE"><text class="fmp-ui-cascader-sheet__title fmp-scope-SCOPE">{{sheetTitle}}</text><button catch:tap="closeSheet" class="fmp-ui-cascader-sheet__close fmp-scope-SCOPE">关闭</button></view><view class="fmp-ui-cascader-sheet__tabs fmp-scope-SCOPE"><view wx:for="{{breadcrumbTabs}}" wx:for-item="tab" wx:for-index="__fmpIndex1651" wx:key="level" bind:tap="switchLevel" data-arg0="{{tab.level}}" data-fmp-args="v" class="{{'fmp-ui-cascader-sheet__tab' + ' ' + (tab.active ? 'fmp-ui-cascader-sheet__tab--active' : '')}} fmp-scope-SCOPE"><text class="fmp-scope-SCOPE">{{tab.label}}</text></view></view><scroll-view scroll-y="" class="fmp-ui-cascader-sheet__list fmp-scope-SCOPE"><view wx:if="{{currentOptions.length === 0}}" class="fmp-ui-cascader-sheet__empty fmp-scope-SCOPE"><text class="fmp-scope-SCOPE">暂无子级选项</text></view><view wx:for="{{currentOptions}}" wx:for-item="item" wx:for-index="__fmpIndex2147" wx:key="value" bind:tap="selectNode" data-arg0="{{item.value}}" data-fmp-args="v" class="{{'fmp-ui-cascader-sheet__option' + ' ' + (((item.selected ? 'fmp-ui-cascader-sheet__option--selected' : '') + ' ' + (item.disabled ? 'fmp-ui-cascader-sheet__option--disabled' : '')))}} fmp-scope-SCOPE"><text class="fmp-ui-cascader-sheet__option-label fmp-scope-SCOPE">{{item.label}}</text><text wx:if="{{item.hasChildren}}" class="fmp-ui-cascader-sheet__chevron fmp-scope-SCOPE">›</text><text wx:elif="{{item.selected}}" class="fmp-ui-cascader-sheet__check fmp-scope-SCOPE">✓</text></view></scroll-view></view></page-container></view>
+
+--- WXSS ---
+:host { display: block; width: 100%; }
+.fmp-ui-cascader-root.fmp-scope-SCOPE { width: 100%; }
+.fmp-ui-cascader.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--fmp-ui-border-color, rgb(224, 224, 230));
+  border-radius: var(--fmp-ui-radius, 3px);
+  background: var(--fmp-ui-surface, #fff);
+}
+.fmp-ui-cascader--small.fmp-scope-SCOPE { min-height: 28px; padding: 0 10px; }
+.fmp-ui-cascader--large.fmp-scope-SCOPE { min-height: 40px; padding: 0 14px; }
+.fmp-ui-cascader--open.fmp-scope-SCOPE {
+  border-color: var(--fmp-ui-primary-color, #18a058);
+  box-shadow: 0 0 0 2px rgba(24, 160, 88, 0.2);
+}
+.fmp-ui-cascader--success.fmp-scope-SCOPE { border-color: var(--fmp-ui-success-color, #18a058); }
+.fmp-ui-cascader--warning.fmp-scope-SCOPE { border-color: var(--fmp-ui-warning-color, #f0a020); }
+.fmp-ui-cascader--error.fmp-scope-SCOPE { border-color: var(--fmp-ui-error-color, #d03050); }
+.fmp-ui-cascader--disabled.fmp-scope-SCOPE { background: rgb(250, 250, 252); opacity: 0.7; }
+.fmp-ui-cascader__label.fmp-scope-SCOPE {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+}
+.fmp-ui-cascader--small .fmp-ui-cascader__label.fmp-scope-SCOPE { font-size: 13px; }
+.fmp-ui-cascader--large .fmp-ui-cascader__label.fmp-scope-SCOPE { font-size: 15px; }
+.fmp-ui-cascader__label--placeholder.fmp-scope-SCOPE { color: rgb(194, 194, 194); }
+.fmp-ui-cascader__suffix.fmp-scope-SCOPE { display: flex; align-items: center; margin-left: 8px; }
+.fmp-ui-cascader__arrow.fmp-scope-SCOPE {
+  box-sizing: border-box;
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid rgb(118, 124, 130);
+  border-bottom: 1.5px solid rgb(118, 124, 130);
+  transform: rotate(45deg);
+}
+.fmp-ui-cascader__arrow--open.fmp-scope-SCOPE { transform: rotate(225deg); }
+.fmp-ui-cascader__clear.fmp-scope-SCOPE {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+.fmp-ui-cascader__clear.fmp-scope-SCOPE::after { border: 0; }
+.fmp-ui-cascader__clear-icon.fmp-scope-SCOPE {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgb(194, 194, 194);
+  color: #fff;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+}
+.fmp-ui-cascader-sheet.fmp-scope-SCOPE {
+  box-sizing: border-box;
+  width: 100%;
+  padding-bottom: 20px;
+  border-radius: 14px 14px 0 0;
+  background: var(--fmp-ui-surface, #fff);
+}
+.fmp-ui-cascader-sheet__header.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 10px;
+}
+.fmp-ui-cascader-sheet__title.fmp-scope-SCOPE { font-size: 15px; font-weight: 600; color: rgb(31, 34, 37); }
+.fmp-ui-cascader-sheet__close.fmp-scope-SCOPE {
+  margin: 0;
+  padding: 4px 10px;
+  background: transparent;
+  color: rgb(118, 124, 130);
+  font-size: 14px;
+  line-height: 1.2;
+}
+.fmp-ui-cascader-sheet__close.fmp-scope-SCOPE::after { border: 0; }
+.fmp-ui-cascader-sheet__tabs.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
+}
+.fmp-ui-cascader-sheet__tab.fmp-scope-SCOPE {
+  margin-right: 18px;
+  padding: 8px 0 10px;
+  border-bottom: 2px solid transparent;
+  font-size: 14px;
+  color: rgb(118, 124, 130);
+}
+.fmp-ui-cascader-sheet__tab--active.fmp-scope-SCOPE {
+  border-bottom-color: var(--fmp-ui-primary-color, #18a058);
+  color: var(--fmp-ui-primary-color, #18a058);
+  font-weight: 600;
+}
+.fmp-ui-cascader-sheet__list.fmp-scope-SCOPE { max-height: 260px; }
+.fmp-ui-cascader-sheet__empty.fmp-scope-SCOPE {
+  padding: 24px 16px;
+  text-align: center;
+  font-size: 13px;
+  color: rgb(158, 164, 170);
+}
+.fmp-ui-cascader-sheet__option.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 16px;
+  border-bottom: 1px solid rgba(239, 239, 245, 0.7);
+}
+.fmp-ui-cascader-sheet__option--selected.fmp-scope-SCOPE {
+  background: rgba(24, 160, 88, 0.08);
+  color: var(--fmp-ui-primary-color, #18a058);
+}
+.fmp-ui-cascader-sheet__option--disabled.fmp-scope-SCOPE { opacity: 0.42; }
+.fmp-ui-cascader-sheet__option-label.fmp-scope-SCOPE { font-size: 14px; }
+.fmp-ui-cascader-sheet__chevron.fmp-scope-SCOPE { font-size: 16px; color: rgb(158, 164, 170); }
+.fmp-ui-cascader-sheet__check.fmp-scope-SCOPE {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fmp-ui-primary-color, #18a058);
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "isolated"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: {
+    draftPath: [],
+    activeLevel: 0
+  },
+    properties: {
+      options: {
+        type: Array,
+        value: []
+      },
+      placeholder: {
+        type: String,
+        value: "请选择"
+      },
+      title: {
+        type: String,
+        value: ""
+      },
+      separator: {
+        type: String,
+        value: " / "
+      },
+      checkStrategy: {
+        type: String,
+        value: "all"
+      },
+      clearable: {
+        type: Boolean,
+        value: false
+      },
+      disabled: {
+        type: Boolean,
+        value: false
+      },
+      size: {
+        type: String,
+        value: ""
+      },
+      status: {
+        type: String,
+        value: ""
+      },
+      value: {
+        type: null,
+        value: null
+      },
+      show: {
+        type: null,
+        value: false
+      },
+      fmpInject: {
+        type: Object,
+        value: {}
+      }
+    },
+    methods: {
+      getOptionsAtLevel: function(level, pathValues) {
+  let current = this.properties.options ?? [];
+  for (let i = 0; i < level; i++) {
+    const pickedVal = pathValues[i];
+    const matched = current.find(item => item.value === pickedVal);
+    if (!matched || !matched.children) return [];
+    current = matched.children;
+  }
+  return current;
+},
+      noop: function() {},
+      openSheet: function() {
+  if (this.isDisabled.value) return;
+  const initialPath = this.resolvedNodes.value.map(node => node.value);
+  this.draftPath.value = initialPath;
+  this.activeLevel.value = initialPath.length > 0 ? initialPath.length - 1 : 0;
+  {
+    const _modelValue = true;
+    this.setData({
+      'show': _modelValue
+    });
+    this._updateComputed();
+    this.triggerEvent('update:show', _modelValue);
+  }
+},
+      closeSheet: function() {
+  {
+    const _modelValue2 = false;
+    this.setData({
+      'show': _modelValue2
+    });
+    this._updateComputed();
+    this.triggerEvent('update:show', _modelValue2);
+  }
+},
+      onSheetLeave: function() {
+  if (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false)) __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).notifyBlur();
+},
+      switchLevel: function(event) {
+    const dataset = event && event.currentTarget && event.currentTarget.dataset;
+    const types = dataset && dataset.fmpArgs;
+    const handler = (function(level) {
+  if (level >= 0 && level <= this.draftPath.value.length) {
+    this.activeLevel.value = level;
+  }
+});
+    if (typeof types !== 'string' || !types.length) {
+      
+      return handler.apply(this, arguments);
+    }
+    const args = Array.from(types, (type, index) => {
+      const value = dataset['arg' + index];
+      if (type === 'n') return Number(value);
+      if (type === 'b') return value === true || value === 'true';
+      if (type === 'l') return null;
+      if (type === 'u') return undefined;
+      return value;
+    });
+    return handler.apply(this, args);
+  },
+      selectNode: function(event) {
+    const dataset = event && event.currentTarget && event.currentTarget.dataset;
+    const types = dataset && dataset.fmpArgs;
+    const handler = (function(targetVal) {
+  if (this.isDisabled.value) return;
+  const level = this.activeLevel.value;
+  const list = this.getOptionsAtLevel(level, this.draftPath.value);
+  const matched = list.find(item => item.value === targetVal);
+  if (!matched || matched.disabled) return;
+  const nextPath = this.draftPath.value.slice(0, level);
+  nextPath.push(matched.value);
+  this.draftPath.value = nextPath;
+  if (matched.children && matched.children.length > 0) {
+    this.activeLevel.value = level + 1;
+  } else {
+    {
+      const _modelValue3 = matched.value;
+      this.setData({
+        'value': _modelValue3
+      });
+      this._updateComputed();
+      this.triggerEvent('update:value', _modelValue3);
+    }
+    {
+      const _modelValue4 = false;
+      this.setData({
+        'show': _modelValue4
+      });
+      this._updateComputed();
+      this.triggerEvent('update:show', _modelValue4);
+    }
+    this.triggerEvent('change', {
+      value: matched.value,
+      pathValues: nextPath
+    });
+    if (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false)) __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).notifyChange();
+  }
+});
+    if (typeof types !== 'string' || !types.length) {
+      
+      return handler.apply(this, arguments);
+    }
+    const args = Array.from(types, (type, index) => {
+      const value = dataset['arg' + index];
+      if (type === 'n') return Number(value);
+      if (type === 'b') return value === true || value === 'true';
+      if (type === 'l') return null;
+      if (type === 'u') return undefined;
+      return value;
+    });
+    return handler.apply(this, args);
+  },
+      clearValue: function() {
+  if (!this.showClear.value) return;
+  this.draftPath.value = [];
+  this.activeLevel.value = 0;
+  {
+    const _modelValue5 = null;
+    this.setData({
+      'value': _modelValue5
+    });
+    this._updateComputed();
+    this.triggerEvent('update:value', _modelValue5);
+  }
+  this.triggerEvent('clear');
+  this.triggerEvent('change', {
+    value: null,
+    pathValues: []
+  });
+  if (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false)) __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).notifyChange();
+},
+      _emitClear: function(detail) { this.triggerEvent('clear', detail) },
+      _emitChange: function(detail) { this.triggerEvent('change', detail) },
+      _emitUpdateValue: function(detail) { this.triggerEvent('update:value', detail) },
+      _emitUpdateShow: function(detail) { this.triggerEvent('update:show', detail) },
+      _computed_isDisabled: function() {
+    return Boolean(this.properties.disabled) || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).disabled.value : false)
+  },
+      _computed_mergedSize: function() {
+    return this.properties.size || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).size.value : 'medium') || 'medium'
+  },
+      _computed_mergedStatus: function() {
+    return this.properties.status || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).status.value : '')
+  },
+      _computed_placeholderText: function() {
+    return this.properties.placeholder || '请选择'
+  },
+      _computed_separatorText: function() {
+    return this.properties.separator || ' / '
+  },
+      _computed_sheetTitle: function() {
+    return this.properties.title || this.placeholderText.value
+  },
+      _computed_resolvedNodes: function() {
+    const target = this.data.value;
+  const roots = this.properties.options ?? [];
+  if (target === null || target === undefined || target === '') return [];
+  const stack = [{
+    nodes: roots,
+    index: 0,
+    trail: []
+  }];
+  while (stack.length > 0) {
+    const frame = stack[stack.length - 1];
+    if (frame.index >= frame.nodes.length) {
+      stack.pop();
+      continue;
+    }
+    const node = frame.nodes[frame.index];
+    frame.index += 1;
+    const nextTrail = [...frame.trail, node];
+    if (node.value === target) return nextTrail;
+    if (node.children && node.children.length > 0) {
+      stack.push({
+        nodes: node.children,
+        index: 0,
+        trail: nextTrail
+      });
+    }
+  }
+  return [];
+  },
+      _computed_hasSelection: function() {
+    return this.resolvedNodes.value.length > 0
+  },
+      _computed_selectedLabels: function() {
+    return this.resolvedNodes.value.map(node => node.label)
+  },
+      _computed_leafLabel: function() {
+    return this.selectedLabels.value[this.selectedLabels.value.length - 1] ?? ''
+  },
+      _computed_showClear: function() {
+    return this.properties.clearable && !this.isDisabled.value && this.hasSelection.value
+  },
+      _computed_breadcrumbTabs: function() {
+    const tabs = [];
+  let current = this.properties.options ?? [];
+  for (let level = 0; level <= this.data.draftPath.length; level++) {
+    const pickedVal = this.data.draftPath[level];
+    const matched = pickedVal !== undefined ? current.find(item => item.value === pickedVal) : undefined;
+    if (matched) {
+      tabs.push({
+        level,
+        label: matched.label,
+        active: this.data.activeLevel === level
+      });
+      if (matched.children && matched.children.length > 0) {
+        current = matched.children;
+      } else {
+        break;
+      }
+    } else {
+      tabs.push({
+        level,
+        label: '请选择',
+        active: this.data.activeLevel === level
+      });
+      break;
+    }
+  }
+  return tabs;
+  },
+      _computed_currentOptions: function() {
+    let list = this.properties.options ?? [];
+  for (let i = 0; i < this.data.activeLevel; i++) {
+    const pickedVal = this.data.draftPath[i];
+    const matched = list.find(item => item.value === pickedVal);
+    if (!matched || !matched.children) {
+      list = [];
+      break;
+    }
+    list = matched.children;
+  }
+  const pickedAtLevel = this.data.draftPath[this.data.activeLevel];
+  return list.map(opt => ({
+    label: opt.label,
+    value: opt.value,
+    disabled: Boolean(opt.disabled),
+    hasChildren: Boolean(opt.children && opt.children.length > 0),
+    selected: opt.value === pickedAtLevel
+  }));
+  },
+      _computed_formItem: function() {
+    return __fmpComposition.readInject(this, this.properties.fmpInject, "k_fmp_2d_ui_2d_form_2d_item", "formItem", null, true)
+  },
+      _updateComputed: function(changes) {
+    const table = [["isDisabled",["disabled","fmpInject"]],["mergedSize",["size","fmpInject"]],["mergedStatus",["status","fmpInject"]],["placeholderText",["placeholder"]],["separatorText",["separator"]],["sheetTitle",["title","placeholder"]],["resolvedNodes",["value","options"]],["hasSelection",["value","options"]],["selectedLabels",["value","options"]],["leafLabel",["value","options"]],["showClear",["clearable","disabled","fmpInject","value","options"]],["breadcrumbTabs",["options","draftPath","activeLevel"]],["currentOptions",["options","activeLevel","draftPath"]],["formItem",["fmpInject"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  }
+    },
+    observers: {
+      disabled: function() {
+    if (this.__computedReady) this._updateComputed(["disabled"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      fmpInject: function() {
+    if (this.__computedReady) this._updateComputed(["fmpInject"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      size: function() {
+    if (this.__computedReady) this._updateComputed(["size"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      status: function() {
+    if (this.__computedReady) this._updateComputed(["status"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      placeholder: function() {
+    if (this.__computedReady) this._updateComputed(["placeholder"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      separator: function() {
+    if (this.__computedReady) this._updateComputed(["separator"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      title: function() {
+    if (this.__computedReady) this._updateComputed(["title"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      options: function() {
+    if (this.__computedReady) this._updateComputed(["options"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      value: function() {
+    if (this.__computedReady) this._updateComputed(["value"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      clearable: function() {
+    if (this.__computedReady) this._updateComputed(["clearable"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    lifetimes: {
+      attached: function() {
+    this.__fmpInjectDetached = false; if (typeof this._updateComputed === 'function') { this._updateComputed(); }
+  }
+    },
+    _reactiveVariables: [{
+        name: "draftPath",
+        type: "ref",
+        initialValue: []
+      }, {
+        name: "activeLevel",
+        type: "ref",
+        initialValue: 0
+      }, {
+        name: "isDisabled",
+        type: "computed",
+        initialValue: function() { return Boolean(this.properties.disabled) || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).disabled.value : false) }
+      }, {
+        name: "mergedSize",
+        type: "computed",
+        initialValue: function() { return this.properties.size || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).size.value : 'medium') || 'medium' }
+      }, {
+        name: "mergedStatus",
+        type: "computed",
+        initialValue: function() { return this.properties.status || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).status.value : '') }
+      }, {
+        name: "placeholderText",
+        type: "computed",
+        initialValue: function() { return this.properties.placeholder || '请选择' }
+      }, {
+        name: "separatorText",
+        type: "computed",
+        initialValue: function() { return this.properties.separator || ' / ' }
+      }, {
+        name: "sheetTitle",
+        type: "computed",
+        initialValue: function() { return this.properties.title || this.placeholderText.value }
+      }, {
+        name: "resolvedNodes",
+        type: "computed",
+        initialValue: function() {
+  const target = this.data.value;
+  const roots = this.properties.options ?? [];
+  if (target === null || target === undefined || target === '') return [];
+  const stack = [{
+    nodes: roots,
+    index: 0,
+    trail: []
+  }];
+  while (stack.length > 0) {
+    const frame = stack[stack.length - 1];
+    if (frame.index >= frame.nodes.length) {
+      stack.pop();
+      continue;
+    }
+    const node = frame.nodes[frame.index];
+    frame.index += 1;
+    const nextTrail = [...frame.trail, node];
+    if (node.value === target) return nextTrail;
+    if (node.children && node.children.length > 0) {
+      stack.push({
+        nodes: node.children,
+        index: 0,
+        trail: nextTrail
+      });
+    }
+  }
+  return [];
+}
+      }, {
+        name: "hasSelection",
+        type: "computed",
+        initialValue: function() { return this.resolvedNodes.value.length > 0 }
+      }, {
+        name: "selectedLabels",
+        type: "computed",
+        initialValue: function() { return this.resolvedNodes.value.map(node => node.label) }
+      }, {
+        name: "leafLabel",
+        type: "computed",
+        initialValue: function() { return this.selectedLabels.value[this.selectedLabels.value.length - 1] ?? '' }
+      }, {
+        name: "showClear",
+        type: "computed",
+        initialValue: function() { return this.properties.clearable && !this.isDisabled.value && this.hasSelection.value }
+      }, {
+        name: "breadcrumbTabs",
+        type: "computed",
+        initialValue: function() {
+  const tabs = [];
+  let current = this.properties.options ?? [];
+  for (let level = 0; level <= this.draftPath.value.length; level++) {
+    const pickedVal = this.draftPath.value[level];
+    const matched = pickedVal !== undefined ? current.find(item => item.value === pickedVal) : undefined;
+    if (matched) {
+      tabs.push({
+        level,
+        label: matched.label,
+        active: this.activeLevel.value === level
+      });
+      if (matched.children && matched.children.length > 0) {
+        current = matched.children;
+      } else {
+        break;
+      }
+    } else {
+      tabs.push({
+        level,
+        label: '请选择',
+        active: this.activeLevel.value === level
+      });
+      break;
+    }
+  }
+  return tabs;
+}
+      }, {
+        name: "currentOptions",
+        type: "computed",
+        initialValue: function() {
+  let list = this.properties.options ?? [];
+  for (let i = 0; i < this.activeLevel.value; i++) {
+    const pickedVal = this.draftPath.value[i];
+    const matched = list.find(item => item.value === pickedVal);
+    if (!matched || !matched.children) {
+      list = [];
+      break;
+    }
+    list = matched.children;
+  }
+  const pickedAtLevel = this.draftPath.value[this.activeLevel.value];
+  return list.map(opt => ({
+    label: opt.label,
+    value: opt.value,
+    disabled: Boolean(opt.disabled),
+    hasChildren: Boolean(opt.children && opt.children.length > 0),
+    selected: opt.value === pickedAtLevel
+  }));
+}
+      }, {
+        name: "formItem",
+        type: "computed",
+        initialValue: function() { return __fmpComposition.readInject(this, this.properties.fmpInject, "k_fmp_2d_ui_2d_form_2d_item", "formItem", null, true) }
+      }],
+    _fmpInjectKeys: ["k_fmp_2d_ui_2d_form_2d_item"]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

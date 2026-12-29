@@ -48,7 +48,7 @@ describe('UI native output through the public compiler', () => {
     const result = await compile({ input, output, appId: 'test-app-id' }).finally(() => vi.useRealTimers())
     expect(result.errors).toEqual([])
     expect(result.warnings).toEqual([])
-  })
+  }, 30000)
 
   afterAll(async () => { if (root) await rm(root, { recursive: true, force: true }) })
 

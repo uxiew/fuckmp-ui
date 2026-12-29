@@ -66,17 +66,18 @@
   - 表单：`NForm`、`NFormItem`（同步/异步规则校验，`disabled` / `size` / `status` 自动下发至升级后的 `NInput`、`NInputNumber`、`NRate` 以及新组件 `NSelect`、`NSlider`）、`NSelect`（单选/多选 `<page-container>` 底部弹层选择器）、`NSlider`（封装原生 `<slider>` 跟手数值徽标）
   - 反馈 / 展示：`NDrawer`（四向 `<page-container>` 抽屉）、`NResult`（Skyline 兼容纯填充圆章状态结果页）、`NList`、`NListItem`（`provide` / `inject` 原生 `relations` 分割线与点击态联动）
 
-### Wave 3：复杂数据录入、分页步骤与命令式反馈（规划 · 新增 8 个组件 → 共 41 个组件）
+### Wave 3：复杂数据录入、分页步骤与命令式反馈（已完成 · 新增 9 个组件 → 共 42 个组件）
 
-- **目标组件**：
-  - 表单：`NDatePicker`、`NTimePicker`（基于 `<picker-view>` 多列联动）、`NCascader`（级联选择）、`NUpload`（封装 `wx.chooseMedia`、上传进度、缩略图预览与删除）
-  - 导航 / 反馈：`NSteps`、`NStep`、`NPagination`、`NActionSheet`（对标 Naive `NDropdown` 移动端交互形态）
-  - 命令式反馈组合：受控 `<NMessageHost>` / `<NDialogHost>` + 静态 composable（自动兼容 `wx.showToast` / `wx.showModal` 降级）
-- **配对 `fuckmp` 编译器增强**：
-  1. 页面级单例宿主自动挂载约定或受控 composable 编译支持（在不引入动态 `createApp` 的前提下支持 `useMessage()` / `useDialog()`）。
-  2. 模板表达式静态 WXS 辅助扩展（安全支持受限的 `.slice()`、`.join()` 模板映射）。
+- **反向驱动 `fuckmp` 编译器增强**：
+  1. **跨包 `fuckmp` 生态源码静态 composable 内联展开（含 TypeScript 类型擦除与标量默认参数）**：升级 `script-composable-resolver` 与 `script-composable-utils`，自动解析声明了 `peerDependencies.fuckmp` / `dependencies.fuckmp` 或 `"fuckmp"` 导出条件的三方包静态 composable（如 `fuckmp-ui/message/composable` 的 `useMessage(defaultDuration = 2200)`），安全放行 `setTimeout` / `clearTimeout` / `Date` 定时器与标量全局对象，在内联展开阶段自动忽略并擦除 TypeScript `import type` 与泛型/参数类型注解，并继续精确拦截非 `fuckmp` Web 生态 composable。
+  2. **模板安全数组/字符串方法链式 WXS 静态降级（零正则纯 ES5）**：新增 `wxml-method-lowering`，将模板中的 `.includes`、`.indexOf`、`.toString`、`.startsWith`、`.endsWith`、`.slice`、`.join` 与 `.trim`（含 `selectedLabels.join(separatorText)`、`item.name.trim().slice(-12)` 等多级链式调用）自底向上编译至 `helpers.wxs`，且保证 `helpers.wxs` 不含任何被微信 `wcc` 拒绝的正则字面量。
+  3. **连字符微信原生组件识别修正与 `<picker-view v-model>` 原生双向绑定**：修复 `isCustomComponentTag` 将连字符原生标签误判为自定义组件的问题，并将 `picker-view` 纳入 `nativeChangeModelTags` 与 `_handlePicker` `bindchange` 路由，原生支持多列滚轮索引数组双向同步。
+- **已交付组件（9 个目录）**：
+  - 表单：`NDatePicker`、`NTimePicker`（基于 `<picker-view v-model="pickerIndices">` 多列滚轮联动与闰年自适应，联动 `NFormItem` 校验）、`NCascader`（多级面包屑 `<page-container>` 级联选择器 + 模板 `selectedLabels.join(separatorText)` WXS 降级）、`NUpload`（封装 `wx.chooseMedia`、上传进度、失败态、`wx.previewImage` 大图预览与删除 + 模板 `item.name.trim().slice(-12)` 链式 WXS 降级）
+  - 导航 / 反馈：`NSteps`、`NStep`（基于静态 `provide` / `inject` 原生 `relations` 与 `fmp-host-style-expr` 末项弹性宽度自适应）、`NPagination`（总页数或总条数换算、省略号窗口折叠与精简模式）、`NActionSheet`（对标 Naive `NDropdown` 移动端底部动作面板）
+  - 命令式反馈组合：`NMessage` 受控顶部胶囊宿主 + `fuckmp-ui/message/composable` 静态 `useMessage()`（单调序号防竞态自动关闭，可选 `nativeToast` 联动 `wx.showToast`）
 
-### Wave 4：主题系统、网格排版与 Skyline 高性能数据展示（规划 · 新增 8+ 个组件 → 共 49+ 个组件）
+### Wave 4：主题系统、网格排版与 Skyline 高性能数据展示（规划 · 新增 8+ 个组件 → 共 50+ 个组件）
 
 - **目标组件**：
   - 全局配置与布局：`NConfigProvider`（浅色/深色主题 CSS 变量作用域下发）、`NGrid` + `NGi`（`fmp-mode="inline"` 栅格系统）

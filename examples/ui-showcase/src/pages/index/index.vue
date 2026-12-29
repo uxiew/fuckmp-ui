@@ -15,8 +15,10 @@
     </view>
     <view class="demo-card">
       <text class="demo-section-title">表单</text>
+      <navigator class="demo-link" url="/pages/cascader">Cascader 级联选择</navigator>
       <navigator class="demo-link" url="/pages/checkbox">Checkbox 复选框</navigator>
       <navigator class="demo-link" url="/pages/checkbox-group">CheckboxGroup 复选组</navigator>
+      <navigator class="demo-link" url="/pages/date-picker">DatePicker 日期选择</navigator>
       <navigator class="demo-link" url="/pages/form">Form 表单</navigator>
       <navigator class="demo-link" url="/pages/form-item">FormItem 表单项</navigator>
       <navigator class="demo-link" url="/pages/input">Input 输入框</navigator>
@@ -27,6 +29,8 @@
       <navigator class="demo-link" url="/pages/select">Select 选择器</navigator>
       <navigator class="demo-link" url="/pages/slider">Slider 滑块</navigator>
       <navigator class="demo-link" url="/pages/switch">Switch 开关</navigator>
+      <navigator class="demo-link" url="/pages/time-picker">TimePicker 时间选择</navigator>
+      <navigator class="demo-link" url="/pages/upload">Upload 文件上传</navigator>
     </view>
     <view class="demo-card">
       <text class="demo-section-title">数据展示</text>
@@ -42,8 +46,10 @@
     </view>
     <view class="demo-card">
       <text class="demo-section-title">反馈</text>
+      <navigator class="demo-link" url="/pages/action-sheet">ActionSheet 动作面板</navigator>
       <navigator class="demo-link" url="/pages/alert">Alert 提示</navigator>
       <navigator class="demo-link" url="/pages/drawer">Drawer 抽屉</navigator>
+      <navigator class="demo-link" url="/pages/message">Message 全局提示</navigator>
       <navigator class="demo-link" url="/pages/modal">Modal 模态框</navigator>
       <navigator class="demo-link" url="/pages/progress">Progress 进度条</navigator>
       <navigator class="demo-link" url="/pages/result">Result 结果页</navigator>
@@ -53,6 +59,9 @@
     <view class="demo-card">
       <text class="demo-section-title">导航</text>
       <navigator class="demo-link" url="/pages/nav-bar">NavBar 导航栏</navigator>
+      <navigator class="demo-link" url="/pages/pagination">Pagination 分页</navigator>
+      <navigator class="demo-link" url="/pages/step">Step 步骤项</navigator>
+      <navigator class="demo-link" url="/pages/steps">Steps 步骤条</navigator>
       <navigator class="demo-link" url="/pages/tabs">Tabs 标签页</navigator>
     </view>
     <view class="demo-card">

@@ -1,4 +1,5 @@
 import { parse } from '@vue/compiler-sfc'
+import { existsSync } from 'node:fs'
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -26,7 +27,8 @@ export async function readComponents() {
       throw new Error('Invalid demo metadata: ' + name)
     }
     const inline = parse(component, { filename: join(dir, 'Comp.vue') }).descriptor.template?.attrs['fmp-mode'] === 'inline'
-    components.push({ name, dir, title, category, source, inline })
+    const hasComposable = existsSync(join(dir, 'composable.ts'))
+    components.push({ name, dir, title, category, source, inline, hasComposable })
   }
   return components
 }
@@ -94,9 +96,18 @@ async function generate() {
   const packagePath = join(ui, 'package.json')
   const manifest = JSON.parse(await readFile(packagePath, 'utf8'))
   manifest.exports = {
-    ...Object.fromEntries(components.flatMap(({ name }) => [
+    ...Object.fromEntries(components.flatMap(({ name, hasComposable }) => [
       ['./' + name, './src/' + name + '/Comp.vue'],
-      ['./' + name + '/types', { types: './src/' + name + '/types.ts' }]
+      ['./' + name + '/types', { types: './src/' + name + '/types.ts' }],
+      ...(hasComposable
+        ? [[
+            './' + name + '/composable',
+            {
+              types: './src/' + name + '/composable.ts',
+              fuckmp: './src/' + name + '/composable.ts'
+            }
+          ]]
+        : [])
     ])),
     './package.json': './package.json'
   }

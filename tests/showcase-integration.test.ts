@@ -69,14 +69,26 @@ it('keeps UI source decoupled from compiler internals and directs showcase pages
     exports: Record<string, unknown>
   }
   const directories = (await readdir(join(ui, 'src'), { withFileTypes: true })).filter(entry => entry.isDirectory())
+  const expectedEntries: Array<[string, unknown]> = []
+  for (const { name } of directories) {
+    expectedEntries.push(['./' + name, './src/' + name + '/Comp.vue'])
+    expectedEntries.push(['./' + name + '/types', { types: './src/' + name + '/types.ts' }])
+    const hasComposable = await readFile(join(ui, 'src', name, 'composable.ts'), 'utf8')
+      .then(() => true)
+      .catch(() => false)
+    if (hasComposable) {
+      expectedEntries.push([
+        './' + name + '/composable',
+        {
+          types: './src/' + name + '/composable.ts',
+          fuckmp: './src/' + name + '/composable.ts'
+        }
+      ])
+    }
+  }
   expect(exports).toEqual({
     './package.json': './package.json',
-    ...Object.fromEntries(
-      directories.flatMap(({ name }) => [
-        ['./' + name, './src/' + name + '/Comp.vue'],
-        ['./' + name + '/types', { types: './src/' + name + '/types.ts' }]
-      ])
-    )
+    ...Object.fromEntries(expectedEntries)
   })
   const violations: string[] = []
   for (const [root, isUi] of [

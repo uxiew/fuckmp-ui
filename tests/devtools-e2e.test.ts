@@ -183,8 +183,8 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
     const wxmlAndWxs = relFiles.filter(file => file.endsWith('.wxml') || file.endsWith('.wxs'))
     const wxssFiles = relFiles.filter(file => file.endsWith('.wxss'))
 
-    expect(wxmlAndWxs.length).toBeGreaterThanOrEqual(40)
-    expect(wxssFiles.length).toBeGreaterThanOrEqual(38)
+    expect(wxmlAndWxs.length).toBeGreaterThanOrEqual(58)
+    expect(wxssFiles.length).toBeGreaterThanOrEqual(56)
 
     for (const filePath of allFiles) {
       if (filePath.endsWith('.wxml') || filePath.endsWith('.wxss')) {
@@ -214,7 +214,7 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
     }
   })
 
-  it('renders all 35 showcase routes cleanly in WeChat DevTools WebView simulator with zero runtime exceptions', async () => {
+  it('renders all 44 showcase routes cleanly in WeChat DevTools WebView simulator with zero runtime exceptions', async () => {
     const mp = await ensureWebviewMiniProgram()
 
     const sysInfo = (await mp.systemInfo()) as { SDKVersion?: string }
@@ -224,7 +224,7 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
     const appConfig = JSON.parse(await readFile(join(tempProjectDir, 'app.json'), 'utf8')) as {
       pages: string[]
     }
-    expect(appConfig.pages).toHaveLength(35)
+    expect(appConfig.pages).toHaveLength(44)
 
     for (const route of appConfig.pages) {
       const page = await reLaunchFast(mp, route)
@@ -541,6 +541,77 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
     expect(runtimeExceptions).toEqual([])
   }, 60000)
 
+  it('verifies Wave 3 external static composable useMessage(), Steps relations, Pagination, and Cascader WXS join', async () => {
+    const mp = await ensureWebviewMiniProgram()
+
+    // 1) Message + cross-package static composable useMessage()
+    const msgPage = await reLaunchFast(mp, 'pages/message')
+    await msgPage.waitFor(200)
+    expect(await msgPage.data('messageShow')).toBe(false)
+    const msgButtons = await queryAll(msgPage, 'n-button')
+    expect(msgButtons).toHaveLength(4)
+    await (await msgButtons[0]!.$('.fmp-ui-button'))!.tap()
+    await msgPage.waitFor(200)
+    expect(await msgPage.data('messageShow')).toBe(true)
+    expect(await msgPage.data('messageType')).toBe('success')
+    const msgHost = (await msgPage.$('n-message'))!
+    expect(await (await msgHost.$('.fmp-ui-message__content'))!.text()).toContain('编译产物已通过双引擎校验')
+
+    await (await msgButtons[2]!.$('.fmp-ui-button'))!.tap()
+    await msgPage.waitFor(200)
+    expect(await msgPage.data('messageType')).toBe('loading')
+    expect(await msgHost.$('.fmp-ui-message__spinner')).not.toBeNull()
+
+    await (await msgButtons[3]!.$('.fmp-ui-button'))!.tap()
+    await msgPage.waitFor(200)
+    expect(await msgPage.data('messageShow')).toBe(false)
+
+    // 2) Steps + Step native relations + clickable jump + status switch
+    const stepsPage = await reLaunchFast(mp, 'pages/steps')
+    await stepsPage.waitFor(250)
+    expect(await stepsPage.data('activeStep')).toBe(2)
+    const stepHosts = (await queryAll(stepsPage, 'n-step')) as CustomComponentElement[]
+    expect(stepHosts).toHaveLength(6)
+    expect(await stepHosts[0]!.data('resolvedStatus')).toBe('finish')
+    expect(await stepHosts[1]!.data('resolvedStatus')).toBe('process')
+    expect(await stepHosts[2]!.data('resolvedStatus')).toBe('wait')
+    await (await stepHosts[2]!.$('.fmp-ui-step'))!.tap()
+    await stepsPage.waitFor(200)
+    expect(await stepsPage.data('activeStep')).toBe(3)
+    expect(await stepHosts[1]!.data('resolvedStatus')).toBe('finish')
+    const stepButtons = await queryAll(stepsPage, 'n-button')
+    await (await stepButtons[1]!.$('.fmp-ui-button'))!.tap()
+    await stepsPage.waitFor(200)
+    expect(await stepsPage.data('stepStatus')).toBe('error')
+    expect(await stepHosts[2]!.data('resolvedStatus')).toBe('error')
+
+    // 3) Pagination windowed slots + simple pagination sync
+    const pagePage = await reLaunchFast(mp, 'pages/pagination')
+    await pagePage.waitFor(200)
+    expect(await pagePage.data('current')).toBe(4)
+    const pagers = await queryAll(pagePage, 'n-pagination')
+    expect(pagers).toHaveLength(2)
+    const navBtns = await queryAll(pagers[0]!, '.fmp-ui-pagination__btn')
+    await navBtns[1]!.tap()
+    await pagePage.waitFor(200)
+    expect(await pagePage.data('current')).toBe(5)
+    expect(await (await pagePage.$('.demo-result'))!.text()).toContain('第 5 / 12 页')
+
+    // 4) Cascader WXS join template lowering + clear
+    const cascaderPage = await reLaunchFast(mp, 'pages/cascader')
+    await cascaderPage.waitFor(200)
+    const cascaders = await queryAll(cascaderPage, 'n-cascader')
+    expect(cascaders).toHaveLength(3)
+    expect(await (await cascaders[0]!.$('.fmp-ui-cascader__label'))!.text()).toBe('华东地域 / 上海集群 / 上海可用区 A')
+    expect(await (await cascaders[1]!.$('.fmp-ui-cascader__label'))!.text()).toBe('广州可用区 B')
+    await (await cascaders[0]!.$('.fmp-ui-cascader__clear'))!.tap()
+    await cascaderPage.waitFor(200)
+    expect((await cascaderPage.data('region')) ?? null).toBeNull()
+    expect(await (await cascaderPage.$('.demo-result'))!.text()).toContain('当前可用区：未选')
+
+    expect(runtimeExceptions).toEqual([])
+  }, 60000)
+
   it('renders and executes interactive components cleanly under Skyline / glass-easel engine via official wechatide skill CLI', async () => {
     await closeProjectCleanly(miniProgram, tempProjectDir)
     miniProgram = undefined
@@ -602,6 +673,10 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
       appJson.lazyCodeLoading = 'requiredComponents'
       await writeFile(appJsonPath, JSON.stringify(appJson, null, 2), 'utf8')
 
+      const appWxssPath = join(skylineDir, 'app.wxss')
+      const existingWxss = await readFile(appWxssPath, 'utf8')
+      await writeFile(appWxssPath, `${existingWxss}\n.demo-page { padding-top: 56px; }\n`, 'utf8')
+
       runWechatIde(['open_project_window', '--project', skylineDir])
       await delay(4000)
 
@@ -623,6 +698,14 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
       for (const route of [
         'pages/button',
         'pages/nav-bar',
+        'pages/date-picker',
+        'pages/time-picker',
+        'pages/cascader',
+        'pages/upload',
+        'pages/steps',
+        'pages/pagination',
+        'pages/action-sheet',
+        'pages/message',
         'pages/form',
         'pages/form-item',
         'pages/select',
@@ -654,7 +737,14 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
         expect(info.currentPage?.path).toBe(route)
         if (
           screenshotDir &&
-          ['pages/form', 'pages/select', 'pages/result', 'pages/list', 'pages/nav-bar'].includes(route)
+          [
+            'pages/date-picker',
+            'pages/cascader',
+            'pages/upload',
+            'pages/steps',
+            'pages/pagination',
+            'pages/message'
+          ].includes(route)
         ) {
           const shotName = route.replace(/^pages\//, '').replaceAll('/', '-') + '.jpg'
           runWechatIde([

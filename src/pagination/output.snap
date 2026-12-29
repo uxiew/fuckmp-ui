@@ -1,0 +1,478 @@
+--- WXML ---
+<wxs module="fmpBindings">
+function isArray(value) { return value && value.constructor === 'Array'; }
+function pairs(value) {
+  var text = JSON.stringify(value);
+  var out = [];
+  var depth = 0;
+  var start = -1;
+  var key = true;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (start !== -1) {
+      if (ch.charCodeAt(0) === 92) i++;
+      else if (ch === '"') {
+        if (depth === 1 && key) {
+          var name = JSON.parse(text.slice(start, i + 1));
+          out.push([name, value[name]]);
+          key = false;
+        }
+        start = -1;
+      }
+    } else if (ch === '"') start = i;
+    else if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') depth--;
+    else if (ch === ',' && depth === 1) key = true;
+  }
+  return out;
+}
+function classes(value, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (typeof value === 'string') return value.trim();
+  if (!value || typeof value !== 'object') return '';
+  var out = [];
+  var i;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (i = 0; i < value.length; i++) {
+      var entry = classes(value[i], kind === 1);
+      if (entry) out.push(entry);
+    }
+  } else {
+    var entries = kind === 2 ? value : pairs(value);
+    for (i = 0; i < entries.length; i++) if (entries[i] && entries[i][1]) out.push(entries[i][0]);
+  }
+  return out.join(' ').trim();
+}
+
+module.exports = { classes: classes };
+</wxs>
+<view class="{{'fmp-ui-pagination' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-pagination--' + mergedSize)], [2, [['fmp-ui-pagination--disabled', disabled]]]]], true))}} fmp-scope-SCOPE"><button disabled="{{!canPrev}}" aria-label="上一页" bind:tap="prevPage" class="{{'fmp-ui-pagination__btn' + ' ' + (!canPrev ? 'fmp-ui-pagination__btn--disabled' : '')}} fmp-scope-SCOPE"><text class="fmp-scope-SCOPE">{{prevText}}</text></button><view wx:if="{{simple}}" class="fmp-ui-pagination__simple fmp-scope-SCOPE"><text class="fmp-ui-pagination__simple-current fmp-scope-SCOPE">{{currentPage}}</text><text class="fmp-ui-pagination__simple-sep fmp-scope-SCOPE"> / </text><text class="fmp-ui-pagination__simple-total fmp-scope-SCOPE">{{totalPages}}</text></view><view wx:else class="fmp-ui-pagination__pages fmp-scope-SCOPE"><button wx:for="{{pageEntries}}" wx:for-item="entry" wx:for-index="__fmpIndex727" wx:key="key" disabled="{{disabled}}" bind:tap="goToPage" data-arg0="{{entry.target}}" data-fmp-args="v" class="{{'fmp-ui-pagination__item' + ' ' + (((entry.active ? 'fmp-ui-pagination__item--active' : '') + ' ' + (entry.ellipsis ? 'fmp-ui-pagination__item--ellipsis' : '')))}} fmp-scope-SCOPE"><text class="fmp-scope-SCOPE">{{entry.label}}</text></button></view><button disabled="{{!canNext}}" aria-label="下一页" bind:tap="nextPage" class="{{'fmp-ui-pagination__btn' + ' ' + (!canNext ? 'fmp-ui-pagination__btn--disabled' : '')}} fmp-scope-SCOPE"><text class="fmp-scope-SCOPE">{{nextText}}</text></button></view>
+
+--- WXSS ---
+:host { display: block; width: 100%; }
+.fmp-ui-pagination.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.fmp-ui-pagination--disabled.fmp-scope-SCOPE { opacity: 0.62; }
+.fmp-ui-pagination__pages.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+.fmp-ui-pagination__btn.fmp-scope-SCOPE, .fmp-ui-pagination__item.fmp-scope-SCOPE {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 32px;
+  height: 32px;
+  margin: 0 3px;
+  padding: 0 8px;
+  border: 1px solid var(--fmp-ui-border-color, rgb(224, 224, 230));
+  border-radius: var(--fmp-ui-radius, 3px);
+  background: var(--fmp-ui-surface, #fff);
+  color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+  font-size: 13px;
+  line-height: 1;
+}
+.fmp-ui-pagination--small .fmp-ui-pagination__btn.fmp-scope-SCOPE, .fmp-ui-pagination--small .fmp-ui-pagination__item.fmp-scope-SCOPE {
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  font-size: 12px;
+}
+.fmp-ui-pagination--large .fmp-ui-pagination__btn.fmp-scope-SCOPE, .fmp-ui-pagination--large .fmp-ui-pagination__item.fmp-scope-SCOPE {
+  min-width: 38px;
+  height: 38px;
+  padding: 0 10px;
+  font-size: 14px;
+}
+.fmp-ui-pagination__btn.fmp-scope-SCOPE::after, .fmp-ui-pagination__item.fmp-scope-SCOPE::after { border: 0; }
+.fmp-ui-pagination__item--active.fmp-scope-SCOPE {
+  border-color: var(--fmp-ui-primary-color, #18a058);
+  color: var(--fmp-ui-primary-color, #18a058);
+  background: rgba(24, 160, 88, 0.08);
+  font-weight: 600;
+}
+.fmp-ui-pagination__item--ellipsis.fmp-scope-SCOPE {
+  border-color: transparent;
+  background: transparent;
+  color: rgb(118, 124, 130);
+}
+.fmp-ui-pagination__btn--disabled.fmp-scope-SCOPE {
+  opacity: 0.42;
+}
+.fmp-ui-pagination__simple.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 0 10px;
+  font-size: 13px;
+}
+.fmp-ui-pagination__simple-current.fmp-scope-SCOPE {
+  color: var(--fmp-ui-primary-color, #18a058);
+  font-weight: 600;
+}
+.fmp-ui-pagination__simple-sep.fmp-scope-SCOPE, .fmp-ui-pagination__simple-total.fmp-scope-SCOPE {
+  color: rgb(118, 124, 130);
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "isolated"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: function() {
+            return {};
+          },
+    properties: {
+      pageCount: {
+        type: Number,
+        value: 1
+      },
+      itemCount: {
+        type: Number,
+        value: -1
+      },
+      pageSize: {
+        type: Number,
+        value: 10
+      },
+      pageSlot: {
+        type: Number,
+        value: 5
+      },
+      simple: {
+        type: Boolean,
+        value: false
+      },
+      disabled: {
+        type: Boolean,
+        value: false
+      },
+      size: {
+        type: String,
+        value: "medium"
+      },
+      prevText: {
+        type: String,
+        value: "‹"
+      },
+      nextText: {
+        type: String,
+        value: "›"
+      },
+      page: {
+        type: null,
+        value: 1
+      }
+    },
+    methods: {
+      goToPage: function(event) {
+    const dataset = event && event.currentTarget && event.currentTarget.dataset;
+    const types = dataset && dataset.fmpArgs;
+    const handler = (function(target) {
+  if (this.properties.disabled) return;
+  const clamped = Math.min(this.totalPages.value, Math.max(1, Math.floor(target)));
+  if (clamped === this.currentPage.value) return;
+  {
+    const _modelValue = clamped;
+    this.setData({
+      'page': _modelValue
+    });
+    this._updateComputed();
+    this.triggerEvent('update:page', _modelValue);
+  }
+  this.triggerEvent('change', clamped);
+});
+    if (typeof types !== 'string' || !types.length) {
+      
+      return handler.apply(this, arguments);
+    }
+    const args = Array.from(types, (type, index) => {
+      const value = dataset['arg' + index];
+      if (type === 'n') return Number(value);
+      if (type === 'b') return value === true || value === 'true';
+      if (type === 'l') return null;
+      if (type === 'u') return undefined;
+      return value;
+    });
+    return handler.apply(this, args);
+  },
+      prevPage: function() {
+  if (!this.canPrev.value) return;
+  this.goToPage(this.currentPage.value - 1);
+},
+      nextPage: function() {
+  if (!this.canNext.value) return;
+  this.goToPage(this.currentPage.value + 1);
+},
+      _emitChange: function(detail) { this.triggerEvent('change', detail) },
+      _emitUpdatePage: function(detail) { this.triggerEvent('update:page', detail) },
+      _computed_mergedSize: function() {
+    return this.properties.size || 'medium'
+  },
+      _computed_totalPages: function() {
+    if (typeof this.properties.itemCount === 'number' && this.properties.itemCount >= 0) {
+    const perPage = Math.max(1, Math.floor(this.properties.pageSize || 10));
+    return Math.max(1, Math.ceil(this.properties.itemCount / perPage));
+  }
+  return Math.max(1, Math.floor(this.properties.pageCount || 1));
+  },
+      _computed_currentPage: function() {
+    return Math.min(this.totalPages.value, Math.max(1, Math.floor(this.data.page || 1)))
+  },
+      _computed_canPrev: function() {
+    return !this.properties.disabled && this.currentPage.value > 1
+  },
+      _computed_canNext: function() {
+    return !this.properties.disabled && this.currentPage.value < this.totalPages.value
+  },
+      _computed_pageEntries: function() {
+    const total = this.totalPages.value;
+  const cur = this.currentPage.value;
+  const slot = Math.max(5, Math.floor(this.properties.pageSlot || 5));
+  const entries = [];
+  if (total <= slot) {
+    for (let p = 1; p <= total; p++) {
+      entries.push({
+        key: `p-${p}`,
+        label: String(p),
+        target: p,
+        active: p === cur,
+        ellipsis: false
+      });
+    }
+    return entries;
+  }
+  const windowRadius = Math.max(1, Math.floor((slot - 3) / 2));
+  let left = Math.max(2, cur - windowRadius);
+  let right = Math.min(total - 1, cur + windowRadius);
+  if (cur - 1 <= windowRadius) {
+    right = Math.min(total - 1, 1 + (slot - 2));
+  }
+  if (total - cur <= windowRadius) {
+    left = Math.max(2, total - (slot - 2));
+  }
+  entries.push({
+    key: 'p-1',
+    label: '1',
+    target: 1,
+    active: cur === 1,
+    ellipsis: false
+  });
+  if (left > 2) {
+    const jumpBack = Math.max(1, cur - (slot - 2));
+    entries.push({
+      key: 'prev-more',
+      label: '…',
+      target: jumpBack,
+      active: false,
+      ellipsis: true
+    });
+  }
+  for (let p = left; p <= right; p++) {
+    entries.push({
+      key: `p-${p}`,
+      label: String(p),
+      target: p,
+      active: p === cur,
+      ellipsis: false
+    });
+  }
+  if (right < total - 1) {
+    const jumpForward = Math.min(total, cur + (slot - 2));
+    entries.push({
+      key: 'next-more',
+      label: '…',
+      target: jumpForward,
+      active: false,
+      ellipsis: true
+    });
+  }
+  entries.push({
+    key: `p-${total}`,
+    label: String(total),
+    target: total,
+    active: cur === total,
+    ellipsis: false
+  });
+  return entries;
+  },
+      _updateComputed: function(changes) {
+    const table = [["mergedSize",["size"]],["totalPages",["itemCount","pageSize","pageCount"]],["currentPage",["page","itemCount","pageSize","pageCount"]],["canPrev",["disabled","page","itemCount","pageSize","pageCount"]],["canNext",["disabled","page","itemCount","pageSize","pageCount"]],["pageEntries",["pageSlot","itemCount","pageSize","pageCount","page"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  }
+    },
+    observers: {
+      size: function() {
+    if (this.__computedReady) this._updateComputed(["size"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      pageCount: function() {
+    if (this.__computedReady) this._updateComputed(["pageCount"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      itemCount: function() {
+    if (this.__computedReady) this._updateComputed(["itemCount"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      pageSize: function() {
+    if (this.__computedReady) this._updateComputed(["pageSize"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      page: function() {
+    if (this.__computedReady) this._updateComputed(["page"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      disabled: function() {
+    if (this.__computedReady) this._updateComputed(["disabled"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      pageSlot: function() {
+    if (this.__computedReady) this._updateComputed(["pageSlot"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    _reactiveVariables: [{
+        name: "mergedSize",
+        type: "computed",
+        initialValue: function() { return this.properties.size || 'medium' }
+      }, {
+        name: "totalPages",
+        type: "computed",
+        initialValue: function() {
+  if (typeof this.properties.itemCount === 'number' && this.properties.itemCount >= 0) {
+    const perPage = Math.max(1, Math.floor(this.properties.pageSize || 10));
+    return Math.max(1, Math.ceil(this.properties.itemCount / perPage));
+  }
+  return Math.max(1, Math.floor(this.properties.pageCount || 1));
+}
+      }, {
+        name: "currentPage",
+        type: "computed",
+        initialValue: function() { return Math.min(this.totalPages.value, Math.max(1, Math.floor(this.data.page || 1))) }
+      }, {
+        name: "canPrev",
+        type: "computed",
+        initialValue: function() { return !this.properties.disabled && this.currentPage.value > 1 }
+      }, {
+        name: "canNext",
+        type: "computed",
+        initialValue: function() { return !this.properties.disabled && this.currentPage.value < this.totalPages.value }
+      }, {
+        name: "pageEntries",
+        type: "computed",
+        initialValue: function() {
+  const total = this.totalPages.value;
+  const cur = this.currentPage.value;
+  const slot = Math.max(5, Math.floor(this.properties.pageSlot || 5));
+  const entries = [];
+  if (total <= slot) {
+    for (let p = 1; p <= total; p++) {
+      entries.push({
+        key: `p-${p}`,
+        label: String(p),
+        target: p,
+        active: p === cur,
+        ellipsis: false
+      });
+    }
+    return entries;
+  }
+  const windowRadius = Math.max(1, Math.floor((slot - 3) / 2));
+  let left = Math.max(2, cur - windowRadius);
+  let right = Math.min(total - 1, cur + windowRadius);
+  if (cur - 1 <= windowRadius) {
+    right = Math.min(total - 1, 1 + (slot - 2));
+  }
+  if (total - cur <= windowRadius) {
+    left = Math.max(2, total - (slot - 2));
+  }
+  entries.push({
+    key: 'p-1',
+    label: '1',
+    target: 1,
+    active: cur === 1,
+    ellipsis: false
+  });
+  if (left > 2) {
+    const jumpBack = Math.max(1, cur - (slot - 2));
+    entries.push({
+      key: 'prev-more',
+      label: '…',
+      target: jumpBack,
+      active: false,
+      ellipsis: true
+    });
+  }
+  for (let p = left; p <= right; p++) {
+    entries.push({
+      key: `p-${p}`,
+      label: String(p),
+      target: p,
+      active: p === cur,
+      ellipsis: false
+    });
+  }
+  if (right < total - 1) {
+    const jumpForward = Math.min(total, cur + (slot - 2));
+    entries.push({
+      key: 'next-more',
+      label: '…',
+      target: jumpForward,
+      active: false,
+      ellipsis: true
+    });
+  }
+  entries.push({
+    key: `p-${total}`,
+    label: String(total),
+    target: total,
+    active: cur === total,
+    ellipsis: false
+  });
+  return entries;
+}
+      }]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

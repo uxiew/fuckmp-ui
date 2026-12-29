@@ -1,0 +1,362 @@
+--- WXML ---
+<wxs module="fmpBindings">
+function isArray(value) { return value && value.constructor === 'Array'; }
+function pairs(value) {
+  var text = JSON.stringify(value);
+  var out = [];
+  var depth = 0;
+  var start = -1;
+  var key = true;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (start !== -1) {
+      if (ch.charCodeAt(0) === 92) i++;
+      else if (ch === '"') {
+        if (depth === 1 && key) {
+          var name = JSON.parse(text.slice(start, i + 1));
+          out.push([name, value[name]]);
+          key = false;
+        }
+        start = -1;
+      }
+    } else if (ch === '"') start = i;
+    else if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') depth--;
+    else if (ch === ',' && depth === 1) key = true;
+  }
+  return out;
+}
+function classes(value, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (typeof value === 'string') return value.trim();
+  if (!value || typeof value !== 'object') return '';
+  var out = [];
+  var i;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (i = 0; i < value.length; i++) {
+      var entry = classes(value[i], kind === 1);
+      if (entry) out.push(entry);
+    }
+  } else {
+    var entries = kind === 2 ? value : pairs(value);
+    for (i = 0; i < entries.length; i++) if (entries[i] && entries[i][1]) out.push(entries[i][0]);
+  }
+  return out.join(' ').trim();
+}
+var unitless = ' animation-iteration-count aspect-ratio border-image-outset border-image-slice border-image-width box-flex box-flex-group box-ordinal-group column-count columns fill-opacity flex flex-grow flex-negative flex-order flex-positive flex-shrink flood-opacity font-weight grid-area grid-column grid-column-end grid-column-span grid-column-start grid-row grid-row-end grid-row-span grid-row-start line-clamp line-height opacity order orphans scale stop-opacity stroke-dasharray stroke-dashoffset stroke-miterlimit stroke-opacity stroke-width tab-size widows z-index zoom ';
+function declaration(name, value) {
+  if (isArray(value)) {
+    var out = '';
+    for (var i = 0; i < value.length; i++) out += declaration(name, value[i]);
+    return out;
+  }
+  if (typeof value !== 'string' && typeof value !== 'number') return '';
+  if (typeof value === 'number' && value !== 0 && name.slice(0, 2) !== '--') {
+    var property = name.replace(getRegExp('^-(webkit|moz|ms|o)-'), '');
+    if (unitless.indexOf(' ' + property + ' ') === -1) value += 'px';
+  }
+  return name + ': ' + value + ';';
+}
+function mergeStyles(value, names, values, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (!value) return;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (var i = 0; i < value.length; i++) mergeStyles(value[i], names, values, kind === 1);
+    return;
+  }
+  var entries = [];
+  if (typeof value === 'string') {
+    var list = value.split(getRegExp(';(?![^(]*[)])'));
+    for (var j = 0; j < list.length; j++) {
+      var colon = list[j].indexOf(':');
+      if (colon !== -1) entries.push([list[j].slice(0, colon).trim(), list[j].slice(colon + 1).trim()]);
+    }
+  } else if (typeof value === 'object') entries = kind === 2 ? value : pairs(value);
+  for (var k = 0; k < entries.length; k++) {
+    if (!entries[k]) continue;
+    var name = entries[k][0];
+    if (name.slice(0, 2) !== '--') {
+      var css = '';
+      for (var c = 0; c < name.length; c++) {
+        var ch = name.charAt(c);
+        css += ch.toLowerCase() === ch ? ch : '-' + ch.toLowerCase();
+      }
+      name = css.slice(0, 3) === 'ms-' ? '-' + css : css;
+    }
+    var index = names.indexOf(name);
+    if (index === -1) {
+      index = names.length;
+      names.push(name);
+    }
+    values[index] = entries[k][1];
+  }
+}
+function styles(value, encoded) {
+  if (encoded && value[0] === 0 && typeof value[1] === 'string') return value[1];
+  if (typeof value === 'string') return value;
+  var names = [], values = [], out = '';
+  mergeStyles(value, names, values, encoded);
+  for (var i = 0; i < names.length; i++) out += declaration(names[i], values[i]);
+  return out;
+}
+module.exports = { styles: styles, classes: classes };
+</wxs>
+<view wx:if="{{show}}" class="fmp-ui-message-host fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (hostPositionStyle)], true)}}"><view class="{{'fmp-ui-message' + ' ' + (fmpBindings.classes([0, ('fmp-ui-message--' + mergedType)], true))}} fmp-scope-SCOPE"><view wx:if="{{mergedType === 'loading'}}" aria-hidden="true" class="fmp-ui-message__spinner fmp-scope-SCOPE"><view class="fmp-ui-message__spinner-clip fmp-scope-SCOPE"><view class="fmp-ui-message__spinner-ring fmp-scope-SCOPE"></view></view></view><view wx:else class="{{'fmp-ui-message__badge' + ' ' + (fmpBindings.classes([0, ('fmp-ui-message__badge--' + mergedType)], true))}} fmp-scope-SCOPE"><text class="fmp-ui-message__glyph fmp-scope-SCOPE">{{glyph}}</text></view><text class="fmp-ui-message__content fmp-scope-SCOPE"><block><block wx:if="{{fmpSlotPresence.s_64656661756c74}}"><slot></slot></block><block wx:else>{{content}}</block></block></text><button wx:if="{{closable}}" aria-label="关闭消息" catch:tap="handleClose" class="fmp-ui-message__close fmp-scope-SCOPE"><text class="fmp-ui-message__close-icon fmp-scope-SCOPE">×</text></button></view></view>
+
+--- WXSS ---
+:host { display: block; width: 100%; }
+.fmp-ui-message-host.fmp-scope-SCOPE {
+  position: fixed;
+  right: 16px;
+  left: 16px;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+}
+.fmp-ui-message.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 10px 14px;
+  border: 1px solid rgba(224, 224, 230, 0.9);
+  border-radius: 6px;
+  background: var(--fmp-ui-surface, #fff);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+}
+.fmp-ui-message__badge.fmp-scope-SCOPE {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
+  border-radius: 50%;
+}
+.fmp-ui-message__badge--info.fmp-scope-SCOPE { background: #2080f0; }
+.fmp-ui-message__badge--success.fmp-scope-SCOPE { background: var(--fmp-ui-primary-color, #18a058); }
+.fmp-ui-message__badge--warning.fmp-scope-SCOPE { background: var(--fmp-ui-warning-color, #f0a020); }
+.fmp-ui-message__badge--error.fmp-scope-SCOPE { background: var(--fmp-ui-error-color, #d03050); }
+.fmp-ui-message__glyph.fmp-scope-SCOPE {
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+}
+.fmp-ui-message__spinner.fmp-scope-SCOPE {
+  position: relative;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  animation: fmp-ui-msg-spin 0.8s linear infinite;
+}
+.fmp-ui-message__spinner-clip.fmp-scope-SCOPE {
+  width: 16px;
+  height: 8px;
+  overflow: hidden;
+}
+.fmp-ui-message__spinner-ring.fmp-scope-SCOPE {
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--fmp-ui-primary-color, #18a058);
+  border-radius: 50%;
+}
+@keyframes fmp-ui-msg-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.fmp-ui-message__content.fmp-scope-SCOPE {
+  flex: 1;
+  color: var(--fmp-ui-text-color, rgb(31, 34, 37));
+  font-size: 14px;
+  line-height: 1.4;
+}
+.fmp-ui-message__close.fmp-scope-SCOPE {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin: 0 0 0 8px;
+  padding: 0;
+  background: transparent;
+}
+.fmp-ui-message__close.fmp-scope-SCOPE::after { border: 0; }
+.fmp-ui-message__close-icon.fmp-scope-SCOPE {
+  color: rgb(142, 148, 156);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "apply-shared"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: {
+    statusBarHeight: 20
+  },
+    properties: {
+      type: {
+        type: String,
+        value: "info"
+      },
+      content: {
+        type: String,
+        value: ""
+      },
+      closable: {
+        type: Boolean,
+        value: false
+      },
+      safeAreaInsetTop: {
+        type: Boolean,
+        value: true
+      },
+      topOffset: {
+        type: Number,
+        value: 12
+      },
+      show: {
+        type: null,
+        value: false
+      },
+      fmpSlotPresence: {
+        type: Object,
+        value: {}
+      }
+    },
+    methods: {
+      handleClose: function() {
+  {
+    const _modelValue = false;
+    this.setData({
+      'show': _modelValue
+    });
+    this._updateComputed();
+    this.triggerEvent('update:show', _modelValue);
+  }
+  this.triggerEvent('close');
+},
+      _emitClose: function(detail) { this.triggerEvent('close', detail) },
+      _emitUpdateShow: function(detail) { this.triggerEvent('update:show', detail) },
+      _computed_mergedType: function() {
+    return this.properties.type || 'info'
+  },
+      _computed_glyph: function() {
+    const current = this.mergedType.value;
+  if (current === 'success') return '✓';
+  if (current === 'warning') return '!';
+  if (current === 'error') return '×';
+  return 'i';
+  },
+      _computed_hostPositionStyle: function() {
+    const base = Math.max(0, Math.floor(this.properties.topOffset ?? 12));
+  const topPx = this.properties.safeAreaInsetTop ? this.data.statusBarHeight + 44 + base : base;
+  return `top: ${topPx}px;`;
+  },
+      _updateComputed: function(changes) {
+    const table = [["mergedType",["type"]],["glyph",["type"]],["hostPositionStyle",["topOffset","safeAreaInsetTop","statusBarHeight"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  }
+    },
+    observers: {
+      type: function() {
+    if (this.__computedReady) this._updateComputed(["type"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      safeAreaInsetTop: function() {
+    if (this.__computedReady) this._updateComputed(["safeAreaInsetTop"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      topOffset: function() {
+    if (this.__computedReady) this._updateComputed(["topOffset"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    lifetimes: {
+      ready: function() {
+    (function() {
+  const host = globalThis.wx;
+  if (host && typeof host.getWindowInfo === 'function') {
+    const info = host.getWindowInfo();
+    if (info && typeof info.statusBarHeight === 'number') {
+      this.statusBarHeight.value = info.statusBarHeight;
+    }
+  }
+}).call(this, ...arguments);;
+  }
+    },
+    options: {
+      multipleSlots: true
+    },
+    _reactiveVariables: [{
+        name: "statusBarHeight",
+        type: "ref",
+        initialValue: 20
+      }, {
+        name: "mergedType",
+        type: "computed",
+        initialValue: function() { return this.properties.type || 'info' }
+      }, {
+        name: "glyph",
+        type: "computed",
+        initialValue: function() {
+  const current = this.mergedType.value;
+  if (current === 'success') return '✓';
+  if (current === 'warning') return '!';
+  if (current === 'error') return '×';
+  return 'i';
+}
+      }, {
+        name: "hostPositionStyle",
+        type: "computed",
+        initialValue: function() {
+  const base = Math.max(0, Math.floor(this.properties.topOffset ?? 12));
+  const topPx = this.properties.safeAreaInsetTop ? this.statusBarHeight.value + 44 + base : base;
+  return `top: ${topPx}px;`;
+}
+      }]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

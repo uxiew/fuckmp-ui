@@ -8,6 +8,10 @@ import { compile } from 'fuckmp'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 const uiRoot = fileURLToPath(new URL('../', import.meta.url))
+const mockWxState = {
+  nextChosenMedia: [] as string[],
+  previewCalls: [] as Array<{ current: string; urls: string[] }>
+}
 
 interface WeChatRelation {
   type: string
@@ -92,7 +96,14 @@ async function loadCompiledComponent(
       nextTick: (cb: () => void) => queueMicrotask(cb),
       getWindowInfo: () => ({ statusBarHeight: 47, windowWidth: 390 }),
       getMenuButtonBoundingClientRect: () => ({ left: 296, width: 87, top: 51, height: 32 }),
-      navigateBack: () => {}
+      navigateBack: () => {},
+      chooseMedia: (opts: { count: number; success: (res: { tempFiles: Array<{ tempFilePath: string }> }) => void }) => {
+        const paths = mockWxState.nextChosenMedia.splice(0, opts.count)
+        opts.success({ tempFiles: paths.map(tempFilePath => ({ tempFilePath })) })
+      },
+      previewImage: (opts: { current: string; urls: string[] }) => {
+        mockWxState.previewCalls.push(opts)
+      }
     }
   }
   const cjsKey = 'req' + 'uire'
@@ -238,18 +249,31 @@ describe('fuckmp-ui 原生组件运行时行为回归', () => {
           <NList bordered>
             <NListItem title="条目" show-arrow />
           </NList>
+          <NDatePicker clearable />
+          <NTimePicker clearable show-seconds />
+          <NCascader clearable />
+          <NUpload />
+          <NSteps>
+            <NStep :index="1" title="首步" />
+          </NSteps>
+          <NPagination :page-count="10" />
+          <NActionSheet title="操作" />
+          <NMessage content="提示" closable />
         </view>
       </template>
       <script setup lang="ts">
       import { ref } from 'vue'
+      import NActionSheet from 'fuckmp-ui/action-sheet'
       import NAlert from 'fuckmp-ui/alert'
       import NAvatar from 'fuckmp-ui/avatar'
       import NBadge from 'fuckmp-ui/badge'
       import NButton from 'fuckmp-ui/button'
+      import NCascader from 'fuckmp-ui/cascader'
       import NCheckbox from 'fuckmp-ui/checkbox'
       import NCheckboxGroup from 'fuckmp-ui/checkbox-group'
       import NCollapse from 'fuckmp-ui/collapse'
       import NCollapseItem from 'fuckmp-ui/collapse-item'
+      import NDatePicker from 'fuckmp-ui/date-picker'
       import NDrawer from 'fuckmp-ui/drawer'
       import NForm from 'fuckmp-ui/form'
       import NFormItem from 'fuckmp-ui/form-item'
@@ -257,8 +281,10 @@ describe('fuckmp-ui 原生组件运行时行为回归', () => {
       import NInputNumber from 'fuckmp-ui/input-number'
       import NList from 'fuckmp-ui/list'
       import NListItem from 'fuckmp-ui/list-item'
+      import NMessage from 'fuckmp-ui/message'
       import NModal from 'fuckmp-ui/modal'
       import NNavBar from 'fuckmp-ui/nav-bar'
+      import NPagination from 'fuckmp-ui/pagination'
       import NProgress from 'fuckmp-ui/progress'
       import NRadio from 'fuckmp-ui/radio'
       import NRadioGroup from 'fuckmp-ui/radio-group'
@@ -267,9 +293,13 @@ describe('fuckmp-ui 原生组件运行时行为回归', () => {
       import NSelect from 'fuckmp-ui/select'
       import NSkeleton from 'fuckmp-ui/skeleton'
       import NSlider from 'fuckmp-ui/slider'
+      import NStep from 'fuckmp-ui/step'
+      import NSteps from 'fuckmp-ui/steps'
       import NSwitch from 'fuckmp-ui/switch'
       import NTabs from 'fuckmp-ui/tabs'
       import NTag from 'fuckmp-ui/tag'
+      import NTimePicker from 'fuckmp-ui/time-picker'
+      import NUpload from 'fuckmp-ui/upload'
 
       const tabs = ref([
         { name: 'one', tab: '第一项' },
@@ -787,5 +817,204 @@ describe('fuckmp-ui 原生组件运行时行为回归', () => {
     unlinkEnvSelect()
     unlinkItemName()
     unlinkItemEnv()
+  })
+
+  it('Wave 3 新增 DatePicker、TimePicker、Cascader、Upload、Steps/Step、Pagination、ActionSheet 与 Message 行为符合预期', async () => {
+    // 1) DatePicker <picker-view v-model> 原生双绑、闰年天数自适应与确认/清空
+    const { instance: datePicker, wxml: dateWxml } = await createUiInstance('n-date-picker', {
+      minYear: 2020,
+      maxYear: 2030,
+      value: '2024-02-15',
+      clearable: true
+    })
+    expect(dateWxml).toContain('bindchange="_handlePicker_pickerIndices"')
+    ;(datePicker.openSheet as () => void).call(datePicker)
+    await flushMicrotasks()
+    expect(datePicker.viewData.show).toBe(true)
+    expect(datePicker.viewData.pickerIndices).toEqual([4, 1, 14])
+    expect((datePicker.viewData.dayColumns as string[]).length).toBe(29)
+
+    ;(datePicker._handlePicker_pickerIndices as (e: { detail: { value: number[] } }) => void).call(datePicker, {
+      detail: { value: [5, 1, 28] }
+    })
+    await flushMicrotasks()
+    expect((datePicker.viewData.dayColumns as string[]).length).toBe(28)
+    ;(datePicker.confirmSelection as () => void).call(datePicker)
+    await flushMicrotasks()
+    expect(datePicker.viewData.value).toBe('2025-02-28')
+    expect(datePicker.viewData.show).toBe(false)
+    expect(datePicker.triggerEvent).toHaveBeenCalledWith('confirm', '2025-02-28')
+    ;(datePicker.clearValue as () => void).call(datePicker)
+    await flushMicrotasks()
+    expect(datePicker.viewData.value).toBeNull()
+
+    // 2) TimePicker 步进列生成与带秒格式写回
+    const { instance: timePicker, wxml: timeWxml } = await createUiInstance('n-time-picker', {
+      showSeconds: true,
+      hourStep: 2,
+      minuteStep: 15,
+      secondStep: 30,
+      value: '08:15:00',
+      clearable: true
+    })
+    expect(timeWxml).toContain('bindchange="_handlePicker_pickerIndices"')
+    ;(timePicker.openSheet as () => void).call(timePicker)
+    await flushMicrotasks()
+    expect(timePicker.viewData.pickerIndices).toEqual([4, 1, 0])
+    ;(timePicker._handlePicker_pickerIndices as (e: { detail: { value: number[] } }) => void).call(timePicker, {
+      detail: { value: [5, 2, 1] }
+    })
+    ;(timePicker.confirmSelection as () => void).call(timePicker)
+    await flushMicrotasks()
+    expect(timePicker.viewData.value).toBe('10:30:30')
+
+    // 3) Cascader WXS join 降级、多级钻取、禁用拦截与清空
+    const { instance: cascader, wxml: cascaderWxml } = await createUiInstance('n-cascader', {
+      value: null,
+      clearable: true,
+      options: [
+        {
+          label: '华南',
+          value: 'south',
+          children: [
+            { label: '广州节点', value: 'gz' },
+            { label: '维护节点', value: 'maint', disabled: true }
+          ]
+        }
+      ]
+    })
+    expect(cascaderWxml).toContain('wxsH.join(selectedLabels, separatorText)')
+    ;(cascader.openSheet as () => void).call(cascader)
+    await flushMicrotasks()
+    ;(cascader.selectNode as (val: string) => void).call(cascader, 'south')
+    await flushMicrotasks()
+    expect(cascader.viewData.activeLevel).toBe(1)
+    expect(cascader.viewData.show).toBe(true)
+    ;(cascader.selectNode as (val: string) => void).call(cascader, 'maint')
+    await flushMicrotasks()
+    expect(cascader.viewData.value).toBeNull()
+    ;(cascader.selectNode as (val: string) => void).call(cascader, 'gz')
+    await flushMicrotasks()
+    expect(cascader.viewData.value).toBe('gz')
+    expect(cascader.viewData.selectedLabels).toEqual(['华南', '广州节点'])
+    expect(cascader.viewData.show).toBe(false)
+    ;(cascader.clearValue as () => void).call(cascader)
+    await flushMicrotasks()
+    expect(cascader.viewData.value).toBeNull()
+
+    // 4) Upload WXS trim+slice 链式降级、配额上限、预览与删除
+    const { instance: upload, wxml: uploadWxml } = await createUiInstance('n-upload', {
+      max: 2,
+      fileList: [{ id: 'u1', name: '  architecture-spec.png  ', url: 'https://example.com/1.png', status: 'finished' }]
+    })
+    expect(uploadWxml).toContain('wxsH.slice(wxsH.trim(item.name), -12)')
+    mockWxState.nextChosenMedia = ['wxfile://tmp/2.png', 'wxfile://tmp/3.png']
+    ;(upload.chooseFiles as () => void).call(upload)
+    await flushMicrotasks()
+    expect((upload.viewData.fileList as unknown[]).length).toBe(2)
+    expect(upload.viewData.canAddMore).toBe(false)
+    ;(upload.chooseFiles as () => void).call(upload)
+    expect(upload.triggerEvent).toHaveBeenCalledWith('oversize', 2)
+
+    mockWxState.previewCalls.length = 0
+    ;(upload.previewFile as (idx: number) => void).call(upload, 0)
+    expect(mockWxState.previewCalls).toHaveLength(1)
+    expect(mockWxState.previewCalls[0]!.urls).toEqual(['https://example.com/1.png', 'wxfile://tmp/2.png'])
+    ;(upload.removeAt as (idx: number) => void).call(upload, 0)
+    await flushMicrotasks()
+    expect((upload.viewData.fileList as unknown[]).length).toBe(1)
+    expect(upload.viewData.canAddMore).toBe(true)
+
+    // 5) Steps + Step 原生 relations 状态流转与点击切换
+    const { instance: steps } = await createUiInstance('n-steps', { current: 2, status: 'process' })
+    const { instance: step1 } = await createUiInstance('n-step', { index: 1, title: '一', clickable: true })
+    const { instance: step2 } = await createUiInstance('n-step', { index: 2, title: '二', clickable: true })
+    const { instance: step3 } = await createUiInstance('n-step', { index: 3, title: '三', clickable: true, last: true })
+    const unlinkS1 = linkRelations(step1, [steps])
+    const unlinkS2 = linkRelations(step2, [steps])
+    const unlinkS3 = linkRelations(step3, [steps])
+    await flushMicrotasks()
+    expect(step1.viewData.resolvedStatus).toBe('finish')
+    expect(step1.viewData.indicatorText).toBe('✓')
+    expect(step2.viewData.resolvedStatus).toBe('process')
+    expect(step3.viewData.resolvedStatus).toBe('wait')
+    ;(step3.onStepTap as () => void).call(step3)
+    await flushMicrotasks()
+    expect(steps.viewData.current).toBe(3)
+    expect(step2.viewData.resolvedStatus).toBe('finish')
+    updateProps(steps, { status: 'error' })
+    await flushMicrotasks()
+    expect(step3.viewData.resolvedStatus).toBe('error')
+    expect(step3.viewData.indicatorText).toBe('×')
+    unlinkS1()
+    unlinkS2()
+    unlinkS3()
+
+    // 6) Pagination 仅传 pageCount 与传 itemCount 两种模式、省略号窗口折叠与翻页守卫
+    const { instance: countOnlyPager } = await createUiInstance('n-pagination', {
+      page: 4,
+      pageCount: 12,
+      pageSlot: 5
+    })
+    expect(countOnlyPager.viewData.totalPages).toBe(12)
+    expect(countOnlyPager.viewData.canNext).toBe(true)
+    ;(countOnlyPager.nextPage as () => void).call(countOnlyPager)
+    await flushMicrotasks()
+    expect(countOnlyPager.viewData.page).toBe(5)
+
+    const { instance: pager } = await createUiInstance('n-pagination', {
+      page: 5,
+      itemCount: 95,
+      pageSize: 10,
+      pageSlot: 5
+    })
+    expect(pager.viewData.totalPages).toBe(10)
+    const labels = (pager.viewData.pageEntries as Array<{ label: string }>).map(item => item.label)
+    expect(labels).toEqual(['1', '…', '4', '5', '6', '…', '10'])
+    ;(pager.nextPage as () => void).call(pager)
+    await flushMicrotasks()
+    expect(pager.viewData.page).toBe(6)
+    ;(pager.goToPage as (p: number) => void).call(pager, 99)
+    await flushMicrotasks()
+    expect(pager.viewData.page).toBe(10)
+    expect(pager.viewData.canNext).toBe(false)
+
+    // 7) ActionSheet 动作派发、禁用守卫与取消关闭
+    const { instance: sheet } = await createUiInstance('n-action-sheet', {
+      show: true,
+      maskClosable: false,
+      options: [
+        { label: '导出', key: 'export', type: 'primary' },
+        { label: '锁定项', key: 'locked', disabled: true }
+      ]
+    })
+    ;(sheet.onMaskTap as () => void).call(sheet)
+    expect(sheet.viewData.show).toBe(true)
+    ;(sheet.selectOption as (k: string) => void).call(sheet, 'locked')
+    expect(sheet.viewData.show).toBe(true)
+    ;(sheet.selectOption as (k: string) => void).call(sheet, 'export')
+    await flushMicrotasks()
+    expect(sheet.viewData.show).toBe(false)
+    expect(sheet.triggerEvent).toHaveBeenCalledWith('select', {
+      key: 'export',
+      option: { label: '导出', key: 'export', type: 'primary' }
+    })
+
+    // 8) Message 状态栏顶部偏移、类型徽标与手动关闭
+    const { instance: msg, options: msgOpts } = await createUiInstance('n-message', {
+      show: true,
+      type: 'success',
+      content: '保存成功',
+      closable: true,
+      topOffset: 12
+    })
+    msgOpts.lifetimes?.ready?.call(msg)
+    await flushMicrotasks()
+    expect(msg.viewData.glyph).toBe('✓')
+    expect(msg.viewData.hostPositionStyle).toBe('top: 103px;')
+    ;(msg.handleClose as () => void).call(msg)
+    await flushMicrotasks()
+    expect(msg.viewData.show).toBe(false)
+    expect(msg.triggerEvent).toHaveBeenCalledWith('close')
   })
 })

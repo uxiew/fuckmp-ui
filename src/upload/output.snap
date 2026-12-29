@@ -1,0 +1,427 @@
+--- WXML ---
+<wxs src="../helpers.wxs" module="wxsH" />
+<view class="{{'fmp-ui-upload' + ' ' + (isDisabled ? 'fmp-ui-upload--disabled' : '')}} fmp-scope-SCOPE"><view class="fmp-ui-upload__grid fmp-scope-SCOPE"><view wx:for="{{fileList}}" wx:for-item="item" wx:for-index="idx" wx:key="id" bind:tap="previewFile" data-arg0="{{idx}}" data-fmp-args="v" class="{{'fmp-ui-upload__card' + ' ' + (((item.status === 'error' ? 'fmp-ui-upload__card--error' : '') + ' ' + (item.status === 'uploading' ? 'fmp-ui-upload__card--uploading' : '')))}} fmp-scope-SCOPE"><image wx:if="{{item.url}}" src="{{item.url}}" mode="aspectFill" class="fmp-ui-upload__thumb fmp-scope-SCOPE" /><view wx:else class="fmp-ui-upload__placeholder fmp-scope-SCOPE"><text class="fmp-ui-upload__ext fmp-scope-SCOPE">FILE</text></view><view class="fmp-ui-upload__footer fmp-scope-SCOPE"><text class="fmp-ui-upload__name fmp-scope-SCOPE">{{wxsH.slice(wxsH.trim(item.name), -12)}}</text></view><view wx:if="{{item.status === 'uploading'}}" class="fmp-ui-upload__mask fmp-scope-SCOPE"><text class="fmp-ui-upload__mask-text fmp-scope-SCOPE">{{item.percentage || 0}}%</text></view><view wx:elif="{{item.status === 'error'}}" class="fmp-ui-upload__status-badge fmp-scope-SCOPE"><text class="fmp-ui-upload__status-text fmp-scope-SCOPE">失败</text></view><button wx:if="{{showRemoveButton && !isDisabled}}" aria-label="移除文件" catch:tap="removeAt" data-arg0="{{idx}}" data-fmp-args="v" class="fmp-ui-upload__remove fmp-scope-SCOPE"><text class="fmp-ui-upload__remove-icon fmp-scope-SCOPE">×</text></button></view><button wx:if="{{canAddMore}}" disabled="{{isDisabled}}" bind:tap="chooseFiles" class="{{'fmp-ui-upload__trigger' + ' ' + (isDisabled ? 'fmp-ui-upload__trigger--disabled' : '')}} fmp-scope-SCOPE"><text class="fmp-ui-upload__plus fmp-scope-SCOPE">＋</text><text class="fmp-ui-upload__trigger-label fmp-scope-SCOPE">{{triggerText}}</text><text class="fmp-ui-upload__quota fmp-scope-SCOPE">{{fileList.length}}/{{maxCount}}</text></button></view></view>
+
+--- WXSS ---
+:host { display: block; width: 100%; }
+.fmp-ui-upload.fmp-scope-SCOPE { width: 100%; }
+.fmp-ui-upload--disabled.fmp-scope-SCOPE { opacity: 0.68; }
+.fmp-ui-upload__grid.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+.fmp-ui-upload__card.fmp-scope-SCOPE {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+  width: 84px;
+  height: 84px;
+  margin: 0 10px 10px 0;
+  overflow: hidden;
+  border: 1px solid var(--fmp-ui-border-color, rgb(224, 224, 230));
+  border-radius: 6px;
+  background: rgb(247, 248, 250);
+}
+.fmp-ui-upload__card--error.fmp-scope-SCOPE {
+  border-color: var(--fmp-ui-error-color, #d03050);
+}
+.fmp-ui-upload__thumb.fmp-scope-SCOPE {
+  width: 100%;
+  height: 100%;
+}
+.fmp-ui-upload__placeholder.fmp-scope-SCOPE {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+}
+.fmp-ui-upload__ext.fmp-scope-SCOPE {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(24, 160, 88, 0.12);
+  color: var(--fmp-ui-primary-color, #18a058);
+  font-size: 11px;
+  font-weight: 600;
+}
+.fmp-ui-upload__footer.fmp-scope-SCOPE {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 2px 4px;
+  background: rgba(15, 23, 42, 0.56);
+}
+.fmp-ui-upload__name.fmp-scope-SCOPE {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #fff;
+  font-size: 10px;
+  text-align: center;
+}
+.fmp-ui-upload__mask.fmp-scope-SCOPE {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.52);
+}
+.fmp-ui-upload__mask-text.fmp-scope-SCOPE {
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+.fmp-ui-upload__status-badge.fmp-scope-SCOPE {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--fmp-ui-error-color, #d03050);
+}
+.fmp-ui-upload__status-text.fmp-scope-SCOPE {
+  color: #fff;
+  font-size: 10px;
+}
+.fmp-ui-upload__remove.fmp-scope-SCOPE {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.62);
+}
+.fmp-ui-upload__remove.fmp-scope-SCOPE::after { border: 0; }
+.fmp-ui-upload__remove-icon.fmp-scope-SCOPE {
+  color: #fff;
+  font-size: 12px;
+  line-height: 20px;
+}
+.fmp-ui-upload__trigger.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 84px;
+  height: 84px;
+  margin: 0 10px 10px 0;
+  padding: 4px;
+  border: 1px dashed rgb(204, 208, 216);
+  border-radius: 6px;
+  background: rgb(250, 250, 252);
+  line-height: 1.25;
+}
+.fmp-ui-upload__trigger.fmp-scope-SCOPE::after { border: 0; }
+.fmp-ui-upload__plus.fmp-scope-SCOPE {
+  color: rgb(118, 124, 130);
+  font-size: 20px;
+}
+.fmp-ui-upload__trigger-label.fmp-scope-SCOPE {
+  margin-top: 2px;
+  color: rgb(82, 88, 96);
+  font-size: 12px;
+}
+.fmp-ui-upload__quota.fmp-scope-SCOPE {
+  margin-top: 2px;
+  color: rgb(158, 164, 170);
+  font-size: 10px;
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "isolated"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: {
+    localSeed: 0
+  },
+    properties: {
+      max: {
+        type: Number,
+        value: 9
+      },
+      multiple: {
+        type: Boolean,
+        value: true
+      },
+      accept: {
+        type: String,
+        value: "image"
+      },
+      disabled: {
+        type: Boolean,
+        value: false
+      },
+      showRemoveButton: {
+        type: Boolean,
+        value: true
+      },
+      triggerText: {
+        type: String,
+        value: "上传"
+      },
+      fileList: {
+        type: null,
+        value: []
+      },
+      fmpInject: {
+        type: Object,
+        value: {}
+      }
+    },
+    methods: {
+      appendChosenPaths: function(paths) {
+  if (!paths.length) return;
+  const current = (this.data.fileList ?? []).slice();
+  const limit = this.maxCount.value;
+  for (const entry of paths) {
+    if (current.length >= limit) {
+      this.triggerEvent('oversize', limit);
+      break;
+    }
+    const nextIdx = this.localSeed.value + 1;
+    this.localSeed.value = nextIdx;
+    const cleanName = entry.name || entry.path.split('/').pop() || `media-${nextIdx}.jpg`;
+    current.push({
+      id: `upload-${Date.now()}-${nextIdx}`,
+      name: cleanName,
+      url: entry.path,
+      status: 'finished',
+      percentage: 100
+    });
+  }
+  {
+    const _modelValue = current;
+    this.setData({
+      'fileList': _modelValue
+    });
+    this._updateComputed();
+    this.triggerEvent('update:fileList', _modelValue);
+  }
+  this.triggerEvent('change', current);
+  if (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false)) __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).notifyChange();
+},
+      chooseFiles: function() {
+  if (this.isDisabled.value) return;
+  if (this.remainingQuota.value <= 0) {
+    this.triggerEvent('oversize', this.maxCount.value);
+    return;
+  }
+  const count = this.properties.multiple ? Math.min(9, this.remainingQuota.value) : 1;
+  const mediaTypes = this.properties.accept === 'video' ? ['video'] : this.properties.accept === 'media' ? ['image', 'video'] : ['image'];
+  const wxApi = globalThis.wx;
+  if (wxApi && typeof wxApi.chooseMedia === 'function') {
+    wxApi.chooseMedia({
+      count,
+      mediaType: mediaTypes,
+      success: res => {
+        const picked = (res.tempFiles ?? []).map(item => ({
+          path: item.tempFilePath
+        }));
+        this.appendChosenPaths(picked);
+      }
+    });
+  }
+},
+      removeAt: function(event) {
+    const dataset = event && event.currentTarget && event.currentTarget.dataset;
+    const types = dataset && dataset.fmpArgs;
+    const handler = (function(index) {
+  if (this.isDisabled.value) return;
+  const current = (this.data.fileList ?? []).slice();
+  if (index < 0 || index >= current.length) return;
+  const [removed] = current.splice(index, 1);
+  {
+    const _modelValue2 = current;
+    this.setData({
+      'fileList': _modelValue2
+    });
+    this._updateComputed();
+    this.triggerEvent('update:fileList', _modelValue2);
+  }
+  if (removed) {
+    this.triggerEvent('remove', {
+      file: removed,
+      index
+    });
+  }
+  this.triggerEvent('change', current);
+  if (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false)) __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).notifyChange();
+});
+    if (typeof types !== 'string' || !types.length) {
+      
+      return handler.apply(this, arguments);
+    }
+    const args = Array.from(types, (type, index) => {
+      const value = dataset['arg' + index];
+      if (type === 'n') return Number(value);
+      if (type === 'b') return value === true || value === 'true';
+      if (type === 'l') return null;
+      if (type === 'u') return undefined;
+      return value;
+    });
+    return handler.apply(this, args);
+  },
+      previewFile: function(event) {
+    const dataset = event && event.currentTarget && event.currentTarget.dataset;
+    const types = dataset && dataset.fmpArgs;
+    const handler = (function(index) {
+  const target = (this.data.fileList ?? [])[index];
+  if (!target) return;
+  this.triggerEvent('preview', {
+    file: target,
+    index
+  });
+  if (target.url) {
+    const wxPreview = globalThis.wx;
+    if (wxPreview && typeof wxPreview.previewImage === 'function') {
+      const urls = (this.data.fileList ?? []).map(item => item.url).filter(u => Boolean(u));
+      if (urls.length > 0) {
+        wxPreview.previewImage({
+          current: target.url,
+          urls
+        });
+      }
+    }
+  }
+});
+    if (typeof types !== 'string' || !types.length) {
+      
+      return handler.apply(this, arguments);
+    }
+    const args = Array.from(types, (type, index) => {
+      const value = dataset['arg' + index];
+      if (type === 'n') return Number(value);
+      if (type === 'b') return value === true || value === 'true';
+      if (type === 'l') return null;
+      if (type === 'u') return undefined;
+      return value;
+    });
+    return handler.apply(this, args);
+  },
+      _emitChange: function(detail) { this.triggerEvent('change', detail) },
+      _emitRemove: function(detail) { this.triggerEvent('remove', detail) },
+      _emitPreview: function(detail) { this.triggerEvent('preview', detail) },
+      _emitOversize: function(detail) { this.triggerEvent('oversize', detail) },
+      _emitUpdateFileList: function(detail) { this.triggerEvent('update:fileList', detail) },
+      _computed_isDisabled: function() {
+    return Boolean(this.properties.disabled) || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).disabled.value : false)
+  },
+      _computed_maxCount: function() {
+    return Math.max(1, Math.floor(this.properties.max || 9))
+  },
+      _computed_remainingQuota: function() {
+    return Math.max(0, this.maxCount.value - (this.data.fileList?.length ?? 0))
+  },
+      _computed_canAddMore: function() {
+    return this.remainingQuota.value > 0
+  },
+      _computed_formItem: function() {
+    return __fmpComposition.readInject(this, this.properties.fmpInject, "k_fmp_2d_ui_2d_form_2d_item", "formItem", null, true)
+  },
+      _updateComputed: function(changes) {
+    const table = [["isDisabled",["disabled","fmpInject"]],["maxCount",["max"]],["remainingQuota",["fileList","max"]],["canAddMore",["fileList","max"]],["formItem",["fmpInject"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  }
+    },
+    observers: {
+      disabled: function() {
+    if (this.__computedReady) this._updateComputed(["disabled"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      fmpInject: function() {
+    if (this.__computedReady) this._updateComputed(["fmpInject"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      max: function() {
+    if (this.__computedReady) this._updateComputed(["max"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      fileList: function() {
+    if (this.__computedReady) this._updateComputed(["fileList"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    lifetimes: {
+      attached: function() {
+    this.__fmpInjectDetached = false; if (typeof this._updateComputed === 'function') { this._updateComputed(); }
+  }
+    },
+    _reactiveVariables: [{
+        name: "localSeed",
+        type: "ref",
+        initialValue: 0
+      }, {
+        name: "isDisabled",
+        type: "computed",
+        initialValue: function() { return Boolean(this.properties.disabled) || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).disabled.value : false) }
+      }, {
+        name: "maxCount",
+        type: "computed",
+        initialValue: function() { return Math.max(1, Math.floor(this.properties.max || 9)) }
+      }, {
+        name: "remainingQuota",
+        type: "computed",
+        initialValue: function() { return Math.max(0, this.maxCount.value - (this.data.fileList?.length ?? 0)) }
+      }, {
+        name: "canAddMore",
+        type: "computed",
+        initialValue: function() { return this.remainingQuota.value > 0 }
+      }, {
+        name: "formItem",
+        type: "computed",
+        initialValue: function() { return __fmpComposition.readInject(this, this.properties.fmpInject, "k_fmp_2d_ui_2d_form_2d_item", "formItem", null, true) }
+      }],
+    _fmpInjectKeys: ["k_fmp_2d_ui_2d_form_2d_item"]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));
