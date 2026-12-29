@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Build Linked Compiler & Verify UI Package
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout fuckmp compiler (pre-npm beta)
+        uses: actions/checkout@v4
+        with:
+          repository: uxiew/fuckmp
+          path: fuckmp
+
+      - name: Checkout fuckmp-ui
+        uses: actions/checkout@v4
+        with:
+          path: fuckmp-ui
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 24 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Build sibling fuckmp compiler
+        working-directory: fuckmp
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run build
+
+      - name: Install & verify fuckmp-ui
+        working-directory: fuckmp-ui
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run verify

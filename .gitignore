@@ -1,0 +1,9 @@
+node_modules/
+dist/
+examples/*/dist/
+examples/*/node_modules/
+coverage/
+.gld/
+.DS_Store
+*.log
+*.tgz

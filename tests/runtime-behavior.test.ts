@@ -1,0 +1,467 @@
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { createContext, runInContext } from 'node:vm'
+import { compile } from 'fuckmp'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+
+const uiRoot = fileURLToPath(new URL('../', import.meta.url))
+
+interface WeChatRelation {
+  type: string
+  target?: object
+  linked?: (target: WeChatInstance) => void
+  unlinked?: (target: WeChatInstance) => void
+}
+
+interface WeChatComponentOptions {
+  properties?: Record<string, { type?: unknown; value?: unknown }>
+  data?: Record<string, unknown> | (() => Record<string, unknown>)
+  methods?: Record<string, (...args: unknown[]) => unknown>
+  lifetimes?: Record<string, (...args: unknown[]) => unknown>
+  observers?: Record<string, (...args: unknown[]) => void>
+  behaviors?: object[]
+  relations?: Record<string, WeChatRelation>
+}
+
+interface WeChatInstance {
+  data: Record<string, unknown>
+  viewData: Record<string, unknown>
+  properties: Record<string, unknown>
+  methods?: Record<string, (...args: unknown[]) => unknown>
+  lifetimes?: Record<string, (...args: unknown[]) => unknown>
+  observers?: Record<string, (...args: unknown[]) => void>
+  behaviors?: object[]
+  relations?: Record<string, WeChatRelation>
+  triggerEvent: ReturnType<typeof vi.fn>
+  setData: ReturnType<typeof vi.fn>
+  [methodName: string]: unknown
+}
+
+function applyNativePatch(target: Record<string, unknown>, patch: Record<string, unknown>) {
+  for (const [key, value] of Object.entries(patch)) {
+    const parts = [...key.matchAll(/\[(\d+)\]|([^.[\]]+)/g)].map(([, idx, prop]) =>
+      idx === undefined ? prop! : Number(idx)
+    )
+    let cursor: Record<string, unknown> | unknown[] = target
+    for (let i = 0; i < parts.length - 1; i++) {
+      const part = parts[i]!
+      const nextIsArray = typeof parts[i + 1] === 'number'
+      const record = cursor as Record<string, unknown>
+      const existing = record[String(part)]
+      if (!existing || typeof existing !== 'object' || Array.isArray(existing) !== nextIsArray) {
+        record[String(part)] = nextIsArray ? [] : {}
+      }
+      cursor = record[String(part)] as Record<string, unknown> | unknown[]
+    }
+    const last = parts.at(-1)!
+    ;(cursor as Record<string, unknown>)[String(last)] = structuredClone(value)
+  }
+}
+
+async function loadCompiledComponent(
+  outputDir: string,
+  componentModulePath: string,
+  runtimeCache: Map<string, { exports: unknown }>
+): Promise<{ options: WeChatComponentOptions; wxml: string }> {
+  const jsPath = join(outputDir, `${componentModulePath}.js`)
+  const [js, wxml] = await Promise.all([
+    readFile(jsPath, 'utf8'),
+    readFile(join(outputDir, `${componentModulePath}.wxml`), 'utf8')
+  ])
+  const runtimeReq = js.match(/\(['"]([^'"]*\/runtime-injection\.js)['"]\)/)?.[1]
+  if (!runtimeReq) throw new Error(`Missing runtime-injection in ${componentModulePath}`)
+  const runtimePath = join(dirname(jsPath), runtimeReq)
+  const runtimeCode = await readFile(runtimePath, 'utf8')
+  const cachedModule = runtimeCache.get(runtimePath)
+  const runtimeModule = cachedModule ?? { exports: {} }
+  const componentCalls: WeChatComponentOptions[] = []
+  const nodeRequire = createRequire(resolve(jsPath))
+
+  const sandbox: Record<string, unknown> = {
+    console,
+    module: runtimeModule,
+    Behavior: (def: Record<string, unknown>) => ({ ...def }),
+    Component: (opts: WeChatComponentOptions) => {
+      componentCalls.push(opts)
+    },
+    wx: {
+      nextTick: (cb: () => void) => queueMicrotask(cb)
+    }
+  }
+  const cjsKey = 'req' + 'uire'
+  sandbox[cjsKey] = (id: string) => {
+    if (id === runtimeReq) return runtimeModule.exports
+    const rel = relative(outputDir, resolve(dirname(jsPath), id)).replace(/\\/g, '/')
+    if (id.startsWith('.') && !rel.startsWith('../') && !isAbsolute(rel) && /(?:^|\/)__fmp_setup\/[^/]+\.js$/.test(rel)) {
+      return nodeRequire(id)
+    }
+    throw new Error(`Unexpected module request: ${id}`)
+  }
+
+  const vmContext = createContext(sandbox)
+  if (!cachedModule) {
+    runInContext(`(function(module) {\n${runtimeCode}\n})(module)`, vmContext)
+    runtimeCache.set(runtimePath, runtimeModule)
+  }
+  runInContext(js, vmContext)
+  if (componentCalls.length !== 1) {
+    throw new Error(`Expected single Component() call in ${componentModulePath}`)
+  }
+  return { options: componentCalls[0]!, wxml }
+}
+
+function mountComponent(options: WeChatComponentOptions, initialProps: Record<string, unknown> = {}): WeChatInstance {
+  const defaultProps = Object.fromEntries(
+    Object.entries(options.properties ?? {}).map(([k, def]) => [k, structuredClone(def.value)])
+  )
+  const properties = { ...defaultProps, ...structuredClone(initialProps) }
+  const rawData = typeof options.data === 'function' ? options.data() : (options.data ?? {})
+  const data: Record<string, unknown> = { ...structuredClone(rawData), ...structuredClone(properties) }
+  const viewData = structuredClone(data)
+
+  const rawSetData = vi.fn((patch: Record<string, unknown>, callback?: () => void) => {
+    if (instance.setData === rawSetData) applyNativePatch(data, patch)
+    applyNativePatch(viewData, patch)
+    options.observers?.['**']?.call(instance)
+    if (callback) queueMicrotask(callback)
+  })
+
+  const instance: WeChatInstance = {
+    ...options,
+    ...(options.methods ?? {}),
+    data,
+    viewData,
+    properties,
+    triggerEvent: vi.fn(),
+    setData: rawSetData
+  }
+
+  options.lifetimes?.created?.call(instance)
+  options.lifetimes?.attached?.call(instance)
+  return instance
+}
+
+function updateProps(instance: WeChatInstance, patch: Record<string, unknown>) {
+  for (const [key, value] of Object.entries(patch)) {
+    instance.properties[key] = structuredClone(value)
+    instance.data[key] = structuredClone(value)
+    instance.viewData[key] = structuredClone(value)
+    instance.observers?.[key]?.call(instance, value)
+  }
+  instance.observers?.['**']?.call(instance)
+}
+
+function linkRelations(child: WeChatInstance, ancestors: WeChatInstance[]): () => void {
+  const activeLinks: Array<[WeChatRelation, WeChatInstance]> = []
+  for (const relation of Object.values(child.relations ?? {})) {
+    if (relation.type !== 'ancestor') continue
+    const matchedAncestor = ancestors.find(
+      ancestor =>
+        Boolean(relation.target && ancestor.behaviors?.includes(relation.target)) &&
+        Object.values(ancestor.relations ?? {}).some(
+          ancRel => ancRel.type === 'descendant' && Boolean(ancRel.target && child.behaviors?.includes(ancRel.target))
+        )
+    )
+    if (!matchedAncestor) continue
+    relation.linked?.call(child, matchedAncestor)
+    activeLinks.push([relation, matchedAncestor])
+  }
+  return () => {
+    for (const [relation, target] of activeLinks) {
+      relation.unlinked?.call(child, target)
+    }
+  }
+}
+
+async function flushMicrotasks() {
+  for (let i = 0; i < 4; i++) {
+    await new Promise<void>(resolveTick => setImmediate(resolveTick))
+  }
+}
+
+describe('fuckmp-ui 原生组件运行时行为回归', () => {
+  let rootDir: string
+  let outputDir: string
+  const runtimeCache = new Map<string, { exports: unknown }>()
+  const componentPathByTag = new Map<string, string>()
+
+  beforeAll(async () => {
+    rootDir = await mkdtemp(join(tmpdir(), 'fmp-ui-runtime-'))
+    const inputDir = join(rootDir, 'src')
+    outputDir = join(rootDir, 'out')
+    await mkdir(join(rootDir, 'node_modules'), { recursive: true })
+    await symlink(uiRoot, join(rootDir, 'node_modules/fuckmp-ui'), 'junction')
+    await mkdir(join(inputDir, 'pages'), { recursive: true })
+
+    await writeFile(
+      join(inputDir, 'pages/host.vue'),
+      `<template>
+        <view>
+          <NAlert title="提示" closable />
+          <NAvatar src="https://example.com/a.png" />
+          <NBadge :value="5" />
+          <NButton type="primary">确定</NButton>
+          <NCheckboxGroup>
+            <NCheckbox value="a" label="A" />
+          </NCheckboxGroup>
+          <NInput clearable show-count />
+          <NProgress :percentage="50" />
+          <NRadioGroup>
+            <NRadio value="r1" label="R1" />
+          </NRadioGroup>
+          <NSwitch />
+          <NTabs :options="tabs" />
+          <NTag checkable closable>标签</NTag>
+        </view>
+      </template>
+      <script setup lang="ts">
+      import { ref } from 'vue'
+      import NAlert from 'fuckmp-ui/alert'
+      import NAvatar from 'fuckmp-ui/avatar'
+      import NBadge from 'fuckmp-ui/badge'
+      import NButton from 'fuckmp-ui/button'
+      import NCheckbox from 'fuckmp-ui/checkbox'
+      import NCheckboxGroup from 'fuckmp-ui/checkbox-group'
+      import NInput from 'fuckmp-ui/input'
+      import NProgress from 'fuckmp-ui/progress'
+      import NRadio from 'fuckmp-ui/radio'
+      import NRadioGroup from 'fuckmp-ui/radio-group'
+      import NSwitch from 'fuckmp-ui/switch'
+      import NTabs from 'fuckmp-ui/tabs'
+      import NTag from 'fuckmp-ui/tag'
+
+      const tabs = ref([
+        { name: 'one', tab: '第一项' },
+        { name: 'two', tab: '第二项' }
+      ])
+      </script>`
+    )
+
+    const result = await compile({ input: inputDir, output: outputDir, appId: 'touristappid' })
+    expect(result.errors).toEqual([])
+
+    const hostJson = JSON.parse(await readFile(join(outputDir, 'pages/host.json'), 'utf8')) as {
+      usingComponents: Record<string, string>
+    }
+    for (const [tag, relPath] of Object.entries(hostJson.usingComponents)) {
+      const normalized = relative(outputDir, resolve(outputDir, 'pages', relPath)).replace(/\\/g, '/')
+      componentPathByTag.set(tag, normalized)
+    }
+  })
+
+  afterAll(async () => {
+    if (rootDir) await rm(rootDir, { recursive: true, force: true })
+  })
+
+  async function createUiInstance(tag: string, props: Record<string, unknown> = {}) {
+    const compPath = componentPathByTag.get(tag)
+    if (!compPath) throw new Error(`Component ${tag} not registered in pages/host.json`)
+    const { options, wxml } = await loadCompiledComponent(outputDir, compPath, runtimeCache)
+    return { instance: mountComponent(options, props), options, wxml }
+  }
+
+  it('Button 在正常态触发 click，在 disabled 或 loading 态阻断事件派发', async () => {
+    const { instance } = await createUiInstance('n-button', { type: 'primary' })
+    const tap = instance.handleClick as (e: unknown) => void
+    tap.call(instance, { type: 'tap' })
+    expect(instance.triggerEvent).toHaveBeenCalledTimes(1)
+    expect(instance.triggerEvent).toHaveBeenLastCalledWith('click', { type: 'tap' })
+
+    updateProps(instance, { disabled: true })
+    tap.call(instance, { type: 'tap' })
+    expect(instance.triggerEvent).toHaveBeenCalledTimes(1)
+
+    updateProps(instance, { disabled: false, loading: true })
+    tap.call(instance, { type: 'tap' })
+    expect(instance.triggerEvent).toHaveBeenCalledTimes(1)
+  })
+
+  it('Switch、Tabs、Alert 与 Tag 的双向绑定、关闭与禁用守卫符合预期', async () => {
+    // Switch
+    const { instance: sw } = await createUiInstance('n-switch', { value: false })
+    const toggle = sw.toggle as () => void
+    toggle.call(sw)
+    await flushMicrotasks()
+    expect(sw.viewData.value).toBe(true)
+    expect(sw.triggerEvent).toHaveBeenCalledWith('update:value', true)
+
+    updateProps(sw, { loading: true })
+    toggle.call(sw)
+    await flushMicrotasks()
+    expect(sw.viewData.value).toBe(true)
+
+    // Tabs
+    const { instance: tabs } = await createUiInstance('n-tabs', {
+      value: 'one',
+      options: [
+        { name: 'one', tab: '一' },
+        { name: 'two', tab: '二' }
+      ]
+    })
+    ;(tabs.select as (name: string) => void).call(tabs, 'two')
+    await flushMicrotasks()
+    expect(tabs.viewData.value).toBe('two')
+    expect(tabs.triggerEvent).toHaveBeenCalledWith('update:value', 'two')
+
+    // Alert
+    const { instance: alert } = await createUiInstance('n-alert', { type: 'success', closable: true })
+    expect(alert.viewData.visible).toBe(true)
+    expect(alert.viewData.glyph).toBe('✓')
+    updateProps(alert, { type: 'error' })
+    await flushMicrotasks()
+    expect(alert.viewData.glyph).toBe('×')
+    ;(alert.onClose as () => void).call(alert)
+    await flushMicrotasks()
+    expect(alert.viewData.visible).toBe(false)
+    expect(alert.triggerEvent).toHaveBeenCalledWith('close')
+
+    // Tag
+    const { instance: tag } = await createUiInstance('n-tag', {
+      checkable: true,
+      closable: true,
+      checked: false
+    })
+    ;(tag.onTap as () => void).call(tag)
+    await flushMicrotasks()
+    expect(tag.viewData.checked).toBe(true)
+    expect(tag.triggerEvent).toHaveBeenCalledWith('update:checked', true)
+    expect(tag.triggerEvent).toHaveBeenCalledWith('click')
+
+    ;(tag.onClose as () => void).call(tag)
+    expect(tag.triggerEvent).toHaveBeenCalledWith('close')
+
+    const callCountBeforeDisable = tag.triggerEvent.mock.calls.length
+    updateProps(tag, { disabled: true })
+    ;(tag.onTap as () => void).call(tag)
+    ;(tag.onClose as () => void).call(tag)
+    expect(tag.triggerEvent.mock.calls.length).toBe(callCountBeforeDisable)
+  })
+
+  it('Input 支持焦点状态、输入计数、清空按钮显隐与清空后重聚焦', async () => {
+    const { instance: input } = await createUiInstance('n-input', {
+      value: 'hi',
+      clearable: true,
+      showCount: true,
+      maxlength: 20
+    })
+
+    expect(input.viewData.showClear).toBe(false)
+    expect(input.viewData.countText).toBe('2 / 20')
+
+    ;(input.onFocus as () => void).call(input)
+    await flushMicrotasks()
+    expect(input.viewData.focused).toBe(true)
+    expect(input.viewData.showClear).toBe(true)
+
+    ;(input.onInput as (e: { detail: { value: string } }) => void).call(input, {
+      detail: { value: 'hello' }
+    })
+    await flushMicrotasks()
+    expect(input.viewData.value).toBe('hello')
+    expect(input.viewData.countText).toBe('5 / 20')
+    expect(input.triggerEvent).toHaveBeenCalledWith('update:value', 'hello')
+
+    ;(input.onClearStart as () => void).call(input)
+    await flushMicrotasks()
+    expect(input.viewData.clearing).toBe(true)
+    ;(input.onClearCancel as () => void).call(input)
+    await flushMicrotasks()
+    expect(input.viewData.clearing).toBe(false)
+
+    ;(input.clear as () => void).call(input)
+    await flushMicrotasks()
+    expect(input.viewData.value).toBe('')
+    expect(input.viewData.showClear).toBe(false)
+    expect(input.viewData.focusRequested).toBe(true)
+    expect(input.triggerEvent).toHaveBeenCalledWith('clear')
+
+    ;(input.onBlur as () => void).call(input)
+    await flushMicrotasks()
+    expect(input.viewData.focused).toBe(false)
+    expect(input.viewData.focusRequested).toBe(false)
+  })
+
+  it('Avatar、Badge 与 Progress 的派生属性随外部 properties 更新精准重算', async () => {
+    const { instance: avatar } = await createUiInstance('n-avatar', { size: 'small' })
+    expect(avatar.viewData.sizePx).toBe('28px')
+    updateProps(avatar, { size: 52 })
+    await flushMicrotasks()
+    expect(avatar.viewData.sizePx).toBe('52px')
+
+    const { instance: badge } = await createUiInstance('n-badge', { value: 0, max: 99, showZero: false })
+    expect(badge.viewData.visible).toBe(false)
+    updateProps(badge, { showZero: true })
+    await flushMicrotasks()
+    expect(badge.viewData.visible).toBe(true)
+    expect(badge.viewData.display).toBe('0')
+    updateProps(badge, { value: 128 })
+    await flushMicrotasks()
+    expect(badge.viewData.display).toBe('99+')
+
+    const { instance: progress } = await createUiInstance('n-progress', { percentage: -20 })
+    expect(progress.viewData.clamped).toBe(0)
+    updateProps(progress, { percentage: 68 })
+    await flushMicrotasks()
+    expect(progress.viewData.clamped).toBe(68)
+    updateProps(progress, { percentage: 180 })
+    await flushMicrotasks()
+    expect(progress.viewData.clamped).toBe(100)
+  })
+
+  it('CheckboxGroup/Checkbox 与 RadioGroup/Radio 通过原生 relations 同步选中与禁用状态', async () => {
+    const { instance: cbGroup } = await createUiInstance('n-checkbox-group', { value: ['a'] })
+    const { instance: cbA } = await createUiInstance('n-checkbox', { value: 'a', label: 'A' })
+    const { instance: cbB } = await createUiInstance('n-checkbox', { value: 'b', label: 'B' })
+    const unlinkA = linkRelations(cbA, [cbGroup])
+    const unlinkB = linkRelations(cbB, [cbGroup])
+    await flushMicrotasks()
+
+    expect(cbA.viewData.isChecked).toBe(true)
+    expect(cbB.viewData.isChecked).toBe(false)
+
+    ;(cbB.onTap as () => void).call(cbB)
+    await flushMicrotasks()
+    expect(cbGroup.viewData.value).toEqual(['a', 'b'])
+    expect(cbB.viewData.isChecked).toBe(true)
+    expect(cbGroup.triggerEvent).toHaveBeenLastCalledWith('update:value', ['a', 'b'])
+
+    ;(cbA.onTap as () => void).call(cbA)
+    await flushMicrotasks()
+    expect(cbGroup.viewData.value).toEqual(['b'])
+    expect(cbA.viewData.isChecked).toBe(false)
+
+    updateProps(cbGroup, { disabled: true })
+    await flushMicrotasks()
+    expect(cbB.viewData.isDisabled).toBe(true)
+    ;(cbB.onTap as () => void).call(cbB)
+    await flushMicrotasks()
+    expect(cbGroup.viewData.value).toEqual(['b'])
+
+    unlinkA()
+    unlinkB()
+
+    // RadioGroup + Radio
+    const { instance: radioGroup } = await createUiInstance('n-radio-group', { value: 'r1' })
+    const { instance: radio1 } = await createUiInstance('n-radio', { value: 'r1', label: 'R1' })
+    const { instance: radio2 } = await createUiInstance('n-radio', { value: 'r2', label: 'R2' })
+    const unlinkR1 = linkRelations(radio1, [radioGroup])
+    const unlinkR2 = linkRelations(radio2, [radioGroup])
+    await flushMicrotasks()
+
+    expect(radio1.viewData.isChecked).toBe(true)
+    expect(radio2.viewData.isChecked).toBe(false)
+
+    ;(radio2.onTap as () => void).call(radio2)
+    await flushMicrotasks()
+    expect(radioGroup.viewData.value).toBe('r2')
+    expect(radio1.viewData.isChecked).toBe(false)
+    expect(radio2.viewData.isChecked).toBe(true)
+    expect(radioGroup.triggerEvent).toHaveBeenLastCalledWith('update:value', 'r2')
+
+    unlinkR1()
+    unlinkR2()
+  })
+})

@@ -1,0 +1,138 @@
+{
+  "name": "fuckmp-ui",
+  "version": "0.1.0-beta.1",
+  "description": "Native-first Vue 3 SFC components for WeChat mini-programs",
+  "author": "uxiew",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "repository": "github:uxiew/fuckmp-ui",
+  "publishConfig": {
+    "access": "public",
+    "tag": "beta"
+  },
+  "engines": {
+    "node": ">=22.12.0",
+    "pnpm": ">=10.0.0"
+  },
+  "packageManager": "pnpm@10.8.0+sha512.0e82714d1b5b43c74610193cb20734897c1d00de89d0e18420aebc5977fa13d780a9cb05734624e81ebd81cc876cd464794850641c48b9544326b5622ca29971",
+  "scripts": {
+    "generate": "node scripts/generate.mjs --showcase examples/ui-showcase",
+    "check:generated": "node scripts/generate.mjs --showcase examples/ui-showcase --check",
+    "check:exports": "publint --pack npm --strict",
+    "type-check": "vue-tsc --noEmit",
+    "lint": "eslint src scripts tests eslint.config.js vitest.config.mjs --fix",
+    "lint:check": "eslint src scripts tests eslint.config.js vitest.config.mjs --max-warnings=0",
+    "test": "vitest run --config vitest.config.mjs",
+    "test:devtools": "vitest run --config vitest.config.mjs tests/devtools-e2e.test.ts",
+    "test:watch": "vitest --config vitest.config.mjs",
+    "build:showcase": "pnpm --filter fuckmp-ui-showcase build",
+    "verify": "pnpm run check:generated && pnpm run type-check && pnpm run lint:check && pnpm run check:exports && pnpm run test && pnpm run build:showcase",
+    "prepublishOnly": "pnpm run verify"
+  },
+  "files": [
+    "src/**/Comp.vue",
+    "src/**/types.ts",
+    "src/**/README.md",
+    "src/**/demo.md",
+    "docs/authoring.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    "./alert": "./src/alert/Comp.vue",
+    "./alert/types": {
+      "types": "./src/alert/types.ts"
+    },
+    "./avatar": "./src/avatar/Comp.vue",
+    "./avatar/types": {
+      "types": "./src/avatar/types.ts"
+    },
+    "./badge": "./src/badge/Comp.vue",
+    "./badge/types": {
+      "types": "./src/badge/types.ts"
+    },
+    "./button": "./src/button/Comp.vue",
+    "./button/types": {
+      "types": "./src/button/types.ts"
+    },
+    "./card": "./src/card/Comp.vue",
+    "./card/types": {
+      "types": "./src/card/types.ts"
+    },
+    "./checkbox": "./src/checkbox/Comp.vue",
+    "./checkbox/types": {
+      "types": "./src/checkbox/types.ts"
+    },
+    "./checkbox-group": "./src/checkbox-group/Comp.vue",
+    "./checkbox-group/types": {
+      "types": "./src/checkbox-group/types.ts"
+    },
+    "./divider": "./src/divider/Comp.vue",
+    "./divider/types": {
+      "types": "./src/divider/types.ts"
+    },
+    "./empty": "./src/empty/Comp.vue",
+    "./empty/types": {
+      "types": "./src/empty/types.ts"
+    },
+    "./input": "./src/input/Comp.vue",
+    "./input/types": {
+      "types": "./src/input/types.ts"
+    },
+    "./progress": "./src/progress/Comp.vue",
+    "./progress/types": {
+      "types": "./src/progress/types.ts"
+    },
+    "./radio": "./src/radio/Comp.vue",
+    "./radio/types": {
+      "types": "./src/radio/types.ts"
+    },
+    "./radio-group": "./src/radio-group/Comp.vue",
+    "./radio-group/types": {
+      "types": "./src/radio-group/types.ts"
+    },
+    "./space": "./src/space/Comp.vue",
+    "./space/types": {
+      "types": "./src/space/types.ts"
+    },
+    "./spin": "./src/spin/Comp.vue",
+    "./spin/types": {
+      "types": "./src/spin/types.ts"
+    },
+    "./switch": "./src/switch/Comp.vue",
+    "./switch/types": {
+      "types": "./src/switch/types.ts"
+    },
+    "./tabs": "./src/tabs/Comp.vue",
+    "./tabs/types": {
+      "types": "./src/tabs/types.ts"
+    },
+    "./tag": "./src/tag/Comp.vue",
+    "./tag/types": {
+      "types": "./src/tag/types.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "fuckmp": ">=0.1.0-beta.0 <1.0.0",
+    "vue": "^3.5.35"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.5",
+    "@vue/compiler-sfc": "^3.5.48",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "fuckmp": "link:../fuckmp",
+    "miniprogram-automator": "^0.13.0",
+    "node-html-parser": "^7.1.0",
+    "publint": "^0.3.25",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "vue": "^3.5.35",
+    "vue-tsc": "^3.4.5"
+  }
+}
