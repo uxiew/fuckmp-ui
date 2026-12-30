@@ -36,14 +36,15 @@
 | 视图线程按压与波纹光晕 | `NButton`、`NTag`、`NListItem`、`NActionSheet` | 微信原生 `hover-class` 触发背景色过渡与 `NButton` `.fmp-ui-button__wave` 扩散淡出 `@keyframes` | **0 次**（纯视图线程响应） |
 | 常驻指示节点缩放淡入 | `NCheckbox`、`NRadio`、`NBadge` | 勾号、半选横杠、单选圆点与徽标节点保持挂载，通过 `transform: scale(...)` + `opacity` 在 `.2s` 内平滑切换，彻底消除 `v-if` 闪切 | 仅业务值变更 1 次 |
 | 橡皮筋按压与滑块位移 | `NSwitch` | 轨道 `background-color` + 滑块 `left` / `width` `.3s` 过渡；`rubberBand` 开启时按压触控自动拉宽滑块形成弹性反馈 | 触控态轻量布尔切换 |
-| `useTemplateRef` 实测几何过渡 | `NTabs`、`NCollapseItem` | 编译为 `createSelectorQuery().in(this)`：`NTabs` 实测激活标签 `left`/`width` 驱动底部蓝绿指示条或 `segment` 白色胶囊滑块平移；`NCollapseItem` 实测正文高度驱动 `max-height` + `opacity` 展开收起 | 切换后单次异步测量合并 |
-| 原生容器弹层与入场关键帧 | `NModal`、`NDrawer`、`NSelect`、`NCascader`、`NDatePicker`、`NTimePicker` | 统一采用微信原生 `<page-container :duration="240">` 接管遮罩淡入、底部/侧边滑入与物理返回手势；`NModal` 中心弹窗叠加 `fadeInScaleUp`（`scale(0.92) -> 1`） | 受控 `show` 切换 1 次 |
-| 两阶段退场动画状态机 | `NMessage`、`NAlert`、`NCard` | 关闭或自动超时时先切入 `closing = true` 播放 `180ms` 退场 `@keyframes`（上滑或缩放淡出），动画结束后再将 `wx:if` 卸载并由单调序号防竞态 | 打开 1 次 + 退场收敛 1 次 |
+| `useTemplateRef` 实测几何过渡 | `NTabs`、`NCollapseItem`、`NCollapseTransition` | 编译为 `createSelectorQuery().in(this)`：`NTabs` 实测激活标签 `left`/`width` 驱动底部蓝绿指示条或 `segment` 白色胶囊滑块平移；`NCollapseItem` 实测正文高度驱动 `max-height` + `opacity` 展开收起 | 切换后单次异步测量合并 |
+| 原生容器弹层与入场关键帧 | `NModal`、`NDialog`、`NDrawer`、`NSelect`、`NCascader`、`NTreeSelect`、`NColorPicker`、`NDatePicker`、`NTimePicker` | 统一采用微信原生 `<page-container :duration="240">` 接管遮罩淡入、底部/侧边滑入与物理返回手势；`NModal` 中心弹窗叠加 `fadeInScaleUp`（`scale(0.92) -> 1`） | 受控 `show` 切换 1 次 |
+| 两阶段退场动画状态机 | `NMessage`、`NDialog`、`NNotification`、`NPopover`、`NTooltip`、`NPopconfirm`、`NPopselect`、`NDropdown`、`NAlert`、`NCard` | 关闭或自动超时时先切入 `closing = true` 播放 `180ms` 退场 `@keyframes`（上滑或缩放淡出），动画结束后再将 `wx:if` 卸载并由单调序号防竞态 | 打开 1 次 + 退场收敛 1 次 |
 
 此外，连续反馈与表单微交互同样对齐 Naive UI：
 
 - **`NProgress`**：填充条 `width .3s` 平滑推进；开启 `processing` 时叠加纯白色渐变流光扫光 `@keyframes fmp-ui-progress-sweep`；支持 `indicatorPlacement="inside" | "outside"`。
 - **`NRate`**：支持 `allowHalf` 左右半星触控区，点击星级触发双相位缩放回弹 `@keyframes` 与颜色过渡。
+- **`NInputOtp`、`NQrCode`、`NMarquee` 与 `NLoadingBar`**：`NInputOtp` 采用单隐藏 `<input>` 叠加光标闪烁与字符弹入 `@keyframes`（彻底消除多输入框焦点切换导致的软键盘反复弹跳）；`NQrCode` 纯 TS 生成游程合并 SVG Data URI 单 `<image>`（零 `<canvas>` 层级穿透）；`NMarquee` 双轨无缝位移循环；`NLoadingBar` 顶部细进度条支持 `useLoadingBar()` 推进与淡出收敛。
 - **表单输入与选择器**（`NInput`、`NInputNumber`、`NSelect`、`NCascader`、`NDatePicker`、`NTimePicker`）：聚焦或弹层展开时呈现 `1px` 主色边框与单层 `2px` 半透明外发光环；选择器右侧箭头随弹层开合做 `180deg` 平滑旋转；`NFormItem` 错误反馈文案带 `fadeDown` 入场动画。
 
 ## 3. WebView + Skyline（`glass-easel`）双引擎 WXSS 安全红线
@@ -55,7 +56,8 @@ Skyline 渲染引擎采用独立的高性能 C++ 样式与布局管线，不支�
 3. **禁止依赖 CSS Grid 做折叠动画**：Skyline 不支持 `grid-template-rows: 0fr -> 1fr` 过渡；折叠展开统一使用 `useTemplateRef` `.query().boundingClientRect()` 实测高度配合 `max-height` + `opacity` 过渡。
 4. **禁止逗号分隔的多层 `box-shadow`**：Skyline 仅稳定支持单层 `box-shadow`，聚焦光晕统一写为单层 `0 0 0 2px rgba(...)`。
 5. **禁止简写 `inset: 0` 与 `pointer-events`**：定位铺满统一显式书写 `top: 0; right: 0; bottom: 0; left: 0;`；不书写 `pointer-events`（避免触发 WXSS 编译期净化告警，事件透传通过节点层级或条件绑定控制）。
-6. **`@keyframes` 填充模式规范**：Skyline 不支持 `animation-fill-mode: none | backwards`，组件入场/退场关键帧统一显式使用 `both` 或 `forwards`。
+6. **`@keyframes` 填充模式规范**：Skyline 不支持 `animation-fill-mode: none | backwards`，组件入场/退场关键帧统一显式使用 `both` 或 `forwards`（且避免在冷启动页面根节点上依赖 `from { opacity: 0 }` 阻塞后台首帧）。
+7. **渐变裁切与长页输入滚动容器**：Skyline 不支持 `-webkit-background-clip: text`（`NGradientText` 自动检测 `renderer === 'skyline'` 安全降级为显式主色）；Skyline 页面默认无纵向滚动容器，含原生 `<input>` 的超一屏页面（如展示首页）应包裹 `<scroll-view scroll-y type="list" style="height: 100vh;">` 以保证双引擎滚动与焦点定位一致。
 
 ## 4. 对外 Props 命名对齐与 Web 专属属性边界
 

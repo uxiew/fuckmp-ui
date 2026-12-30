@@ -22,7 +22,7 @@ CSS 中的 `px` 默认原样保留，表示逻辑像素，不是单个物理像�
 
 ## 原生优先
 
-- **内联：** 例如 Space。仅依赖 props、可编译的模板和 scoped WXSS 时使用 `fmp-mode="inline"`。不产生原生组件注册或额外 JS；不能内联的调用会在编译期报错，而不是偷偷引入运行时。
+- **内联：** 例如 `NSpace`、`NFlex`、`NGrid`/`NGi`、`NLayout` 系列、`NButtonGroup`、`NInputGroup` 系列与 `NBlockquote`（共 12 个无状态容器）。仅依赖 props、可编译的模板和 scoped WXSS 时使用 `fmp-mode="inline"`。不产生原生组件注册或额外 JS；不能内联的调用会在编译期报错，而不是偷偷引入运行时。
 - **原生组件：** 有事件、自有状态、`defineModel` 或 `provide/inject` 时使用 `fmp-mode="native"`。用 `v-model:value` 等命名模型；组件本身不引入 Vue 渲染器。声明为 Boolean 的小程序组件属性（如 `disabled`）可使用简写。
 - **WXSS：** 不写 `*` 选择器；使用类定位直接子项。包内字体和背景图应通过相对 `url()` 引用，编译器会内联成 data URI；超过 64 KiB 会告警。WXML 图片及 WXS 模块继续复制到产物。避免在多个页面重复内联大资源。
 - **WXML / WXS：** 不在 WXML 插值中生成 `&quot;` 或反斜杠转义，不依赖 WXS 字符串中的反斜杠转义。让编译器处理含引号或实体的静态值；不要手写不受支持的表达式或 `for…in`。
@@ -40,9 +40,9 @@ pnpm test
 pnpm build:showcase
 ```
 
-展示页参照 [touchwx](https://github.com/uileader/touchwx) 的分类索引和独立组件示例，只从公开的 `fuckmp-ui/*` 子路径导入组件。`pnpm build:showcase` 使用游客 AppID 构建 `examples/ui-showcase/dist`。
+展示页（`examples/ui-showcase`，共 116 个路由）提供品牌概览卡片、WXS 实时关键字搜索与 8 大分类筛选胶囊、感知页面栈深度的子页统一顶栏（`‹ 返回` / `目录` / 编译模式徽标 / 序号）、代码片段一键复制以及底部 `redirectTo` `上一组件 / 下一组件` 快速切换（避免突破微信 10 层页面栈上限并完整保留首页筛选与滚动位置），所有页面只从公开的 `fuckmp-ui/*` 子路径导入组件。`pnpm build:showcase` 使用游客 AppID 构建 `examples/ui-showcase/dist`。
 
-联调与验收优先使用微信开发者工具 2.x 官方内置 `wechatide` CLI（配合 `wechatide-skill` 与 `miniprogram-dev` 技能），也可通过环境变量注入测试号一键执行端到端回归套件（覆盖 `wcc`/`wcsc` 静态检查、WebView 全量 20 路由交互以及 Skyline + `glass-easel` 引擎验证）：
+联调与验收优先使用微信开发者工具 2.x 官方内置 `wechatide` CLI（配合 `wechatide-skill` 与 `miniprogram-dev` 技能），也可通过环境变量注入测试号一键执行端到端回归套件（覆盖 `wcc`/`wcsc` 静态检查、WebView 全量 116 路由与搜索／分类／进退栈交互以及 Skyline + `glass-easel` 引擎验证）：
 
 ```sh
 FUCKMP_UI_DEVTOOLS_E2E=1 FUCKMP_UI_DEVTOOLS_APPID=<测试号AppID> pnpm test:devtools

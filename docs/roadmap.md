@@ -1,6 +1,6 @@
 # FuckMP UI × FuckMP 协同演进路线图
 
-更新日期：2026-12-29  
+更新日期：2026-12-30  
 适用阶段：`0.1.0-beta.x`（Pre-1.0 Dogfooding 协同演进期）
 
 ## 1. 核心目标与协同原则
@@ -16,7 +16,7 @@
 
 | Naive UI 能力域 | Web 端典型实现 | `fuckmp-ui` + `fuckmp` 原生映射方案 |
 | :--- | :--- | :--- |
-| 布局与零状态容器（`NSpace`、`NDivider`、`NGrid`） | 运行时 VNode 包装 + Flex/Grid | `<template fmp-mode="inline">` 编译期零实例内联展开，不产生成本高昂的自定义组件节点 |
+| 布局与零状态容器（`NSpace`、`NFlex`、`NGrid`/`NGi`、`NLayout`） | 运行时 VNode 包装 + Flex/Grid | `<template fmp-mode="inline">` 编译期零实例内联展开，不产生成本高昂的自定义组件节点 |
 | 条件块级宿主（`<NButton block>`） | 直接作用在真实 `<button>` DOM | `<template fmp-mode="native" fmp-host-style="...">` 编译期将宿主布局样式下沉至调用点 `<n-button>` |
 | 数值范围渲染（`NRate`、`NSkeleton`、`NPagination`） | `v-for="n in count"`（1..N） | `fuckmp` 识别 `Number` 类型 prop / `ref` / `computed` 与算术表达式，编译为 `wxsH.range(...)`（修正微信原生 `wx:for="{{number}}"` 0..N-1 偏差） |
 | 组件元信息（`defineOptions({ name })`） | 运行时组件选项注册 | `fuckmp` 编译期静态擦除合法静态 `name` 与 `inheritAttrs`，仅对无法等价映射的动态选项产出明确降级诊断 |

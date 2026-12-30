@@ -1,5 +1,19 @@
 <template>
   <view class="demo-page">
+    <view class="showcase-topbar">
+      <view class="showcase-topbar__left">
+        <view class="showcase-nav-btn" hover-class="showcase-nav-btn--active" :hover-stay-time="90" @tap="_fmpShowcaseBack">
+          <text class="showcase-nav-btn__arrow">‹</text>
+          <text class="showcase-nav-btn__text">返回</text>
+        </view>
+        <navigator class="showcase-nav-btn showcase-nav-btn--ghost" hover-class="showcase-nav-btn--active" :hover-stay-time="90" url="/pages/index/index" open-type="reLaunch">
+          <text class="showcase-nav-btn__text">目录</text>
+        </navigator>
+      </view>
+      <view class="showcase-topbar__right">
+        <text class="showcase-badge showcase-badge--inline">WXS 视图层</text>
+      </view>
+    </view>
     <text class="demo-eyebrow">编译器示例</text>
     <text class="demo-heading">WXS 视图层交互</text>
     <view class="demo-card">
@@ -10,6 +24,16 @@
       <button @tap="addYuan">金额加 ¥1</button>
       <text class="demo-result">点按：{{ tapStatus }}</text>
       <text class="demo-result">金额变化：{{ changeStatus }}</text>
+    </view>
+    <view class="showcase-pager">
+      <navigator class="showcase-pager__btn" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/watermark" open-type="redirectTo">
+        <text class="showcase-pager__hint">‹ 上一组件</text>
+        <text class="showcase-pager__name">Watermark 水印</text>
+      </navigator>
+      <navigator class="showcase-pager__btn showcase-pager__btn--next" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/index/index" open-type="reLaunch">
+        <text class="showcase-pager__hint">返回首页 ›</text>
+        <text class="showcase-pager__name">全部组件目录</text>
+      </navigator>
     </view>
   </view>
 </template>
@@ -33,5 +57,21 @@ function onWxsTap() {
 
 function onWxsChange(change: string) {
   changeStatus.value = change
+}
+
+function _fmpShowcaseBack() {
+  const g = globalThis as unknown as {
+    getCurrentPages?: () => unknown[]
+    wx?: {
+      navigateBack?: (opts: { delta: number }) => void
+      reLaunch?: (opts: { url: string }) => void
+    }
+  }
+  const depth = typeof g.getCurrentPages === 'function' ? g.getCurrentPages().length : 0
+  if (depth > 1 && g.wx?.navigateBack) {
+    g.wx.navigateBack({ delta: 1 })
+  } else if (g.wx?.reLaunch) {
+    g.wx.reLaunch({ url: '/pages/index/index' })
+  }
 }
 </script>

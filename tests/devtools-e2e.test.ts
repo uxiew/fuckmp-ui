@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync } from 'node:fs'
+import { existsSync, statSync } from 'node:fs'
 import { cp, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
@@ -183,8 +183,8 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
     const wxmlAndWxs = relFiles.filter(file => file.endsWith('.wxml') || file.endsWith('.wxs'))
     const wxssFiles = relFiles.filter(file => file.endsWith('.wxss'))
 
-    expect(wxmlAndWxs.length).toBeGreaterThanOrEqual(58)
-    expect(wxssFiles.length).toBeGreaterThanOrEqual(56)
+    expect(wxmlAndWxs.length).toBeGreaterThanOrEqual(220)
+    expect(wxssFiles.length).toBeGreaterThanOrEqual(218)
 
     for (const filePath of allFiles) {
       if (filePath.endsWith('.wxml') || filePath.endsWith('.wxss')) {
@@ -214,7 +214,7 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
     }
   })
 
-  it('renders all 44 showcase routes cleanly in WeChat DevTools WebView simulator with zero runtime exceptions', async () => {
+  it('renders all 116 showcase routes cleanly in WeChat DevTools WebView simulator with zero runtime exceptions', async () => {
     const mp = await ensureWebviewMiniProgram()
 
     const sysInfo = (await mp.systemInfo()) as { SDKVersion?: string }
@@ -224,7 +224,7 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
     const appConfig = JSON.parse(await readFile(join(tempProjectDir, 'app.json'), 'utf8')) as {
       pages: string[]
     }
-    expect(appConfig.pages).toHaveLength(44)
+    expect(appConfig.pages).toHaveLength(116)
 
     for (const route of appConfig.pages) {
       const page = await reLaunchFast(mp, route)
@@ -235,7 +235,115 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
     }
 
     expect(runtimeExceptions).toEqual([])
-  }, 60000)
+  }, 150000)
+
+  it('verifies showcase gallery search, category filtering, enter/prev-next/back stack preservation, and Wave 4-6 flagship components', async () => {
+    const mp = await ensureWebviewMiniProgram()
+    const indexPage = await reLaunchFast(mp, 'pages/index/index')
+    await indexPage.waitFor(200)
+
+    expect(await indexPage.$('.showcase-hero')).not.toBeNull()
+    expect(await indexPage.data('matchCount')).toBe(115)
+    expect(await indexPage.data('activeCat')).toBe('all')
+
+    // Filter to Form category (27 items)
+    const catPills = await queryAll(indexPage, '.showcase-cat')
+    expect(catPills.length).toBe(8)
+    await catPills[3]!.tap()
+    await indexPage.waitFor(180)
+    expect(await indexPage.data('activeCat')).toBe('form')
+    expect(await indexPage.data('matchCount')).toBe(27)
+    expect((await queryAll(indexPage, '.showcase-item')).length).toBe(27)
+
+    const webviewShotDir = process.env.FUCKMP_UI_DEVTOOLS_SCREENSHOT_DIR?.trim()
+    if (webviewShotDir) {
+      const { mkdir: mkdirAsync } = await import('node:fs/promises')
+      await mkdirAsync(webviewShotDir, { recursive: true })
+      await mp.screenshot({ path: join(webviewShotDir, 'wv-index-form.jpg') })
+    }
+
+    // Live search keyword filtering ('otp' -> 1 item)
+    const searchInput = (await indexPage.$('.showcase-search__input')) as InputControlElement | null
+    expect(searchInput).not.toBeNull()
+    await searchInput!.input('otp')
+    await indexPage.waitFor(200)
+    expect(await indexPage.data('query')).toBe('otp')
+    expect(await indexPage.data('matchCount')).toBe(1)
+    expect((await queryAll(indexPage, '.showcase-item')).length).toBe(1)
+    if (webviewShotDir) {
+      await mp.screenshot({ path: join(webviewShotDir, 'wv-index-otp.jpg') })
+    }
+
+    // Enter /pages/input-otp via navigateTo (keeping indexPage alive at stack bottom)
+    await mp.callWxMethod('navigateTo', { url: '/pages/input-otp' })
+    await delay(400)
+    const otpPage = (await mp.currentPage())!
+    expect(otpPage.path).toBe('pages/input-otp')
+    expect(await otpPage.$('.showcase-topbar')).not.toBeNull()
+    const otpHosts = (await queryAll(otpPage, 'n-input-otp')) as CustomComponentElement[]
+    expect(otpHosts.length).toBe(2)
+    expect(await otpPage.data('code')).toBe('28')
+
+    // Switch sub-page via redirectTo (simulating bottom prev/next pager without growing page stack)
+    await mp.callWxMethod('redirectTo', { url: '/pages/qr-code' })
+    await delay(400)
+    const qrPage = (await mp.currentPage())!
+    expect(qrPage.path).toBe('pages/qr-code')
+    const qrHost = (await qrPage.$('n-qr-code')) as CustomComponentElement | null
+    expect(qrHost).not.toBeNull()
+    expect(String(await qrHost!.data('svgUri')).startsWith('data:image/svg+xml;utf8,')).toBe(true)
+
+    // Tap unified top-bar '返回' button -> pops back to pages/index/index with preserved filter state
+    const backBtn = (await qrPage.$('.showcase-nav-btn'))!
+    await backBtn.tap()
+    await delay(450)
+    const returnedIndex = (await mp.currentPage())!
+    expect(returnedIndex.path).toBe('pages/index/index')
+    expect(await returnedIndex.data('activeCat')).toBe('form')
+    expect(await returnedIndex.data('query')).toBe('otp')
+    expect(await returnedIndex.data('matchCount')).toBe(1)
+
+    // Clear search & reset to 'all'
+    const clearBtn = await returnedIndex.$('.showcase-search__clear')
+    expect(clearBtn).not.toBeNull()
+    await clearBtn!.tap()
+    await (await queryAll(returnedIndex, '.showcase-cat'))[0]!.tap()
+    await returnedIndex.waitFor(180)
+    expect(await returnedIndex.data('matchCount')).toBe(115)
+    expect((await queryAll(returnedIndex, '.showcase-item')).length).toBe(115)
+    if (webviewShotDir) {
+      await mp.screenshot({ path: join(webviewShotDir, 'wv-index-all.jpg') })
+    }
+
+    // VirtualList (2,000 items backed by <= 16 visible DOM rows) + Dialog useDialog() static composable
+    const vlistPage = await reLaunchFast(mp, 'pages/virtual-list')
+    await vlistPage.waitFor(250)
+    const vlistHost = (await vlistPage.$('n-virtual-list')) as CustomComponentElement | null
+    expect(vlistHost).not.toBeNull()
+    const visibleItems = (await vlistHost!.data('visibleItems')) as unknown[]
+    expect(visibleItems.length).toBeGreaterThan(0)
+    expect(visibleItems.length).toBeLessThanOrEqual(16)
+
+    const dialogPage = await reLaunchFast(mp, 'pages/dialog')
+    await dialogPage.waitFor(200)
+    expect(await dialogPage.data('dialogShow')).toBe(false)
+    const dialogBtns = await queryAll(dialogPage, 'n-button')
+    await (await dialogBtns[0]!.$('.fmp-ui-button'))!.tap()
+    await dialogPage.waitFor(200)
+    expect(await dialogPage.data('dialogShow')).toBe(true)
+    expect(await dialogPage.data('dialogType')).toBe('warning')
+    if (webviewShotDir) {
+      await mp.screenshot({ path: join(webviewShotDir, 'wv-dialog-open.jpg') })
+      await reLaunchFast(mp, 'pages/color-picker')
+      await delay(250)
+      await mp.screenshot({ path: join(webviewShotDir, 'wv-color-picker.jpg') })
+      await reLaunchFast(mp, 'pages/virtual-list')
+      await delay(250)
+      await mp.screenshot({ path: join(webviewShotDir, 'wv-virtual-list.jpg') })
+    }
+
+    expect(runtimeExceptions).toEqual([])
+  }, 90000)
 
   it('verifies Button props/withDefaults, named + default slots, disabled/loading guards, and CSS custom properties', async () => {
     const mp = await ensureWebviewMiniProgram()
@@ -675,7 +783,7 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
 
       const appWxssPath = join(skylineDir, 'app.wxss')
       const existingWxss = await readFile(appWxssPath, 'utf8')
-      await writeFile(appWxssPath, `${existingWxss}\n.demo-page { padding-top: 56px; }\n`, 'utf8')
+      await writeFile(appWxssPath, `${existingWxss}\n.demo-page { padding-top: 96px; }\n`, 'utf8')
 
       runWechatIde(['open_project_window', '--project', skylineDir])
       await delay(4000)
@@ -688,6 +796,16 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
         'currentPage'
       ]) as { currentPage?: { path?: string } }
       expect(initialInfo.currentPage?.path).toBe('pages/index/index')
+      const indexMatch = runWechatIde([
+        'automation_page_action',
+        '--project',
+        skylineDir,
+        '--action',
+        'getData',
+        '--data-path',
+        'matchCount'
+      ]) as { data?: number }
+      expect(indexMatch.data).toBe(115)
 
       const screenshotDir = process.env.FUCKMP_UI_DEVTOOLS_SCREENSHOT_DIR?.trim()
       if (screenshotDir) {
@@ -696,6 +814,7 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
       }
 
       for (const route of [
+        'pages/index/index',
         'pages/button',
         'pages/nav-bar',
         'pages/date-picker',
@@ -723,10 +842,33 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
         'pages/tabs',
         'pages/card',
         'pages/spin',
+        'pages/qr-code',
+        'pages/input-otp',
+        'pages/virtual-list',
+        'pages/gradient-text',
+        'pages/color-picker',
+        'pages/dialog',
         'pages/wxs/index'
       ]) {
-        runWechatIde(['simulator_open_page', '--project', skylineDir, '--page', route])
-        await delay(1200)
+        const willShot = Boolean(
+          screenshotDir &&
+          [
+            'pages/index/index',
+            'pages/button',
+            'pages/qr-code',
+            'pages/input-otp',
+            'pages/gradient-text',
+            'pages/date-picker',
+            'pages/steps',
+            'pages/pagination'
+          ].includes(route)
+        )
+        if (route !== 'pages/index/index') {
+          runWechatIde(['simulator_open_page', '--project', skylineDir, '--page', route])
+          await delay(willShot ? 2000 : 850)
+        } else {
+          await delay(1500)
+        }
         const info = runWechatIde([
           'automation_runtime_info',
           '--project',
@@ -735,25 +877,17 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
           'currentPage'
         ]) as { currentPage?: { path?: string } }
         expect(info.currentPage?.path).toBe(route)
-        if (
-          screenshotDir &&
-          [
-            'pages/date-picker',
-            'pages/cascader',
-            'pages/upload',
-            'pages/steps',
-            'pages/pagination',
-            'pages/message'
-          ].includes(route)
-        ) {
+        if (willShot && screenshotDir) {
           const shotName = route.replace(/^pages\//, '').replaceAll('/', '-') + '.jpg'
+          const shotPath = join(screenshotDir, shotName)
           runWechatIde([
             'simulator_screenshot',
             '--project',
             skylineDir,
             '--path',
-            join(screenshotDir, shotName)
+            shotPath
           ])
+          expect(statSync(shotPath).size).toBeGreaterThan(20000)
         }
       }
 
@@ -811,5 +945,5 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
       })
       await rm(skylineDir, { recursive: true, force: true })
     }
-  }, 180000)
+  }, 300000)
 })

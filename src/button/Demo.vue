@@ -22,7 +22,7 @@
         <NButton size="medium">Medium</NButton>
         <NButton size="large">Large</NButton>
       </NSpace>
-      <NSpace :size="8" style="margin-top: 12px">
+      <NSpace :size="8" align="center" style="margin-top: 12px">
         <NButton ghost type="primary">Ghost</NButton>
         <NButton dashed type="primary">Dashed</NButton>
         <NButton text type="primary">Text</NButton>

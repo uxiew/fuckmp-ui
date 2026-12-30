@@ -152,12 +152,15 @@ function nextPage() {
   flex-direction: row;
   align-items: center;
   flex-wrap: wrap;
+  row-gap: 6px;
 }
 .fmp-ui-pagination--disabled { opacity: 0.62; }
 .fmp-ui-pagination__pages {
   display: flex;
   flex-direction: row;
   align-items: center;
+  flex-wrap: wrap;
+  row-gap: 6px;
 }
 .fmp-ui-pagination__btn,
 .fmp-ui-pagination__item {
@@ -165,10 +168,10 @@ function nextPage() {
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  min-width: 32px;
-  height: 32px;
-  margin: 0 3px;
-  padding: 0 8px;
+  min-width: 28px;
+  height: 28px;
+  margin: 0 2px;
+  padding: 0 6px;
   border: 1px solid var(--fmp-ui-border-color, rgb(224, 224, 230));
   border-radius: var(--fmp-ui-radius, 3px);
   background: var(--fmp-ui-surface, #fff);
@@ -189,16 +192,16 @@ function nextPage() {
 }
 .fmp-ui-pagination--small .fmp-ui-pagination__btn,
 .fmp-ui-pagination--small .fmp-ui-pagination__item {
-  min-width: 26px;
-  height: 26px;
-  padding: 0 6px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
   font-size: 12px;
 }
 .fmp-ui-pagination--large .fmp-ui-pagination__btn,
 .fmp-ui-pagination--large .fmp-ui-pagination__item {
-  min-width: 38px;
-  height: 38px;
-  padding: 0 10px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
   font-size: 14px;
 }
 .fmp-ui-pagination__btn::after,
