@@ -1,5 +1,5 @@
 --- WXML ---
-<view class="demo-page"><view class="showcase-topbar"><view class="showcase-topbar__left"><view hover-class="showcase-nav-btn--active" hover-stay-time="{{90}}" bind:tap="_fmpShowcaseBack" class="showcase-nav-btn"><text class="showcase-nav-btn__arrow">‹</text><text class="showcase-nav-btn__text">返回</text></view><navigator hover-class="showcase-nav-btn--active" hover-stay-time="{{90}}" url="/pages/index/index" open-type="reLaunch" class="showcase-nav-btn showcase-nav-btn--ghost"><text class="showcase-nav-btn__text">目录</text></navigator></view><view class="showcase-topbar__right"><text class="showcase-badge showcase-badge--inline">Inline 零实例</text><text class="showcase-badge">126 / 129</text></view></view><text class="demo-eyebrow">基础 · 编译期内联排版</text><text class="demo-heading">Ul 无序列表</text><view class="demo-card"><text class="demo-section-title">无序条目排版容器与对齐模式</text><view class="fmp-ui-ul fmp-sfc-SCOPE"><text>• 零虚拟 DOM 编译期静态模板映射</text><text>• 同拍最小路径 setData 自动折叠</text><text>• WebView 与 Skyline 双引擎一致渲染</text></view></view><view class="demo-card showcase-code-card"><view class="showcase-code-bar"><text class="showcase-code-bar__title">示例代码 · 长按可选</text><view hover-class="showcase-nav-btn--active" hover-stay-time="{{90}}" bind:tap="_fmpCopySnippet" class="showcase-code-bar__copy"><text class="showcase-code-bar__copy-text">复制代码</text></view></view><text user-select="{{true}}" class="demo-code">{{snippet}}</text></view><view class="showcase-pager"><navigator hover-class="showcase-item--hover" hover-stay-time="{{90}}" url="/pages/tree-select" open-type="redirectTo" class="showcase-pager__btn"><text class="showcase-pager__hint">‹ 上一组件</text><text class="showcase-pager__name">TreeSelect 树型选择</text></navigator><navigator hover-class="showcase-item--hover" hover-stay-time="{{90}}" url="/pages/upload" open-type="redirectTo" class="showcase-pager__btn showcase-pager__btn--next"><text class="showcase-pager__hint">下一组件 ›</text><text class="showcase-pager__name">Upload 文件上传</text></navigator></view></view>
+<view class="{{'showcase-shell' + ' ' + (_fmpDark ? 'showcase-shell--dark' : '')}}"><view class="showcase-subbar"><view class="showcase-topbar__left"><view hover-class="showcase-nav-btn--active" hover-stay-time="{{90}}" bind:tap="_fmpShowcaseBack" class="showcase-nav-btn"><text class="showcase-nav-btn__arrow">‹</text><text class="showcase-nav-btn__text">返回</text></view><navigator hover-class="showcase-nav-btn--active" hover-stay-time="{{90}}" url="/pages/index/index" open-type="reLaunch" class="showcase-nav-btn showcase-nav-btn--ghost"><text class="showcase-nav-btn__text">目录</text></navigator></view><view class="showcase-topbar__right"><view hover-class="showcase-nav-btn--active" hover-stay-time="{{80}}" bind:tap="_fmpToggleDark" class="showcase-nav-btn showcase-nav-btn--ghost"><text class="showcase-nav-btn__text">{{_fmpDark ? '浅色' : '暗黑'}}</text></view><text class="showcase-badge showcase-badge--inline">Inline 零实例</text><text class="showcase-badge">126/129</text></view></view><scroll-view scroll-y="" type="list" show-scrollbar="{{false}}" enhanced="" class="showcase-scroll"><view class="demo-page"><text class="demo-eyebrow">基础 · 编译期内联排版</text><text class="demo-heading">Ul 无序列表</text><view class="demo-card"><text class="demo-section-title">无序条目排版容器与对齐模式</text><view class="fmp-ui-ul fmp-sfc-SCOPE"><text>• 零虚拟 DOM 编译期静态模板映射</text><text>• 同拍最小路径 setData 自动折叠</text><text>• WebView 与 Skyline 双引擎一致渲染</text></view></view><view class="demo-card showcase-code-card"><view class="showcase-code-bar"><text class="showcase-code-bar__title">示例代码 · 长按可选</text><view hover-class="showcase-nav-btn--active" hover-stay-time="{{90}}" bind:tap="_fmpCopySnippet" class="showcase-code-bar__copy"><text class="showcase-code-bar__copy-text">复制代码</text></view></view><text user-select="{{true}}" class="demo-code">{{snippet}}</text></view><view class="showcase-pager"><navigator hover-class="showcase-item--hover" hover-stay-time="{{90}}" url="/pages/tree-select" open-type="redirectTo" class="showcase-pager__btn"><text class="showcase-pager__hint">‹ 上一组件</text><text class="showcase-pager__name">TreeSelect 树型选择</text></navigator><navigator hover-class="showcase-item--hover" hover-stay-time="{{90}}" url="/pages/upload" open-type="redirectTo" class="showcase-pager__btn showcase-pager__btn--next"><text class="showcase-pager__hint">下一组件 ›</text><text class="showcase-pager__name">Upload 文件上传</text></navigator></view></view><view class="showcase-safe-bottom"></view></scroll-view></view>
 
 --- WXSS ---
 .fmp-ui-ul.fmp-sfc-SCOPE {
@@ -38,8 +38,21 @@ const { createPage, __fmpComposition } = require('../runtime-injection.js');
 // 页面选项
 const pageOptions = {
     data: {
-    snippet: "<NUl>\n  <text>• 零虚拟 DOM 编译期静态模板映射</text>\n  <text>• 同拍最小路径 setData 自动折叠</text>\n  <text>• WebView 与 Skyline 双引擎一致渲染</text>\n</NUl>"
+    snippet: "<NUl>\n  <text>• 零虚拟 DOM 编译期静态模板映射</text>\n  <text>• 同拍最小路径 setData 自动折叠</text>\n  <text>• WebView 与 Skyline 双引擎一致渲染</text>\n</NUl>",
+    _fmpDark: false
   },
+    _fmpSyncNavColor: function(dark) {
+  const g = globalThis;
+  g.wx?.setNavigationBarColor?.({
+    frontColor: dark ? '#ffffff' : '#000000',
+    backgroundColor: dark ? '#18181c' : '#ffffff'
+  });
+  g.wx?.setStorageSync?.('fmp_showcase_theme', dark ? 'dark' : 'light');
+},
+    _fmpToggleDark: function() {
+  this._fmpDark.value = !this._fmpDark.value;
+  this._fmpSyncNavColor(this._fmpDark.value);
+},
     _fmpShowcaseBack: function() {
   const g = globalThis;
   const depth = typeof g.getCurrentPages === 'function' ? g.getCurrentPages().length : 0;
@@ -61,7 +74,21 @@ const pageOptions = {
 },
     _updateComputed: function() {
     // 没有计算属性需要更新
+  },
+    onReady: function() {
+    (function() {
+  const g = globalThis;
+  if (g.wx?.getStorageSync?.('fmp_showcase_theme') === 'dark') {
+    this._fmpDark.value = true;
+    this._fmpSyncNavColor(true);
   }
+}).call(this, ...arguments);;
+  },
+    _reactiveVariables: [{
+        name: "_fmpDark",
+        type: "ref",
+        initialValue: false
+      }]
   };
 
 // 创建页面

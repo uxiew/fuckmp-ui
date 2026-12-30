@@ -1,5 +1,5 @@
 --- WXML ---
-<view class="demo-page"><view class="showcase-topbar"><view class="showcase-topbar__left"><view hover-class="showcase-nav-btn--active" hover-stay-time="{{90}}" bind:tap="_fmpShowcaseBack" class="showcase-nav-btn"><text class="showcase-nav-btn__arrow">‹</text><text class="showcase-nav-btn__text">返回</text></view><navigator hover-class="showcase-nav-btn--active" hover-stay-time="{{90}}" url="/pages/index/index" open-type="reLaunch" class="showcase-nav-btn showcase-nav-btn--ghost"><text class="showcase-nav-btn__text">目录</text></navigator></view><view class="showcase-topbar__right"><text class="showcase-badge showcase-badge--inline">Inline 零实例</text><text class="showcase-badge">49 / 129</text></view></view><text class="demo-eyebrow">布局 · 编译期静态列宽折叠</text><text class="demo-heading">Gi 栅格项</text><view class="demo-card"><text class="demo-section-title">跨列、偏移与尾部靠右</text><view style="display: flex; flex-wrap: wrap; row-gap: 8px; margin: 0 -4px;"><view class="fmp-ui-gi fmp-sfc-SCOPE" style="display: block; width: 33.33333333333333%; margin-left: 0px; padding-left: 4px; padding-right: 4px;"><text class="demo-tile" style="display: block; text-align: center;">span 8</text></view><view class="fmp-ui-gi fmp-sfc-SCOPE" style="display: block; width: 33.33333333333333%; margin-left: 33.33333333333333%; padding-left: 4px; padding-right: 4px;"><text class="demo-tile" style="display: block; text-align: center;">offset 8</text></view><view class="fmp-ui-gi fmp-sfc-SCOPE" style="display: block; width: 25%; margin-left: 0px; padding-left: 4px; padding-right: 4px;"><text class="demo-tile" style="display: block; text-align: center;">筛选区</text></view><view class="fmp-ui-gi fmp-sfc-SCOPE fmp-ui-gi--suffix" style="display: block; width: 25%; margin-left: auto; padding-left: 4px; padding-right: 4px;"><text class="demo-tile" style="display: block; text-align: center;">suffix</text></view></view></view><view class="demo-card showcase-code-card"><view class="showcase-code-bar"><text class="showcase-code-bar__title">示例代码 · 长按可选</text><view hover-class="showcase-nav-btn--active" hover-stay-time="{{90}}" bind:tap="_fmpCopySnippet" class="showcase-code-bar__copy"><text class="showcase-code-bar__copy-text">复制代码</text></view></view><text user-select="{{true}}" class="demo-code">{{snippet}}</text></view><view class="showcase-pager"><navigator hover-class="showcase-item--hover" hover-stay-time="{{90}}" url="/pages/form-item-gi" open-type="redirectTo" class="showcase-pager__btn"><text class="showcase-pager__hint">‹ 上一组件</text><text class="showcase-pager__name">FormItemGi 栅格表单项</text></navigator><navigator hover-class="showcase-item--hover" hover-stay-time="{{90}}" url="/pages/gradient-text" open-type="redirectTo" class="showcase-pager__btn showcase-pager__btn--next"><text class="showcase-pager__hint">下一组件 ›</text><text class="showcase-pager__name">GradientText 渐变文字</text></navigator></view></view>
+<view class="{{'showcase-shell' + ' ' + (_fmpDark ? 'showcase-shell--dark' : '')}}"><view class="showcase-subbar"><view class="showcase-topbar__left"><view hover-class="showcase-nav-btn--active" hover-stay-time="{{90}}" bind:tap="_fmpShowcaseBack" class="showcase-nav-btn"><text class="showcase-nav-btn__arrow">‹</text><text class="showcase-nav-btn__text">返回</text></view><navigator hover-class="showcase-nav-btn--active" hover-stay-time="{{90}}" url="/pages/index/index" open-type="reLaunch" class="showcase-nav-btn showcase-nav-btn--ghost"><text class="showcase-nav-btn__text">目录</text></navigator></view><view class="showcase-topbar__right"><view hover-class="showcase-nav-btn--active" hover-stay-time="{{80}}" bind:tap="_fmpToggleDark" class="showcase-nav-btn showcase-nav-btn--ghost"><text class="showcase-nav-btn__text">{{_fmpDark ? '浅色' : '暗黑'}}</text></view><text class="showcase-badge showcase-badge--inline">Inline 零实例</text><text class="showcase-badge">49/129</text></view></view><scroll-view scroll-y="" type="list" show-scrollbar="{{false}}" enhanced="" class="showcase-scroll"><view class="demo-page"><text class="demo-eyebrow">布局 · 编译期静态列宽折叠</text><text class="demo-heading">Gi 栅格项</text><view class="demo-card"><text class="demo-section-title">跨列、偏移与尾部靠右</text><view style="display: flex; flex-wrap: wrap; row-gap: 8px; margin: 0 -4px;"><view class="fmp-ui-gi fmp-sfc-SCOPE" style="display: block; width: 33.33333333333333%; margin-left: 0px; padding-left: 4px; padding-right: 4px;"><text class="demo-tile" style="display: block; text-align: center;">span 8</text></view><view class="fmp-ui-gi fmp-sfc-SCOPE" style="display: block; width: 33.33333333333333%; margin-left: 33.33333333333333%; padding-left: 4px; padding-right: 4px;"><text class="demo-tile" style="display: block; text-align: center;">offset 8</text></view><view class="fmp-ui-gi fmp-sfc-SCOPE" style="display: block; width: 25%; margin-left: 0px; padding-left: 4px; padding-right: 4px;"><text class="demo-tile" style="display: block; text-align: center;">筛选区</text></view><view class="fmp-ui-gi fmp-sfc-SCOPE fmp-ui-gi--suffix" style="display: block; width: 25%; margin-left: auto; padding-left: 4px; padding-right: 4px;"><text class="demo-tile" style="display: block; text-align: center;">suffix</text></view></view></view><view class="demo-card showcase-code-card"><view class="showcase-code-bar"><text class="showcase-code-bar__title">示例代码 · 长按可选</text><view hover-class="showcase-nav-btn--active" hover-stay-time="{{90}}" bind:tap="_fmpCopySnippet" class="showcase-code-bar__copy"><text class="showcase-code-bar__copy-text">复制代码</text></view></view><text user-select="{{true}}" class="demo-code">{{snippet}}</text></view><view class="showcase-pager"><navigator hover-class="showcase-item--hover" hover-stay-time="{{90}}" url="/pages/form-item-gi" open-type="redirectTo" class="showcase-pager__btn"><text class="showcase-pager__hint">‹ 上一组件</text><text class="showcase-pager__name">FormItemGi 栅格表单项</text></navigator><navigator hover-class="showcase-item--hover" hover-stay-time="{{90}}" url="/pages/gradient-text" open-type="redirectTo" class="showcase-pager__btn showcase-pager__btn--next"><text class="showcase-pager__hint">下一组件 ›</text><text class="showcase-pager__name">GradientText 渐变文字</text></navigator></view></view><view class="showcase-safe-bottom"></view></scroll-view></view>
 
 --- WXSS ---
 .fmp-ui-gi.fmp-sfc-SCOPE {
@@ -28,8 +28,21 @@ const { createPage, __fmpComposition } = require('../runtime-injection.js');
 // 页面选项
 const pageOptions = {
     data: {
-    snippet: "<NGi :span=\"8\" :x-gap=\"8\">\n  <text class=\"demo-tile\" style=\"display: block; text-align: center;\">span 8</text>\n</NGi>"
+    snippet: "<NGi :span=\"8\" :x-gap=\"8\">\n  <text class=\"demo-tile\" style=\"display: block; text-align: center;\">span 8</text>\n</NGi>",
+    _fmpDark: false
   },
+    _fmpSyncNavColor: function(dark) {
+  const g = globalThis;
+  g.wx?.setNavigationBarColor?.({
+    frontColor: dark ? '#ffffff' : '#000000',
+    backgroundColor: dark ? '#18181c' : '#ffffff'
+  });
+  g.wx?.setStorageSync?.('fmp_showcase_theme', dark ? 'dark' : 'light');
+},
+    _fmpToggleDark: function() {
+  this._fmpDark.value = !this._fmpDark.value;
+  this._fmpSyncNavColor(this._fmpDark.value);
+},
     _fmpShowcaseBack: function() {
   const g = globalThis;
   const depth = typeof g.getCurrentPages === 'function' ? g.getCurrentPages().length : 0;
@@ -51,7 +64,21 @@ const pageOptions = {
 },
     _updateComputed: function() {
     // 没有计算属性需要更新
+  },
+    onReady: function() {
+    (function() {
+  const g = globalThis;
+  if (g.wx?.getStorageSync?.('fmp_showcase_theme') === 'dark') {
+    this._fmpDark.value = true;
+    this._fmpSyncNavColor(true);
   }
+}).call(this, ...arguments);;
+  },
+    _reactiveVariables: [{
+        name: "_fmpDark",
+        type: "ref",
+        initialValue: false
+      }]
   };
 
 // 创建页面

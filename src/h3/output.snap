@@ -47,7 +47,7 @@ function classes(value, encoded) {
 
 module.exports = { classes: classes };
 </wxs>
-<view class="demo-page"><view class="showcase-topbar"><view class="showcase-topbar__left"><view hover-class="showcase-nav-btn--active" hover-stay-time="{{90}}" bind:tap="_fmpShowcaseBack" class="showcase-nav-btn"><text class="showcase-nav-btn__arrow">‹</text><text class="showcase-nav-btn__text">返回</text></view><navigator hover-class="showcase-nav-btn--active" hover-stay-time="{{90}}" url="/pages/index/index" open-type="reLaunch" class="showcase-nav-btn showcase-nav-btn--ghost"><text class="showcase-nav-btn__text">目录</text></navigator></view><view class="showcase-topbar__right"><text class="showcase-badge showcase-badge--inline">Inline 零实例</text><text class="showcase-badge">54 / 129</text></view></view><text class="demo-eyebrow">基础 · 编译期内联排版</text><text class="demo-heading">H3 三级标题</text><view class="demo-card"><text class="demo-section-title">语义边条 prefix="bar" 与状态色</text><view class="{{'fmp-ui-h3 fmp-sfc-SCOPE' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-h3--' + ('primary'))], [2, [['fmp-ui-h3--bar', ('bar') === 'bar'], ['fmp-ui-h3--align-text', ('bar') === 'bar' && (false)]]]]], true))}}"><text>Naive UI 风格三级标题（18px）</text></view><view class="{{'fmp-ui-h3 fmp-sfc-SCOPE' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-h3--' + ('info'))], [2, [['fmp-ui-h3--bar', ('bar') === 'bar'], ['fmp-ui-h3--align-text', ('bar') === 'bar' && (false)]]]]], true))}}"><text>信息态装饰竖条三级标题</text></view><view class="{{'fmp-ui-h3 fmp-sfc-SCOPE' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-h3--' + ('default'))], [2, [['fmp-ui-h3--bar', ('') === 'bar'], ['fmp-ui-h3--align-text', ('') === 'bar' && (false)]]]]], true))}}"><text>默认无边条三级标题</text></view></view><view class="demo-card showcase-code-card"><view class="showcase-code-bar"><text class="showcase-code-bar__title">示例代码 · 长按可选</text><view hover-class="showcase-nav-btn--active" hover-stay-time="{{90}}" bind:tap="_fmpCopySnippet" class="showcase-code-bar__copy"><text class="showcase-code-bar__copy-text">复制代码</text></view></view><text user-select="{{true}}" class="demo-code">{{snippet}}</text></view><view class="showcase-pager"><navigator hover-class="showcase-item--hover" hover-stay-time="{{90}}" url="/pages/h2" open-type="redirectTo" class="showcase-pager__btn"><text class="showcase-pager__hint">‹ 上一组件</text><text class="showcase-pager__name">H2 二级标题</text></navigator><navigator hover-class="showcase-item--hover" hover-stay-time="{{90}}" url="/pages/h4" open-type="redirectTo" class="showcase-pager__btn showcase-pager__btn--next"><text class="showcase-pager__hint">下一组件 ›</text><text class="showcase-pager__name">H4 四级标题</text></navigator></view></view>
+<view class="{{'showcase-shell' + ' ' + (_fmpDark ? 'showcase-shell--dark' : '')}}"><view class="showcase-subbar"><view class="showcase-topbar__left"><view hover-class="showcase-nav-btn--active" hover-stay-time="{{90}}" bind:tap="_fmpShowcaseBack" class="showcase-nav-btn"><text class="showcase-nav-btn__arrow">‹</text><text class="showcase-nav-btn__text">返回</text></view><navigator hover-class="showcase-nav-btn--active" hover-stay-time="{{90}}" url="/pages/index/index" open-type="reLaunch" class="showcase-nav-btn showcase-nav-btn--ghost"><text class="showcase-nav-btn__text">目录</text></navigator></view><view class="showcase-topbar__right"><view hover-class="showcase-nav-btn--active" hover-stay-time="{{80}}" bind:tap="_fmpToggleDark" class="showcase-nav-btn showcase-nav-btn--ghost"><text class="showcase-nav-btn__text">{{_fmpDark ? '浅色' : '暗黑'}}</text></view><text class="showcase-badge showcase-badge--inline">Inline 零实例</text><text class="showcase-badge">54/129</text></view></view><scroll-view scroll-y="" type="list" show-scrollbar="{{false}}" enhanced="" class="showcase-scroll"><view class="demo-page"><text class="demo-eyebrow">基础 · 编译期内联排版</text><text class="demo-heading">H3 三级标题</text><view class="demo-card"><text class="demo-section-title">语义边条 prefix="bar" 与状态色</text><view class="{{'fmp-ui-h3 fmp-sfc-SCOPE' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-h3--' + ('primary'))], [2, [['fmp-ui-h3--bar', ('bar') === 'bar'], ['fmp-ui-h3--align-text', ('bar') === 'bar' && (false)]]]]], true))}}"><text>Naive UI 风格三级标题（18px）</text></view><view class="{{'fmp-ui-h3 fmp-sfc-SCOPE' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-h3--' + ('info'))], [2, [['fmp-ui-h3--bar', ('bar') === 'bar'], ['fmp-ui-h3--align-text', ('bar') === 'bar' && (false)]]]]], true))}}"><text>信息态装饰竖条三级标题</text></view><view class="{{'fmp-ui-h3 fmp-sfc-SCOPE' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-h3--' + ('default'))], [2, [['fmp-ui-h3--bar', ('') === 'bar'], ['fmp-ui-h3--align-text', ('') === 'bar' && (false)]]]]], true))}}"><text>默认无边条三级标题</text></view></view><view class="demo-card showcase-code-card"><view class="showcase-code-bar"><text class="showcase-code-bar__title">示例代码 · 长按可选</text><view hover-class="showcase-nav-btn--active" hover-stay-time="{{90}}" bind:tap="_fmpCopySnippet" class="showcase-code-bar__copy"><text class="showcase-code-bar__copy-text">复制代码</text></view></view><text user-select="{{true}}" class="demo-code">{{snippet}}</text></view><view class="showcase-pager"><navigator hover-class="showcase-item--hover" hover-stay-time="{{90}}" url="/pages/h2" open-type="redirectTo" class="showcase-pager__btn"><text class="showcase-pager__hint">‹ 上一组件</text><text class="showcase-pager__name">H2 二级标题</text></navigator><navigator hover-class="showcase-item--hover" hover-stay-time="{{90}}" url="/pages/h4" open-type="redirectTo" class="showcase-pager__btn showcase-pager__btn--next"><text class="showcase-pager__hint">下一组件 ›</text><text class="showcase-pager__name">H4 四级标题</text></navigator></view></view><view class="showcase-safe-bottom"></view></scroll-view></view>
 
 --- WXSS ---
 .fmp-ui-h3.fmp-sfc-SCOPE {
@@ -105,8 +105,21 @@ const { createPage, __fmpComposition } = require('../runtime-injection.js');
 // 页面选项
 const pageOptions = {
     data: {
-    snippet: "<NH3 prefix=\"bar\" type=\"primary\">\n  <text>Naive UI 风格三级标题（18px）</text>\n</NH3>"
+    snippet: "<NH3 prefix=\"bar\" type=\"primary\">\n  <text>Naive UI 风格三级标题（18px）</text>\n</NH3>",
+    _fmpDark: false
   },
+    _fmpSyncNavColor: function(dark) {
+  const g = globalThis;
+  g.wx?.setNavigationBarColor?.({
+    frontColor: dark ? '#ffffff' : '#000000',
+    backgroundColor: dark ? '#18181c' : '#ffffff'
+  });
+  g.wx?.setStorageSync?.('fmp_showcase_theme', dark ? 'dark' : 'light');
+},
+    _fmpToggleDark: function() {
+  this._fmpDark.value = !this._fmpDark.value;
+  this._fmpSyncNavColor(this._fmpDark.value);
+},
     _fmpShowcaseBack: function() {
   const g = globalThis;
   const depth = typeof g.getCurrentPages === 'function' ? g.getCurrentPages().length : 0;
@@ -128,7 +141,21 @@ const pageOptions = {
 },
     _updateComputed: function() {
     // 没有计算属性需要更新
+  },
+    onReady: function() {
+    (function() {
+  const g = globalThis;
+  if (g.wx?.getStorageSync?.('fmp_showcase_theme') === 'dark') {
+    this._fmpDark.value = true;
+    this._fmpSyncNavColor(true);
   }
+}).call(this, ...arguments);;
+  },
+    _reactiveVariables: [{
+        name: "_fmpDark",
+        type: "ref",
+        initialValue: false
+      }]
   };
 
 // 创建页面

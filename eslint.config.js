@@ -67,6 +67,8 @@ export default [
       'node_modules/',
       'dist/',
       'coverage/',
+      'docs/.vitepress/dist/',
+      'docs/.vitepress/cache/',
       'examples/*/dist/',
       'examples/*/node_modules/'
     ]

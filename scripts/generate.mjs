@@ -16,6 +16,15 @@ const categories = {
 }
 const wxsExample = { route: 'wxs/index', title: 'WXS 视图层交互' }
 
+const featuredDemos = [
+  { name: 'button', tag: '基础', tone: 'emerald', title: 'NButton 按钮', desc: '全层级变体 · 触控反馈' },
+  { name: 'form', tag: '表单', tone: 'blue', title: 'NForm 校验表单', desc: '移动端顶置标签 · 校验' },
+  { name: 'data-table', tag: '表格', tone: 'amber', title: 'NDataTable 表格', desc: '横滑适配 · 密度与筛选' },
+  { name: 'drawer', tag: '弹层', tone: 'purple', title: 'NDrawer 抽屉', desc: '底部 Sheet · 侧滑面板' },
+  { name: 'tabs', tag: '导航', tone: 'emerald', title: 'NTabs 标签页', desc: 'Line / Segment / Card' },
+  { name: 'progress', tag: '进度', tone: 'blue', title: 'NProgress 进度', desc: '线形 · 环形 · 仪表盘' }
+]
+
 function toPascalTag(name) {
   return 'N' + name.split('-').map(part => part[0].toUpperCase() + part.slice(1)).join('')
 }
@@ -73,11 +82,11 @@ function renderSubpageChrome(component, index, components) {
   const modeLabel = component.inline
     ? 'Inline 零实例'
     : component.hasComposable
-      ? 'Native · Composable'
-      : 'Native 组件'
+      ? 'Composable'
+      : 'Native'
 
-  const topbar = [
-    '    <view class="showcase-topbar">',
+  const subbar = [
+    '    <view class="showcase-subbar">',
     '      <view class="showcase-topbar__left">',
     '        <view class="showcase-nav-btn" hover-class="showcase-nav-btn--active" :hover-stay-time="90" @tap="_fmpShowcaseBack">',
     '          <text class="showcase-nav-btn__arrow">‹</text>',
@@ -88,8 +97,11 @@ function renderSubpageChrome(component, index, components) {
     '        </navigator>',
     '      </view>',
     '      <view class="showcase-topbar__right">',
+    '        <view class="showcase-nav-btn showcase-nav-btn--ghost" hover-class="showcase-nav-btn--active" :hover-stay-time="80" @tap="_fmpToggleDark">',
+    '          <text class="showcase-nav-btn__text">{{ _fmpDark ? \'浅色\' : \'暗黑\' }}</text>',
+    '        </view>',
     `        <text class="showcase-badge ${modeClass}">${modeLabel}</text>`,
-    `        <text class="showcase-badge">${index + 1} / ${total}</text>`,
+    `        <text class="showcase-badge">${index + 1}/${total}</text>`,
     '      </view>',
     '    </view>'
   ].join('\n')
@@ -140,6 +152,28 @@ function renderSubpageChrome(component, index, components) {
   ].join('\n')
 
   const helpers = [
+    'const _fmpDark = _fmpRef(false)',
+    'function _fmpSyncNavColor(dark: boolean) {',
+    '  const g = globalThis as unknown as {',
+    '    wx?: {',
+    '      setNavigationBarColor?: (opts: { frontColor: string; backgroundColor: string }) => void',
+    '      setStorageSync?: (k: string, v: string) => void',
+    '    }',
+    '  }',
+    "  g.wx?.setNavigationBarColor?.({ frontColor: dark ? '#ffffff' : '#000000', backgroundColor: dark ? '#18181c' : '#ffffff' })",
+    "  g.wx?.setStorageSync?.('fmp_showcase_theme', dark ? 'dark' : 'light')",
+    '}',
+    'onMounted(() => {',
+    '  const g = globalThis as unknown as { wx?: { getStorageSync?: (k: string) => string } }',
+    "  if (g.wx?.getStorageSync?.('fmp_showcase_theme') === 'dark') {",
+    '    _fmpDark.value = true',
+    '    _fmpSyncNavColor(true)',
+    '  }',
+    '})',
+    'function _fmpToggleDark() {',
+    '  _fmpDark.value = !_fmpDark.value',
+    '  _fmpSyncNavColor(_fmpDark.value)',
+    '}',
     'function _fmpShowcaseBack() {',
     '  const g = globalThis as unknown as {',
     '    getCurrentPages?: () => unknown[]',
@@ -163,7 +197,7 @@ function renderSubpageChrome(component, index, components) {
     '}'
   ].join('\n')
 
-  return { topbar, codeCard, pager, helpers }
+  return { subbar, codeCard, pager, helpers }
 }
 
 export function renderDemo(component, index = 0, components = [component]) {
@@ -186,26 +220,50 @@ export function renderDemo(component, index = 0, components = [component]) {
   const snippet = node.loc.source.replace(/\s+data-demo-source\b/, '')
     .split('\n').map((line, i) => i > 0 ? line.replace(new RegExp('^ {0,' + indent + '}'), '') : line).join('\n')
 
-  const { topbar, codeCard, pager, helpers } = renderSubpageChrome(component, index, components)
+  const { subbar, codeCard, pager, helpers } = renderSubpageChrome(component, index, components)
+  const scriptBodyStart = scriptSetup.loc.start.offset
+  const needsOnMounted = !/\bonMounted\b/.test(scriptSetup.content)
+  const injectedImports = needsOnMounted
+    ? "\nimport { onMounted, ref as _fmpRef } from 'vue'\n"
+    : "\nimport { ref as _fmpRef } from 'vue'\n"
   const rawBody =
     source.slice(0, start).replace(/[ \t]+$/, '') +
-    source.slice(end, scriptSetup.loc.end.offset) +
+    source.slice(end, scriptBodyStart) +
+    injectedImports +
+    source.slice(scriptBodyStart, scriptSetup.loc.end.offset) +
     'const snippet = ' + JSON.stringify(snippet) + '\n' +
     helpers + '\n' +
     source.slice(scriptSetup.loc.end.offset)
 
-  const pageOpen = '<view class="demo-page">'
+  const pageOpen = '  <view class="demo-page">'
+  const pageClose = '  </view>\n</template>'
   const rawCodeCard = '    <view class="demo-card"><text class="demo-code" user-select>{{ snippet }}</text></view>'
-  if (!rawBody.includes(pageOpen) || !rawBody.includes(rawCodeCard)) {
+  if (!rawBody.includes(pageOpen) || !rawBody.includes(pageClose) || !rawBody.includes(rawCodeCard)) {
     throw new Error('Unexpected Demo.vue layout structure: ' + dir)
   }
+
+  const shellOpen = [
+    '  <view class="showcase-shell" :class="{ \'showcase-shell--dark\': _fmpDark }">',
+    subbar,
+    '    <scroll-view class="showcase-scroll" scroll-y type="list" :show-scrollbar="false" enhanced>',
+    '      <view class="demo-page">'
+  ].join('\n')
+
+  const shellClose = [
+    '      </view>',
+    '      <view class="showcase-safe-bottom" />',
+    '    </scroll-view>',
+    '  </view>',
+    '</template>'
+  ].join('\n')
 
   return (
     banner +
     '\n' +
     rawBody
-      .replace(pageOpen, pageOpen + '\n' + topbar)
+      .replace(pageOpen, shellOpen)
       .replace(rawCodeCard, codeCard + '\n' + pager)
+      .replace(pageClose, shellClose)
   )
 }
 
@@ -246,9 +304,12 @@ function renderIndex(components) {
     })
 
     return [
-      `    <view v-if="idxFilter.showGroup('${category}', activeCat, query, '${groupBlob}')" class="demo-card showcase-group">`,
+      `    <view v-if="idxFilter.showGroup('${category}', activeCat, query, '${groupBlob}')" class="showcase-group">`,
       '      <view class="showcase-group__head">',
-      `        <text class="demo-section-title showcase-group__title">${label}</text>`,
+      '        <view class="showcase-group__head-left">',
+      '          <view class="showcase-group__dot" />',
+      `          <text class="showcase-group__title">${label}</text>`,
+      '        </view>',
       `        <text class="showcase-group__count">{{ idxFilter.countGroup('${category}', activeCat, query, '${groupBlob}', ${items.length}) }}</text>`,
       '      </view>',
       ...rows,
@@ -260,55 +321,53 @@ function renderIndex(components) {
   allEntries.push({ cat: 'compiler', key: wxsToken })
 
   const catPills = catTabs.map(({ key, label }) => [
-    '          <view',
-    '            class="showcase-cat"',
-    `            :class="{ 'showcase-cat--active': activeCat === '${key}' }"`,
-    '            hover-class="showcase-cat--pressed"',
-    '            :hover-stay-time="80"',
-    `            @tap="selectCat('${key}')"`,
-    '          >',
-    `            <text class="showcase-cat__label" :class="{ 'showcase-cat__label--active': activeCat === '${key}' }">${label}</text>`,
-    '          </view>'
+    '        <view',
+    '          class="showcase-cat"',
+    `          :class="{ 'showcase-cat--active': activeCat === '${key}' }"`,
+    '          hover-class="showcase-cat--pressed"',
+    '          :hover-stay-time="80"',
+    `          @tap="selectCat('${key}')"`,
+    '        >',
+    `          <text class="showcase-cat__label" :class="{ 'showcase-cat__label--active': activeCat === '${key}' }">${label}</text>`,
+    '        </view>'
+  ].join('\n'))
+
+  const featuredCards = featuredDemos.map(item => [
+    `        <navigator class="showcase-feat-card" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/${item.name}">`,
+    '          <view class="showcase-feat-card__top">',
+    `            <text class="showcase-feat-card__tag showcase-feat-card__tag--${item.tone}">${item.tag}</text>`,
+    '            <text class="showcase-feat-card__arrow">›</text>',
+    '          </view>',
+    '          <view>',
+    `            <text class="showcase-feat-card__name">${item.title}</text>`,
+    `            <text class="showcase-feat-card__desc">${item.desc}</text>`,
+    '          </view>',
+    '        </navigator>'
   ].join('\n'))
 
   return [
     banner,
     '<template>',
-    '  <scroll-view class="showcase-root-scroll" scroll-y type="list" :show-scrollbar="false">',
-    '  <view class="demo-page">',
-    '    <view class="showcase-hero">',
-    '      <view class="showcase-hero__top">',
-    '        <text class="demo-eyebrow showcase-hero__eyebrow">NATIVE WECHAT · VUE 3.5 · ZERO VDOM</text>',
-    '        <text class="showcase-hero__ver">v0.1.0-beta</text>',
-    '      </view>',
-    '      <text class="demo-heading showcase-hero__title">FuckMP UI</text>',
-    '      <text class="demo-copy showcase-hero__desc">对标 Naive UI 视觉与过渡动效，WebView + Skyline 双引擎原生小程序组件库。</text>',
-    '      <view class="showcase-stats">',
-    '        <view class="showcase-stat">',
-    `          <text class="showcase-stat__num">${components.length}</text>`,
-    '          <text class="showcase-stat__label">原生组件</text>',
+    '  <view class="showcase-shell" :class="{ \'showcase-shell--dark\': isDark }">',
+    '    <view class="showcase-header">',
+    '      <view class="showcase-brand-row">',
+    '        <view class="showcase-brand">',
+    '          <view class="showcase-logo-mark"><text class="showcase-logo-glyph">F</text></view>',
+    '          <view class="showcase-brand-meta">',
+    '            <text class="showcase-brand-name">FuckMP UI</text>',
+    '            <text class="showcase-brand-ver">v0.1.0-beta</text>',
+    '          </view>',
     '        </view>',
-    '        <view class="showcase-stat">',
-    `          <text class="showcase-stat__num">${inlineCount}</text>`,
-    '          <text class="showcase-stat__label">零实例内联</text>',
-    '        </view>',
-    '        <view class="showcase-stat">',
-    `          <text class="showcase-stat__num">${composableCount}</text>`,
-    '          <text class="showcase-stat__label">静态组合式</text>',
-    '        </view>',
-    '        <view class="showcase-stat">',
-    '          <text class="showcase-stat__num">双引擎</text>',
-    '          <text class="showcase-stat__label">WebView · Skyline</text>',
+    '        <view class="showcase-theme-btn" hover-class="showcase-cat--pressed" :hover-stay-time="80" @tap="toggleDark">',
+    '          <text class="showcase-theme-btn__text">{{ isDark ? \'☀️ 浅色\' : \'🌙 暗黑\' }}</text>',
     '        </view>',
     '      </view>',
-    '    </view>',
-    '    <view class="showcase-toolbar">',
     '      <view class="showcase-search" :class="{ \'showcase-search--focused\': searchFocused }">',
     '        <text class="showcase-search__icon">⌕</text>',
     '        <input',
     '          class="showcase-search__input"',
     '          :value="keyword"',
-    '          placeholder="搜索组件或分类（如 button / 虚拟列表 / otp）"',
+    '          placeholder="搜索 129 个组件（如 button / 表格 / 抽屉）"',
     '          placeholder-class="showcase-search__placeholder"',
     '          confirm-type="search"',
     '          @input="onKeywordInput"',
@@ -320,14 +379,50 @@ function renderIndex(components) {
     '          <text class="showcase-search__clear-text">×</text>',
     '        </view>',
     '      </view>',
-    '      <view class="showcase-cats">',
+    '      <scroll-view class="showcase-cat-scroll" scroll-x enable-flex type="list" :show-scrollbar="false">',
     ...catPills,
-    '      </view>',
+    '      </scroll-view>',
     '    </view>',
+    '    <scroll-view class="showcase-scroll" scroll-y type="list" :show-scrollbar="false" enhanced>',
+    '      <view v-if="activeCat === \'all\' && !query" class="showcase-hero">',
+    '        <text class="showcase-hero__eyebrow">ZERO VDOM · VUE 3.5 · WECHAT NATIVE</text>',
+    '        <text class="showcase-hero__title">Naive UI 风格小程序组件库</text>',
+    '        <text class="showcase-hero__desc">对标 Naive UI 视觉与动效，针对小程序触控深度适配，WebView + Skyline 双引擎原生直出。</text>',
+    '        <view class="showcase-stats">',
+    '          <view class="showcase-stat">',
+    `            <text class="showcase-stat__num">${components.length}</text>`,
+    '            <text class="showcase-stat__label">原生组件</text>',
+    '          </view>',
+    '          <view class="showcase-stat">',
+    `            <text class="showcase-stat__num">${inlineCount}</text>`,
+    '            <text class="showcase-stat__label">零实例内联</text>',
+    '          </view>',
+    '          <view class="showcase-stat">',
+    `            <text class="showcase-stat__num">${composableCount}</text>`,
+    '            <text class="showcase-stat__label">静态组合式</text>',
+    '          </view>',
+    '          <view class="showcase-stat">',
+    '            <text class="showcase-stat__num">双引擎</text>',
+    '            <text class="showcase-stat__label">WebView · Skyline</text>',
+    '          </view>',
+    '        </view>',
+    '      </view>',
+    '      <view v-if="activeCat === \'all\' && !query" class="showcase-featured">',
+    '        <view class="showcase-featured__head">',
+    '          <text class="showcase-featured__title">精选推荐 · 移动适配范例</text>',
+    '          <text class="showcase-featured__sub">左右滑动体验</text>',
+    '        </view>',
+    '        <scroll-view class="showcase-featured-scroll" scroll-x enable-flex type="list" :show-scrollbar="false">',
+    ...featuredCards,
+    '        </scroll-view>',
+    '      </view>',
     ...cards,
-    `    <view v-if="idxFilter.showGroup('compiler', activeCat, query, '${wxsToken}')" class="demo-card showcase-group">`,
+    `    <view v-if="idxFilter.showGroup('compiler', activeCat, query, '${wxsToken}')" class="showcase-group">`,
     '      <view class="showcase-group__head">',
-    '        <text class="demo-section-title showcase-group__title">编译器示例</text>',
+    '        <view class="showcase-group__head-left">',
+    '          <view class="showcase-group__dot" />',
+    '          <text class="showcase-group__title">编译器示例</text>',
+    '        </view>',
     '        <text class="showcase-group__count">1</text>',
     '      </view>',
     `      <navigator v-if="idxFilter.showItem('compiler', activeCat, query, '${wxsToken}')" class="demo-link showcase-item" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/${wxsExample.route}">`,
@@ -348,8 +443,9 @@ function renderIndex(components) {
     '        <text class="showcase-empty__btn-text">重置筛选条件</text>',
     '      </view>',
     '    </view>',
+    '    <view class="showcase-safe-bottom" />',
+    '    </scroll-view>',
     '  </view>',
-    '  </scroll-view>',
     '</template>',
     '',
     '<script lang="wxs" module="idxFilter">',
@@ -383,14 +479,39 @@ function renderIndex(components) {
     '</script>',
     '',
     '<script setup lang="ts">',
-    "import { computed, ref } from 'vue'",
+    "import { computed, onMounted, ref } from 'vue'",
     '',
     "const keyword = ref('')",
     "const activeCat = ref('all')",
     'const searchFocused = ref(false)',
+    'const isDark = ref(false)',
     `const matchCount = ref(${allEntries.length})`,
     '',
     'const query = computed(() => keyword.value.trim().toLowerCase())',
+    '',
+    'function syncNavBar(dark: boolean) {',
+    '  const g = globalThis as unknown as {',
+    '    wx?: {',
+    '      setNavigationBarColor?: (opts: { frontColor: string; backgroundColor: string }) => void',
+    '      setStorageSync?: (k: string, v: string) => void',
+    '    }',
+    '  }',
+    "  g.wx?.setNavigationBarColor?.({ frontColor: dark ? '#ffffff' : '#000000', backgroundColor: dark ? '#18181c' : '#ffffff' })",
+    "  g.wx?.setStorageSync?.('fmp_showcase_theme', dark ? 'dark' : 'light')",
+    '}',
+    '',
+    'onMounted(() => {',
+    '  const g = globalThis as unknown as { wx?: { getStorageSync?: (k: string) => string } }',
+    "  if (g.wx?.getStorageSync?.('fmp_showcase_theme') === 'dark') {",
+    '    isDark.value = true',
+    '    syncNavBar(true)',
+    '  }',
+    '})',
+    '',
+    'function toggleDark() {',
+    '  isDark.value = !isDark.value',
+    '  syncNavBar(isDark.value)',
+    '}',
     '',
     'function syncMatchCount(rawKeyword: string, cat: string) {',
     `  const entries = ${JSON.stringify(allEntries)}`,
@@ -538,8 +659,9 @@ export function showcaseFiles(components) {
     app: {
       window: {
         navigationBarTitleText: 'FuckMP UI',
-        navigationBarBackgroundColor: '#f4f6f9',
-        navigationBarTextStyle: 'black'
+        navigationBarBackgroundColor: '#ffffff',
+        navigationBarTextStyle: 'black',
+        disableScroll: true
       }
     },
     project: { projectname: 'fuckmp-ui-showcase' },

@@ -2,8 +2,9 @@
   "app": {
     "window": {
       "navigationBarTitleText": "FuckMP UI",
-      "navigationBarBackgroundColor": "#f4f6f9",
-      "navigationBarTextStyle": "black"
+      "navigationBarBackgroundColor": "#ffffff",
+      "navigationBarTextStyle": "black",
+      "disableScroll": true
     }
   },
   "project": {

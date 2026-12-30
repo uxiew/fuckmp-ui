@@ -1,0 +1,78 @@
+name: Deploy Docs to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - 'src/**/README.md'
+      - 'src/**/demo.md'
+      - 'src/**/demo.json'
+      - 'scripts/sync-docs.mjs'
+      - 'llms.txt'
+      - 'llms-full.txt'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/docs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout fuckmp compiler (pre-npm beta)
+        uses: actions/checkout@v4
+        with:
+          repository: uxiew/fuckmp
+          path: fuckmp
+
+      - name: Checkout fuckmp-ui
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          path: fuckmp-ui
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 24 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Install dependencies
+        working-directory: fuckmp-ui
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Sync & build VitePress documentation
+        working-directory: fuckmp-ui
+        run: pnpm run docs:build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: fuckmp-ui/docs/.vitepress/dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

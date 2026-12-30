@@ -1,5 +1,5 @@
 --- WXML ---
-<view class="demo-page"><view class="showcase-topbar"><view class="showcase-topbar__left"><view hover-class="showcase-nav-btn--active" hover-stay-time="{{90}}" bind:tap="_fmpShowcaseBack" class="showcase-nav-btn"><text class="showcase-nav-btn__arrow">‹</text><text class="showcase-nav-btn__text">返回</text></view><navigator hover-class="showcase-nav-btn--active" hover-stay-time="{{90}}" url="/pages/index/index" open-type="reLaunch" class="showcase-nav-btn showcase-nav-btn--ghost"><text class="showcase-nav-btn__text">目录</text></navigator></view><view class="showcase-topbar__right"><text class="showcase-badge showcase-badge--inline">Inline 零实例</text><text class="showcase-badge">71 / 129</text></view></view><text class="demo-eyebrow">布局 · 编译期内联</text><text class="demo-heading">Layout 页面布局</text><view class="demo-card"><text class="demo-section-title">主副分栏与上下骨架</text><view class="fmp-ui-layout fmp-sfc-SCOPE fmp-ui-layout--embedded" style="flex-direction: row; background: rgb(244, 244, 248);"><view style="width: 84px; padding: 14px 10px; background: #e8f5ee;"><text>侧边栏</text></view><view style="flex: 1; padding: 14px 12px;"><text>主内容工作区</text></view></view></view><view class="demo-card showcase-code-card"><view class="showcase-code-bar"><text class="showcase-code-bar__title">示例代码 · 长按可选</text><view hover-class="showcase-nav-btn--active" hover-stay-time="{{90}}" bind:tap="_fmpCopySnippet" class="showcase-code-bar__copy"><text class="showcase-code-bar__copy-text">复制代码</text></view></view><text user-select="{{true}}" class="demo-code">{{snippet}}</text></view><view class="showcase-pager"><navigator hover-class="showcase-item--hover" hover-stay-time="{{90}}" url="/pages/input-otp" open-type="redirectTo" class="showcase-pager__btn"><text class="showcase-pager__hint">‹ 上一组件</text><text class="showcase-pager__name">InputOtp 验证码输入</text></navigator><navigator hover-class="showcase-item--hover" hover-stay-time="{{90}}" url="/pages/layout-content" open-type="redirectTo" class="showcase-pager__btn showcase-pager__btn--next"><text class="showcase-pager__hint">下一组件 ›</text><text class="showcase-pager__name">LayoutContent 布局内容区</text></navigator></view></view>
+<view class="{{'showcase-shell' + ' ' + (_fmpDark ? 'showcase-shell--dark' : '')}}"><view class="showcase-subbar"><view class="showcase-topbar__left"><view hover-class="showcase-nav-btn--active" hover-stay-time="{{90}}" bind:tap="_fmpShowcaseBack" class="showcase-nav-btn"><text class="showcase-nav-btn__arrow">‹</text><text class="showcase-nav-btn__text">返回</text></view><navigator hover-class="showcase-nav-btn--active" hover-stay-time="{{90}}" url="/pages/index/index" open-type="reLaunch" class="showcase-nav-btn showcase-nav-btn--ghost"><text class="showcase-nav-btn__text">目录</text></navigator></view><view class="showcase-topbar__right"><view hover-class="showcase-nav-btn--active" hover-stay-time="{{80}}" bind:tap="_fmpToggleDark" class="showcase-nav-btn showcase-nav-btn--ghost"><text class="showcase-nav-btn__text">{{_fmpDark ? '浅色' : '暗黑'}}</text></view><text class="showcase-badge showcase-badge--inline">Inline 零实例</text><text class="showcase-badge">71/129</text></view></view><scroll-view scroll-y="" type="list" show-scrollbar="{{false}}" enhanced="" class="showcase-scroll"><view class="demo-page"><text class="demo-eyebrow">布局 · 编译期内联</text><text class="demo-heading">Layout 页面布局</text><view class="demo-card"><text class="demo-section-title">主副分栏与上下骨架</text><view class="fmp-ui-layout fmp-sfc-SCOPE fmp-ui-layout--embedded" style="flex-direction: row; background: rgb(244, 244, 248);"><view style="width: 84px; padding: 14px 10px; background: #e8f5ee;"><text>侧边栏</text></view><view style="flex: 1; padding: 14px 12px;"><text>主内容工作区</text></view></view></view><view class="demo-card showcase-code-card"><view class="showcase-code-bar"><text class="showcase-code-bar__title">示例代码 · 长按可选</text><view hover-class="showcase-nav-btn--active" hover-stay-time="{{90}}" bind:tap="_fmpCopySnippet" class="showcase-code-bar__copy"><text class="showcase-code-bar__copy-text">复制代码</text></view></view><text user-select="{{true}}" class="demo-code">{{snippet}}</text></view><view class="showcase-pager"><navigator hover-class="showcase-item--hover" hover-stay-time="{{90}}" url="/pages/input-otp" open-type="redirectTo" class="showcase-pager__btn"><text class="showcase-pager__hint">‹ 上一组件</text><text class="showcase-pager__name">InputOtp 验证码输入</text></navigator><navigator hover-class="showcase-item--hover" hover-stay-time="{{90}}" url="/pages/layout-content" open-type="redirectTo" class="showcase-pager__btn showcase-pager__btn--next"><text class="showcase-pager__hint">下一组件 ›</text><text class="showcase-pager__name">LayoutContent 布局内容区</text></navigator></view></view><view class="showcase-safe-bottom"></view></scroll-view></view>
 
 --- WXSS ---
 .fmp-ui-layout.fmp-sfc-SCOPE {
@@ -31,8 +31,21 @@ const { createPage, __fmpComposition } = require('../runtime-injection.js');
 // 页面选项
 const pageOptions = {
     data: {
-    snippet: "<NLayout :has-sider=\"true\" embedded>\n  <view style=\"width: 84px; padding: 14px 10px; background: #e8f5ee;\"><text>侧边栏</text></view>\n  <view style=\"flex: 1; padding: 14px 12px;\"><text>主内容工作区</text></view>\n</NLayout>"
+    snippet: "<NLayout :has-sider=\"true\" embedded>\n  <view style=\"width: 84px; padding: 14px 10px; background: #e8f5ee;\"><text>侧边栏</text></view>\n  <view style=\"flex: 1; padding: 14px 12px;\"><text>主内容工作区</text></view>\n</NLayout>",
+    _fmpDark: false
   },
+    _fmpSyncNavColor: function(dark) {
+  const g = globalThis;
+  g.wx?.setNavigationBarColor?.({
+    frontColor: dark ? '#ffffff' : '#000000',
+    backgroundColor: dark ? '#18181c' : '#ffffff'
+  });
+  g.wx?.setStorageSync?.('fmp_showcase_theme', dark ? 'dark' : 'light');
+},
+    _fmpToggleDark: function() {
+  this._fmpDark.value = !this._fmpDark.value;
+  this._fmpSyncNavColor(this._fmpDark.value);
+},
     _fmpShowcaseBack: function() {
   const g = globalThis;
   const depth = typeof g.getCurrentPages === 'function' ? g.getCurrentPages().length : 0;
@@ -54,7 +67,21 @@ const pageOptions = {
 },
     _updateComputed: function() {
     // 没有计算属性需要更新
+  },
+    onReady: function() {
+    (function() {
+  const g = globalThis;
+  if (g.wx?.getStorageSync?.('fmp_showcase_theme') === 'dark') {
+    this._fmpDark.value = true;
+    this._fmpSyncNavColor(true);
   }
+}).call(this, ...arguments);;
+  },
+    _reactiveVariables: [{
+        name: "_fmpDark",
+        type: "ref",
+        initialValue: false
+      }]
   };
 
 // 创建页面

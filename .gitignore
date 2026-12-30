@@ -7,3 +7,12 @@ coverage/
 .DS_Store
 *.log
 *.tgz
+
+# VitePress 构建缓存与自动同步产物
+docs/.vitepress/cache/
+docs/.vitepress/dist/
+docs/.vitepress/components-sidebar.json
+docs/components/
+docs/public/llms.txt
+docs/public/llms-full.txt
+
