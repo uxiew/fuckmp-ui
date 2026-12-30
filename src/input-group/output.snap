@@ -1,0 +1,43 @@
+--- WXML ---
+<view class="demo-page"><text class="demo-eyebrow">表单 · 编译期内联</text><text class="demo-heading">InputGroup 输入框组</text><view class="demo-card"><text class="demo-section-title">前缀标签、输入区与操作组合</text><view class="fmp-ui-input-group fmp-sfc-SCOPE" style="flex-direction: row;"><text class="demo-tile">https://</text><text class="demo-tile" style="flex: 1;">uxiew.github.io</text><text class="demo-tile">.cn</text></view></view><view class="demo-card"><text user-select="{{true}}" class="demo-code">{{snippet}}</text></view></view>
+
+--- WXSS ---
+.fmp-ui-input-group.fmp-sfc-SCOPE {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  box-sizing: border-box;
+  width: 100%;
+  gap: 6px;
+}
+
+--- JSON ---
+{
+  "usingComponents": {},
+  "navigationBarTitleText": "InputGroup 输入框组",
+  "enablePullDownRefresh": false,
+  "onReachBottomDistance": 50
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createPage, __fmpComposition } = require('../runtime-injection.js');
+
+// 页面选项
+const pageOptions = {
+    data: {
+    snippet: "<NInputGroup>\n  <text class=\"demo-tile\">https://</text>\n  <text class=\"demo-tile\" style=\"flex: 1;\">uxiew.github.io</text>\n  <text class=\"demo-tile\">.cn</text>\n</NInputGroup>"
+  },
+    _updateComputed: function() {
+    // 没有计算属性需要更新
+  }
+  };
+
+// 创建页面
+Page(createPage(pageOptions));

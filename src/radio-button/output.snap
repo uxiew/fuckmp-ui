@@ -1,0 +1,243 @@
+--- WXML ---
+<wxs module="fmpBindings">
+function isArray(value) { return value && value.constructor === 'Array'; }
+function pairs(value) {
+  var text = JSON.stringify(value);
+  var out = [];
+  var depth = 0;
+  var start = -1;
+  var key = true;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (start !== -1) {
+      if (ch.charCodeAt(0) === 92) i++;
+      else if (ch === '"') {
+        if (depth === 1 && key) {
+          var name = JSON.parse(text.slice(start, i + 1));
+          out.push([name, value[name]]);
+          key = false;
+        }
+        start = -1;
+      }
+    } else if (ch === '"') start = i;
+    else if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') depth--;
+    else if (ch === ',' && depth === 1) key = true;
+  }
+  return out;
+}
+function classes(value, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (typeof value === 'string') return value.trim();
+  if (!value || typeof value !== 'object') return '';
+  var out = [];
+  var i;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (i = 0; i < value.length; i++) {
+      var entry = classes(value[i], kind === 1);
+      if (entry) out.push(entry);
+    }
+  } else {
+    var entries = kind === 2 ? value : pairs(value);
+    for (i = 0; i < entries.length; i++) if (entries[i] && entries[i][1]) out.push(entries[i][0]);
+  }
+  return out.join(' ').trim();
+}
+
+module.exports = { classes: classes };
+</wxs>
+<view hover-class="{{isDisabled ? 'none' : 'fmp-ui-radio-button--pressed'}}" hover-stay-time="{{100}}" bind:tap="onTap" class="{{'fmp-ui-radio-button' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-radio-button--' + (size || 'medium'))], [2, [['fmp-ui-radio-button--checked', isChecked], ['fmp-ui-radio-button--disabled', isDisabled]]]]], true))}} fmp-scope-SCOPE"><text wx:if="{{label}}" class="fmp-ui-radio-button__label fmp-scope-SCOPE">{{label}}</text><slot></slot></view>
+
+--- WXSS ---
+:host {
+  display: flex;
+}
+.fmp-ui-radio-button.fmp-scope-SCOPE {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--fmp-ui-border-color, rgb(224, 224, 230));
+  border-radius: var(--fmp-ui-radius, 4px);
+  background: var(--fmp-ui-surface, #ffffff);
+  color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+  font-size: 14px;
+  transition:
+    background-color 0.22s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    border-color 0.22s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    color 0.22s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-radio-button--small.fmp-scope-SCOPE {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+.fmp-ui-radio-button--large.fmp-scope-SCOPE {
+  height: 40px;
+  padding: 0 18px;
+  font-size: 15px;
+}
+.fmp-ui-radio-button--pressed.fmp-scope-SCOPE {
+  border-color: var(--fmp-ui-primary-color, #18a058);
+  color: var(--fmp-ui-primary-color, #18a058);
+}
+.fmp-ui-radio-button--checked.fmp-scope-SCOPE {
+  border-color: var(--fmp-ui-primary-color, #18a058);
+  background: rgba(24, 160, 88, 0.1);
+  color: var(--fmp-ui-primary-color, #18a058);
+  font-weight: 600;
+}
+.fmp-ui-radio-button--disabled.fmp-scope-SCOPE {
+  opacity: 0.45;
+}
+.fmp-ui-radio-button__label.fmp-scope-SCOPE {
+  line-height: 1.2;
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "apply-shared"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: function() {
+            return {};
+          },
+    properties: {
+      value: {
+        type: null,
+        value: ""
+      },
+      label: {
+        type: String,
+        value: ""
+      },
+      size: {
+        type: String,
+        value: "medium"
+      },
+      disabled: {
+        type: Boolean,
+        value: false
+      },
+      checked: {
+        type: null,
+        value: false
+      },
+      fmpInject: {
+        type: Object,
+        value: {}
+      }
+    },
+    methods: {
+      onTap: function() {
+  if (this.isDisabled.value || this.isChecked.value) return;
+  if (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_radio_2d_group', 'group', null, false)) {
+    __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_radio_2d_group', 'group', null, false).select(this.properties.value);
+  } else {
+    {
+      const _modelValue = true;
+      this.setData({
+        'checked': _modelValue
+      });
+      this._updateComputed();
+      this.triggerEvent('update:checked', _modelValue);
+    }
+  }
+  this.triggerEvent('change', true);
+},
+      _emitChange: function(detail) { this.triggerEvent('change', detail) },
+      _emitUpdateChecked: function(detail) { this.triggerEvent('update:checked', detail) },
+      _computed_isChecked: function() {
+    return __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_radio_2d_group', 'group', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_radio_2d_group', 'group', null, false, true).value === this.properties.value : Boolean(this.data.checked)
+  },
+      _computed_isDisabled: function() {
+    return Boolean(this.properties.disabled || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_radio_2d_group', 'group', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_radio_2d_group', 'group', null, false).disabled.value : false))
+  },
+      _computed_group: function() {
+    return __fmpComposition.readInject(this, this.properties.fmpInject, "k_fmp_2d_ui_2d_radio_2d_group", "group", null, true)
+  },
+      _updateComputed: function(changes) {
+    const table = [["isChecked",["fmpInject","value","checked"]],["isDisabled",["disabled","fmpInject"]],["group",["fmpInject"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  }
+    },
+    observers: {
+      value: function() {
+    if (this.__computedReady) this._updateComputed(["value"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      checked: function() {
+    if (this.__computedReady) this._updateComputed(["checked"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      fmpInject: function() {
+    if (this.__computedReady) this._updateComputed(["fmpInject"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      disabled: function() {
+    if (this.__computedReady) this._updateComputed(["disabled"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    lifetimes: {
+      attached: function() {
+    this.__fmpInjectDetached = false; if (typeof this._updateComputed === 'function') { this._updateComputed(); }
+  }
+    },
+    options: {
+      multipleSlots: true
+    },
+    _reactiveVariables: [{
+        name: "isChecked",
+        type: "computed",
+        initialValue: function() { return __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_radio_2d_group', 'group', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_radio_2d_group', 'group', null, false, true).value === this.properties.value : Boolean(this.data.checked) }
+      }, {
+        name: "isDisabled",
+        type: "computed",
+        initialValue: function() { return Boolean(this.properties.disabled || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_radio_2d_group', 'group', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_radio_2d_group', 'group', null, false).disabled.value : false)) }
+      }, {
+        name: "group",
+        type: "computed",
+        initialValue: function() { return __fmpComposition.readInject(this, this.properties.fmpInject, "k_fmp_2d_ui_2d_radio_2d_group", "group", null, true) }
+      }],
+    _fmpInjectKeys: ["k_fmp_2d_ui_2d_radio_2d_group"]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

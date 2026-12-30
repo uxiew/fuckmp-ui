@@ -1,0 +1,386 @@
+--- WXML ---
+<view class="{{'fmp-ui-transfer' + ' ' + (disabled ? 'fmp-ui-transfer--disabled' : '')}} fmp-scope-SCOPE"><view class="fmp-ui-transfer__tabs fmp-scope-SCOPE"><view bind:tap="_fmpInlineUpdate1" class="{{'fmp-ui-transfer__tab' + ' ' + (activePane === 'source' ? 'fmp-ui-transfer__tab--active' : '')}} fmp-scope-SCOPE"><text class="fmp-ui-transfer__tab-text fmp-scope-SCOPE">{{sourceTitle}}（{{sourceRows.length}}）</text></view><view bind:tap="_fmpInlineUpdate2" class="{{'fmp-ui-transfer__tab' + ' ' + (activePane === 'target' ? 'fmp-ui-transfer__tab--active' : '')}} fmp-scope-SCOPE"><text class="fmp-ui-transfer__tab-text fmp-scope-SCOPE">{{targetTitle}}（{{targetRows.length}}）</text></view></view><view class="fmp-ui-transfer__toolbar fmp-scope-SCOPE"><input wx:if="{{sourceFilterable && activePane === 'source'}}" value="{{query}}" placeholder="{{filterPlaceholder}}" disabled="{{disabled}}" bind:input="onQueryInput" class="fmp-ui-transfer__search fmp-scope-SCOPE" /><view class="fmp-ui-transfer__actions fmp-scope-SCOPE"><button wx:if="{{activePane === 'source'}}" disabled="{{disabled || sourceRows.length === 0}}" hover-class="fmp-ui-transfer__action-btn--pressed" bind:tap="selectAllSource" class="fmp-ui-transfer__action-btn fmp-scope-SCOPE">全选加入</button><button wx:if="{{activePane === 'target' && clearable}}" disabled="{{disabled || targetRows.length === 0}}" hover-class="fmp-ui-transfer__action-btn--pressed" bind:tap="clearTarget" class="fmp-ui-transfer__action-btn fmp-ui-transfer__action-btn--danger fmp-scope-SCOPE">清空已选</button></view></view><scroll-view scroll-y="" class="fmp-ui-transfer__list fmp-scope-SCOPE"><view wx:if="{{activePane === 'source'}}" class="fmp-scope-SCOPE"><view wx:if="{{sourceRows.length === 0}}" class="fmp-ui-transfer__empty fmp-scope-SCOPE"><text class="fmp-ui-transfer__empty-text fmp-scope-SCOPE">暂无待选项</text></view><view wx:for="{{sourceRows}}" wx:for-item="row" wx:for-index="__fmpIndex2004" wx:key="rowKey" hover-class="{{row.disabled || disabled ? 'none' : 'fmp-ui-transfer__item--pressed'}}" bind:tap="addValue" data-arg0="{{row}}" data-fmp-args="v" class="{{'fmp-ui-transfer__item' + ' ' + (row.disabled ? 'fmp-ui-transfer__item--disabled' : '')}} fmp-scope-SCOPE"><text class="fmp-ui-transfer__item-label fmp-scope-SCOPE">{{row.label}}</text><text class="fmp-ui-transfer__item-badge fmp-scope-SCOPE">+ 加入</text></view></view><view wx:else class="fmp-scope-SCOPE"><view wx:if="{{targetRows.length === 0}}" class="fmp-ui-transfer__empty fmp-scope-SCOPE"><text class="fmp-ui-transfer__empty-text fmp-scope-SCOPE">尚未选择任何项</text></view><view wx:for="{{targetRows}}" wx:for-item="row" wx:for-index="__fmpIndex2684" wx:key="rowKey" hover-class="{{row.disabled || disabled ? 'none' : 'fmp-ui-transfer__item--pressed'}}" bind:tap="removeValue" data-arg0="{{row}}" data-fmp-args="v" class="{{'fmp-ui-transfer__item' + ' ' + (row.disabled ? 'fmp-ui-transfer__item--disabled' : '')}} fmp-scope-SCOPE"><text class="fmp-ui-transfer__item-label fmp-scope-SCOPE">{{row.label}}</text><text class="fmp-ui-transfer__item-remove fmp-scope-SCOPE">移除 ×</text></view></view></scroll-view></view>
+
+--- WXSS ---
+:host {
+  display: block;
+}
+.fmp-ui-transfer.fmp-scope-SCOPE {
+  overflow: hidden;
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid var(--fmp-ui-border-color, rgb(224, 224, 230));
+  border-radius: var(--fmp-ui-radius, 6px);
+  background: var(--fmp-ui-surface, #ffffff);
+}
+.fmp-ui-transfer--disabled.fmp-scope-SCOPE {
+  opacity: 0.55;
+}
+.fmp-ui-transfer__tabs.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  padding: 4px;
+  border-bottom: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
+  background: rgb(247, 248, 250);
+}
+.fmp-ui-transfer__tab.fmp-scope-SCOPE {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  border-radius: 4px;
+  transition: background-color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-transfer__tab--active.fmp-scope-SCOPE {
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+.fmp-ui-transfer__tab-text.fmp-scope-SCOPE {
+  color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+  font-size: 13px;
+  font-weight: 500;
+}
+.fmp-ui-transfer__tab--active .fmp-ui-transfer__tab-text.fmp-scope-SCOPE {
+  color: var(--fmp-ui-primary-color, #18a058);
+  font-weight: 600;
+}
+.fmp-ui-transfer__toolbar.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  -moz-column-gap: 8px;
+       column-gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
+}
+.fmp-ui-transfer__search.fmp-scope-SCOPE {
+  flex: 1;
+  box-sizing: border-box;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--fmp-ui-border-color, rgb(224, 224, 230));
+  border-radius: 4px;
+  background: rgb(250, 250, 252);
+  font-size: 12px;
+}
+.fmp-ui-transfer__actions.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  margin-left: auto;
+}
+.fmp-ui-transfer__action-btn.fmp-scope-SCOPE {
+  height: 26px;
+  margin: 0;
+  padding: 0 10px;
+  border-radius: 4px;
+  background: rgba(24, 160, 88, 0.1);
+  color: var(--fmp-ui-primary-color, #18a058);
+  font-size: 12px;
+  line-height: 26px;
+}
+.fmp-ui-transfer__action-btn.fmp-scope-SCOPE::after {
+  border: 0;
+}
+.fmp-ui-transfer__action-btn--danger.fmp-scope-SCOPE {
+  background: rgba(208, 48, 80, 0.1);
+  color: var(--fmp-ui-error-color, #d03050);
+}
+.fmp-ui-transfer__action-btn--pressed.fmp-scope-SCOPE {
+  opacity: 0.8;
+}
+.fmp-ui-transfer__list.fmp-scope-SCOPE {
+  height: 196px;
+}
+.fmp-ui-transfer__item.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
+}
+.fmp-ui-transfer__item--pressed.fmp-scope-SCOPE {
+  background: rgb(245, 245, 248);
+}
+.fmp-ui-transfer__item--disabled.fmp-scope-SCOPE {
+  opacity: 0.45;
+}
+.fmp-ui-transfer__item-label.fmp-scope-SCOPE {
+  color: var(--fmp-ui-text-color, rgb(31, 34, 37));
+  font-size: 13px;
+}
+.fmp-ui-transfer__item-badge.fmp-scope-SCOPE {
+  color: var(--fmp-ui-primary-color, #18a058);
+  font-size: 12px;
+  font-weight: 600;
+}
+.fmp-ui-transfer__item-remove.fmp-scope-SCOPE {
+  color: var(--fmp-ui-error-color, #d03050);
+  font-size: 12px;
+}
+.fmp-ui-transfer__empty.fmp-scope-SCOPE {
+  padding: 36px 12px;
+  text-align: center;
+}
+.fmp-ui-transfer__empty-text.fmp-scope-SCOPE {
+  color: rgb(156, 162, 170);
+  font-size: 12px;
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "isolated"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: {
+    activePane: "source",
+    query: "",
+    sourceRows: [],
+    targetRows: []
+  },
+    properties: {
+      options: {
+        type: Array,
+        value: []
+      },
+      sourceTitle: {
+        type: String,
+        value: "待选列表"
+      },
+      targetTitle: {
+        type: String,
+        value: "已选列表"
+      },
+      sourceFilterable: {
+        type: Boolean,
+        value: false
+      },
+      filterPlaceholder: {
+        type: String,
+        value: "搜索待选项"
+      },
+      clearable: {
+        type: Boolean,
+        value: true
+      },
+      disabled: {
+        type: Boolean,
+        value: false
+      },
+      value: {
+        type: null,
+        value: []
+      }
+    },
+    methods: {
+      onQueryInput: function(event) {
+  const e = event;
+  this.query.value = `${e?.detail?.value ?? ''}`;
+},
+      addValue: function(event) {
+    const dataset = event && event.currentTarget && event.currentTarget.dataset;
+    const types = dataset && dataset.fmpArgs;
+    const handler = (function(row) {
+  if (this.properties.disabled || row.disabled) return;
+  const cur = Array.isArray(this.data.value) ? [...this.data.value] : [];
+  if (!cur.includes(row.value)) {
+    cur.push(row.value);
+    {
+      const _modelValue = cur;
+      this.setData({
+        'value': _modelValue
+      });
+      this._updateComputed();
+      this.triggerEvent('update:value', _modelValue);
+    }
+    this.triggerEvent('change', cur);
+  }
+});
+    if (typeof types !== 'string' || !types.length) {
+      
+      return handler.apply(this, arguments);
+    }
+    const args = Array.from(types, (type, index) => {
+      const value = dataset['arg' + index];
+      if (type === 'n') return Number(value);
+      if (type === 'b') return value === true || value === 'true';
+      if (type === 'l') return null;
+      if (type === 'u') return undefined;
+      return value;
+    });
+    return handler.apply(this, args);
+  },
+      removeValue: function(event) {
+    const dataset = event && event.currentTarget && event.currentTarget.dataset;
+    const types = dataset && dataset.fmpArgs;
+    const handler = (function(row) {
+  if (this.properties.disabled || row.disabled) return;
+  const cur = (Array.isArray(this.data.value) ? this.data.value : []).filter(v => v !== row.value);
+  {
+    const _modelValue2 = cur;
+    this.setData({
+      'value': _modelValue2
+    });
+    this._updateComputed();
+    this.triggerEvent('update:value', _modelValue2);
+  }
+  this.triggerEvent('change', cur);
+});
+    if (typeof types !== 'string' || !types.length) {
+      
+      return handler.apply(this, arguments);
+    }
+    const args = Array.from(types, (type, index) => {
+      const value = dataset['arg' + index];
+      if (type === 'n') return Number(value);
+      if (type === 'b') return value === true || value === 'true';
+      if (type === 'l') return null;
+      if (type === 'u') return undefined;
+      return value;
+    });
+    return handler.apply(this, args);
+  },
+      selectAllSource: function() {
+  if (this.properties.disabled) return;
+  const cur = Array.isArray(this.data.value) ? [...this.data.value] : [];
+  const set = new Set(cur);
+  for (let i = 0; i < this.sourceRows.value.length; i += 1) {
+    const r = this.sourceRows.value[i];
+    if (r && !r.disabled && !set.has(r.value)) {
+      cur.push(r.value);
+      set.add(r.value);
+    }
+  }
+  {
+    const _modelValue3 = cur;
+    this.setData({
+      'value': _modelValue3
+    });
+    this._updateComputed();
+    this.triggerEvent('update:value', _modelValue3);
+  }
+  this.triggerEvent('change', cur);
+},
+      clearTarget: function() {
+  if (this.properties.disabled) return;
+  const disabledSet = new Set((Array.isArray(this.properties.options) ? this.properties.options : []).filter(o => o?.disabled).map(o => o.value));
+  const next = (Array.isArray(this.data.value) ? this.data.value : []).filter(v => disabledSet.has(v));
+  {
+    const _modelValue4 = next;
+    this.setData({
+      'value': _modelValue4
+    });
+    this._updateComputed();
+    this.triggerEvent('update:value', _modelValue4);
+  }
+  this.triggerEvent('change', next);
+},
+      _emitChange: function(detail) { this.triggerEvent('change', detail) },
+      _emitUpdateValue: function(detail) { this.triggerEvent('update:value', detail) },
+      _fmpInlineUpdate1: function(event) { this.activePane.value = 'source'; },
+      _fmpInlineUpdate2: function(event) { this.activePane.value = 'target'; },
+      _updateComputed: function() {
+    // 没有计算属性需要更新
+  },
+      _createWatcherEntries: function() { return [{
+      kind: "watch",
+      getter: function() { return (function() {
+  return [this.properties.options, this.data.value, this.query.value];
+}).call(this); },
+      triggerRefs: [],
+      cb: function(__newVal, __oldVal, __onCleanup) { return (function() {
+  const src = Array.isArray(this.properties.options) ? this.properties.options : [];
+  const picked = new Set(Array.isArray(this.data.value) ? this.data.value : []);
+  const q = this.query.value.trim().toLowerCase();
+  const nextSource = [];
+  const nextTarget = [];
+  for (let i = 0; i < src.length; i += 1) {
+    const opt = src[i];
+    if (!opt) continue;
+    const row = {
+      rowKey: `tr-${opt.value}`,
+      label: opt.label,
+      value: opt.value,
+      disabled: !!opt.disabled
+    };
+    if (picked.has(opt.value)) {
+      nextTarget.push(row);
+    } else if (!q || opt.label.toLowerCase().includes(q)) {
+      nextSource.push(row);
+    }
+  }
+  this.sourceRows.value = nextSource;
+  this.targetRows.value = nextTarget;
+}).call(this, __newVal, __oldVal, __onCleanup); },
+      immediate: true,
+      deep: false,
+      sourceDepths: undefined,
+      observedProps: ["options","value"],
+      once: false,
+      isMultiSource: false,
+      shallowResult: true,
+      
+      flush: "pre",
+      active: true,
+      cleanups: [],
+      prev: undefined,
+      prevKey: undefined
+    }]; }
+    },
+    observers: {
+      options: function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  },
+      value: function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  }
+    },
+    lifetimes: {
+      attached: function() {
+    this._initWatchers();
+  },
+      detached: function() {
+    this._stopAllWatchers();
+  }
+    },
+    _reactiveVariables: [{
+        name: "activePane",
+        type: "ref",
+        initialValue: "source"
+      }, {
+        name: "query",
+        type: "ref",
+        initialValue: ""
+      }, {
+        name: "sourceRows",
+        type: "ref",
+        initialValue: []
+      }, {
+        name: "targetRows",
+        type: "ref",
+        initialValue: []
+      }]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

@@ -1,0 +1,39 @@
+--- WXML ---
+<view class="demo-page"><text class="demo-eyebrow">布局 · 编译期内联</text><text class="demo-heading">Flex 弹性布局</text><view class="demo-card"><text class="demo-section-title">主轴分布与自动换行</text><view class="fmp-ui-flex fmp-sfc-SCOPE" style="gap: 8px 12px; justify-content: space-between; align-items: center; flex-wrap: wrap; flex-direction: row;"><text class="demo-tile">Flex A</text><text class="demo-tile">Flex B</text><text class="demo-tile">Flex C</text></view></view><view class="demo-card"><text class="demo-section-title">纵向堆叠</text><view class="fmp-ui-flex fmp-sfc-SCOPE fmp-ui-flex--vertical" style="gap: 10px; justify-content: flex-start; align-items: stretch; flex-wrap: nowrap; flex-direction: column;"><text class="demo-tile">第一行</text><text class="demo-tile">第二行</text></view></view><view class="demo-card"><text user-select="{{true}}" class="demo-code">{{snippet}}</text></view></view>
+
+--- WXSS ---
+.fmp-ui-flex.fmp-sfc-SCOPE {
+  display: flex;
+  box-sizing: border-box;
+}
+
+--- JSON ---
+{
+  "usingComponents": {},
+  "navigationBarTitleText": "Flex 弹性布局",
+  "enablePullDownRefresh": false,
+  "onReachBottomDistance": 50
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createPage, __fmpComposition } = require('../runtime-injection.js');
+
+// 页面选项
+const pageOptions = {
+    data: {
+    snippet: "<NFlex size=\"medium\" justify=\"space-between\" align=\"center\">\n  <text class=\"demo-tile\">Flex A</text>\n  <text class=\"demo-tile\">Flex B</text>\n  <text class=\"demo-tile\">Flex C</text>\n</NFlex>"
+  },
+    _updateComputed: function() {
+    // 没有计算属性需要更新
+  }
+  };
+
+// 创建页面
+Page(createPage(pageOptions));

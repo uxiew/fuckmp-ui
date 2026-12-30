@@ -1,0 +1,280 @@
+--- WXML ---
+<wxs module="fmpBindings">
+function isArray(value) { return value && value.constructor === 'Array'; }
+function pairs(value) {
+  var text = JSON.stringify(value);
+  var out = [];
+  var depth = 0;
+  var start = -1;
+  var key = true;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (start !== -1) {
+      if (ch.charCodeAt(0) === 92) i++;
+      else if (ch === '"') {
+        if (depth === 1 && key) {
+          var name = JSON.parse(text.slice(start, i + 1));
+          out.push([name, value[name]]);
+          key = false;
+        }
+        start = -1;
+      }
+    } else if (ch === '"') start = i;
+    else if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') depth--;
+    else if (ch === ',' && depth === 1) key = true;
+  }
+  return out;
+}
+
+var unitless = ' animation-iteration-count aspect-ratio border-image-outset border-image-slice border-image-width box-flex box-flex-group box-ordinal-group column-count columns fill-opacity flex flex-grow flex-negative flex-order flex-positive flex-shrink flood-opacity font-weight grid-area grid-column grid-column-end grid-column-span grid-column-start grid-row grid-row-end grid-row-span grid-row-start line-clamp line-height opacity order orphans scale stop-opacity stroke-dasharray stroke-dashoffset stroke-miterlimit stroke-opacity stroke-width tab-size widows z-index zoom ';
+function declaration(name, value) {
+  if (isArray(value)) {
+    var out = '';
+    for (var i = 0; i < value.length; i++) out += declaration(name, value[i]);
+    return out;
+  }
+  if (typeof value !== 'string' && typeof value !== 'number') return '';
+  if (typeof value === 'number' && value !== 0 && name.slice(0, 2) !== '--') {
+    var property = name.replace(getRegExp('^-(webkit|moz|ms|o)-'), '');
+    if (unitless.indexOf(' ' + property + ' ') === -1) value += 'px';
+  }
+  return name + ': ' + value + ';';
+}
+function mergeStyles(value, names, values, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (!value) return;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (var i = 0; i < value.length; i++) mergeStyles(value[i], names, values, kind === 1);
+    return;
+  }
+  var entries = [];
+  if (typeof value === 'string') {
+    var list = value.split(getRegExp(';(?![^(]*[)])'));
+    for (var j = 0; j < list.length; j++) {
+      var colon = list[j].indexOf(':');
+      if (colon !== -1) entries.push([list[j].slice(0, colon).trim(), list[j].slice(colon + 1).trim()]);
+    }
+  } else if (typeof value === 'object') entries = kind === 2 ? value : pairs(value);
+  for (var k = 0; k < entries.length; k++) {
+    if (!entries[k]) continue;
+    var name = entries[k][0];
+    if (name.slice(0, 2) !== '--') {
+      var css = '';
+      for (var c = 0; c < name.length; c++) {
+        var ch = name.charAt(c);
+        css += ch.toLowerCase() === ch ? ch : '-' + ch.toLowerCase();
+      }
+      name = css.slice(0, 3) === 'ms-' ? '-' + css : css;
+    }
+    var index = names.indexOf(name);
+    if (index === -1) {
+      index = names.length;
+      names.push(name);
+    }
+    values[index] = entries[k][1];
+  }
+}
+function styles(value, encoded) {
+  if (encoded && value[0] === 0 && typeof value[1] === 'string') return value[1];
+  if (typeof value === 'string') return value;
+  var names = [], values = [], out = '';
+  mergeStyles(value, names, values, encoded);
+  for (var i = 0; i < names.length; i++) out += declaration(names[i], values[i]);
+  return out;
+}
+module.exports = { styles: styles };
+</wxs>
+<view class="{{'fmp-ui-layout-sider' + ' ' + (((bordered ? 'fmp-ui-layout-sider--bordered' : '') + ' ' + (inverted ? 'fmp-ui-layout-sider--inverted' : '') + ' ' + (collapsed ? 'fmp-ui-layout-sider--collapsed' : '')))}} fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (siderStyle)], true)}}"><view class="{{'fmp-ui-layout-sider__inner' + ' ' + (collapsed && !showCollapsedContent ? 'fmp-ui-layout-sider__inner--hidden' : '')}} fmp-scope-SCOPE"><slot></slot></view><view wx:if="{{showTrigger}}" hover-class="fmp-ui-layout-sider__trigger--pressed" hover-stay-time="{{120}}" bind:tap="toggleCollapse" class="{{'fmp-ui-layout-sider__trigger' + ' ' + (collapsed ? 'fmp-ui-layout-sider__trigger--collapsed' : '')}} fmp-scope-SCOPE"><text class="fmp-ui-layout-sider__arrow fmp-scope-SCOPE">‹</text></view></view>
+
+--- WXSS ---
+:host {
+  display: flex;
+  flex-shrink: 0;
+}
+.fmp-ui-layout-sider.fmp-scope-SCOPE {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  background: var(--fmp-ui-surface, #ffffff);
+  color: var(--fmp-ui-text-color, rgb(31, 34, 37));
+  transition:
+    width 0.3s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    background-color 0.3s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-layout-sider--bordered.fmp-scope-SCOPE {
+  border-right: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
+}
+.fmp-ui-layout-sider--inverted.fmp-scope-SCOPE {
+  border-right-color: rgba(255, 255, 255, 0.12);
+  background: #18181c;
+  color: rgba(255, 255, 255, 0.88);
+}
+.fmp-ui-layout-sider__inner.fmp-scope-SCOPE {
+  flex: 1;
+  overflow: hidden;
+  padding: 12px 10px;
+  opacity: 1;
+  transition: opacity 0.22s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-layout-sider__inner--hidden.fmp-scope-SCOPE {
+  opacity: 0;
+}
+.fmp-ui-layout-sider__trigger.fmp-scope-SCOPE {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  width: 26px;
+  height: 26px;
+  margin-bottom: 10px;
+  border: 1px solid var(--fmp-ui-border-color, rgb(224, 224, 230));
+  border-radius: 13px;
+  background: var(--fmp-ui-surface, #ffffff);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  color: rgb(82, 88, 96);
+  transform: rotate(0deg);
+  transition: transform 0.28s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-layout-sider__trigger--collapsed.fmp-scope-SCOPE {
+  transform: rotate(180deg);
+}
+.fmp-ui-layout-sider__trigger--pressed.fmp-scope-SCOPE {
+  opacity: 0.82;
+}
+.fmp-ui-layout-sider__arrow.fmp-scope-SCOPE {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "apply-shared"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: function() {
+            return {};
+          },
+    properties: {
+      width: {
+        type: Number,
+        value: 168
+      },
+      collapsedWidth: {
+        type: Number,
+        value: 48
+      },
+      bordered: {
+        type: Boolean,
+        value: true
+      },
+      inverted: {
+        type: Boolean,
+        value: false
+      },
+      showTrigger: {
+        type: Boolean,
+        value: true
+      },
+      showCollapsedContent: {
+        type: Boolean,
+        value: true
+      },
+      collapsed: {
+        type: null,
+        value: false
+      }
+    },
+    methods: {
+      toggleCollapse: function() {
+  const next = !this.data.collapsed;
+  {
+    const _modelValue = next;
+    this.setData({
+      'collapsed': _modelValue
+    });
+    this._updateComputed();
+    this.triggerEvent('update:collapsed', _modelValue);
+  }
+  this.triggerEvent('collapseChange', next);
+},
+      _emitCollapseChange: function(detail) { this.triggerEvent('collapseChange', detail) },
+      _emitUpdateCollapsed: function(detail) { this.triggerEvent('update:collapsed', detail) },
+      _computed_siderStyle: function() {
+    const fullW = Math.max(64, Math.floor(Number(this.properties.width) || 168));
+  const colW = Math.max(0, Math.floor(Number(this.properties.collapsedWidth) || 48));
+  const targetW = this.data.collapsed ? colW : fullW;
+  return `width: ${targetW}px;`;
+  },
+      _updateComputed: function(changes) {
+    const table = [["siderStyle",["width","collapsedWidth","collapsed"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  }
+    },
+    observers: {
+      width: function() {
+    if (this.__computedReady) this._updateComputed(["width"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      collapsedWidth: function() {
+    if (this.__computedReady) this._updateComputed(["collapsedWidth"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      collapsed: function() {
+    if (this.__computedReady) this._updateComputed(["collapsed"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    options: {
+      multipleSlots: true
+    },
+    _reactiveVariables: [{
+        name: "siderStyle",
+        type: "computed",
+        initialValue: function() {
+  const fullW = Math.max(64, Math.floor(Number(this.properties.width) || 168));
+  const colW = Math.max(0, Math.floor(Number(this.properties.collapsedWidth) || 48));
+  const targetW = this.data.collapsed ? colW : fullW;
+  return `width: ${targetW}px;`;
+}
+      }]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

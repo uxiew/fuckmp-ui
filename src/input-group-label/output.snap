@@ -1,0 +1,45 @@
+--- WXML ---
+<view class="demo-page"><text class="demo-eyebrow">表单 · 编译期内联</text><text class="demo-heading">InputGroupLabel 输入框组标签</text><view class="demo-card"><text class="demo-section-title">三种尺寸高度对齐</text><view style="display: flex; flex-direction: row; align-items: center; gap: 8px;"><view class="fmp-ui-input-group-label fmp-sfc-SCOPE" style="height: 28px; font-size: 12px; border: 1px solid rgb(224, 224, 230);">Small</view><view class="fmp-ui-input-group-label fmp-sfc-SCOPE" style="height: 34px; font-size: 14px; border: 1px solid rgb(224, 224, 230);">+86</view><view class="fmp-ui-input-group-label fmp-sfc-SCOPE" style="height: 40px; font-size: 15px; border: 1px solid rgb(224, 224, 230);">Large</view></view></view><view class="demo-card"><text user-select="{{true}}" class="demo-code">{{snippet}}</text></view></view>
+
+--- WXSS ---
+.fmp-ui-input-group-label.fmp-sfc-SCOPE {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border-radius: 4px;
+  background: rgb(250, 250, 252);
+  color: rgb(82, 88, 96);
+}
+
+--- JSON ---
+{
+  "usingComponents": {},
+  "navigationBarTitleText": "InputGroupLabel 输入框组标签",
+  "enablePullDownRefresh": false,
+  "onReachBottomDistance": 50
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createPage, __fmpComposition } = require('../runtime-injection.js');
+
+// 页面选项
+const pageOptions = {
+    data: {
+    snippet: "<NInputGroupLabel size=\"medium\">+86</NInputGroupLabel>"
+  },
+    _updateComputed: function() {
+    // 没有计算属性需要更新
+  }
+  };
+
+// 创建页面
+Page(createPage(pageOptions));

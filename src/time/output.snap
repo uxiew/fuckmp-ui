@@ -1,0 +1,206 @@
+--- WXML ---
+<text class="fmp-ui-time fmp-scope-SCOPE">{{formatted}}</text>
+
+--- WXSS ---
+:host {
+  display: inline-flex;
+}
+.fmp-ui-time.fmp-scope-SCOPE {
+  color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "isolated"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: {
+    formatted: ""
+  },
+    properties: {
+      time: {
+        type: null,
+        value: 0
+      },
+      to: {
+        type: null,
+        value: 0
+      },
+      type: {
+        type: String,
+        value: "datetime"
+      },
+      format: {
+        type: String,
+        value: ""
+      },
+      unix: {
+        type: Boolean,
+        value: false
+      },
+      utcOffset: {
+        type: Number,
+        value: 8
+      }
+    },
+    methods: {
+      pad2: function(n) {
+  return n < 10 ? `0${n}` : `${n}`;
+},
+      toTimestampMs: function(raw, isUnix) {
+  if (typeof raw === 'number' && raw > 0) {
+    return isUnix ? raw * 1000 : raw;
+  }
+  if (typeof raw === 'string' && raw.trim()) {
+    const asNum = +raw;
+    if (asNum === asNum && asNum > 0) {
+      return isUnix ? asNum * 1000 : asNum;
+    }
+    const parsed = Date.parse(raw.replace(/-/g, '/'));
+    if (parsed === parsed) return parsed;
+  }
+  return 1798588800000;
+},
+      civilFromDays: function(zInput) {
+  const z = zInput + 719468;
+  const era = Math.floor((z >= 0 ? z : z - 146096) / 146097);
+  const doe = z - era * 146097;
+  const yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+  let y = yoe + era * 400;
+  const doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+  const mp = Math.floor((5 * doy + 2) / 153);
+  const d = doy - Math.floor((153 * mp + 2) / 5) + 1;
+  const m = mp + (mp < 10 ? 3 : -9);
+  if (m <= 2) y += 1;
+  return {
+    y,
+    m,
+    d
+  };
+},
+      formatAbsolute: function(tsMs, offsetHours, pattern) {
+  const shifted = tsMs + offsetHours * 3600000;
+  const days = Math.floor(shifted / 86400000);
+  const remMs = shifted - days * 86400000;
+  const {
+    y,
+    m,
+    d
+  } = this.civilFromDays(days);
+  const hh = Math.floor(remMs / 3600000);
+  const mm = Math.floor(remMs % 3600000 / 60000);
+  const ss = Math.floor(remMs % 60000 / 1000);
+  return pattern.replace('yyyy', `${y}`).replace('MM', this.pad2(m)).replace('dd', this.pad2(d)).replace('HH', this.pad2(hh)).replace('mm', this.pad2(mm)).replace('ss', this.pad2(ss));
+},
+      formatRelative: function(targetMs, baseMs) {
+  const diffSec = Math.floor((baseMs - targetMs) / 1000);
+  const abs = Math.abs(diffSec);
+  const suffix = diffSec >= 0 ? '前' : '后';
+  if (abs < 45) return diffSec >= 0 ? '刚刚' : '即将';
+  if (abs < 3600) return `${Math.floor(abs / 60)} 分钟${suffix}`;
+  if (abs < 86400) return `${Math.floor(abs / 3600)} 小时${suffix}`;
+  if (abs < 2592000) return `${Math.floor(abs / 86400)} 天${suffix}`;
+  if (abs < 31536000) return `${Math.floor(abs / 2592000)} 个月${suffix}`;
+  return `${Math.floor(abs / 31536000)} 年${suffix}`;
+},
+      _updateComputed: function() {
+    // 没有计算属性需要更新
+  },
+      _createWatcherEntries: function() { return [{
+      kind: "watch",
+      getter: function() { return (function() {
+  return [this.properties.time, this.properties.to, this.properties.type, this.properties.format, this.properties.unix, this.properties.utcOffset];
+}).call(this); },
+      triggerRefs: [],
+      cb: function(__newVal, __oldVal, __onCleanup) { return (function() {
+  const ts = this.toTimestampMs(this.properties.time, !!this.properties.unix);
+  const offset = this.properties.utcOffset === undefined ? 8 : +this.properties.utcOffset || 0;
+  if (this.properties.type === 'relative') {
+    const base = this.properties.to ? this.toTimestampMs(this.properties.to, !!this.properties.unix) : Date.now();
+    this.formatted.value = this.formatRelative(ts, base);
+    return;
+  }
+  const tpl = this.properties.format || (this.properties.type === 'date' ? 'yyyy-MM-dd' : 'yyyy-MM-dd HH:mm:ss');
+  this.formatted.value = this.formatAbsolute(ts, offset, tpl);
+}).call(this, __newVal, __oldVal, __onCleanup); },
+      immediate: true,
+      deep: false,
+      sourceDepths: undefined,
+      observedProps: ["time","to","type","format","unix","utcOffset"],
+      once: false,
+      isMultiSource: false,
+      shallowResult: true,
+      
+      flush: "pre",
+      active: true,
+      cleanups: [],
+      prev: undefined,
+      prevKey: undefined
+    }]; }
+    },
+    observers: {
+      time: function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  },
+      to: function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  },
+      type: function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  },
+      format: function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  },
+      unix: function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  },
+      utcOffset: function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  }
+    },
+    lifetimes: {
+      attached: function() {
+    this._initWatchers();
+  },
+      detached: function() {
+    this._stopAllWatchers();
+  }
+    },
+    _reactiveVariables: [{
+        name: "formatted",
+        type: "ref",
+        initialValue: ""
+      }]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

@@ -1,0 +1,486 @@
+--- WXML ---
+<wxs src="../helpers.wxs" module="wxsH" />
+<view class="fmp-ui-mention fmp-scope-SCOPE"><view class="{{'fmp-ui-mention__control' + ' ' + (((type === 'textarea' ? 'fmp-ui-mention__control--textarea' : '') + ' ' + (focused ? 'fmp-ui-mention__control--focused' : '') + ' ' + (disabled ? 'fmp-ui-mention__control--disabled' : '')))}} fmp-scope-SCOPE"><textarea wx:if="{{type === 'textarea'}}" value="{{value}}" placeholder="{{placeholder}}" disabled="{{disabled}}" bind:input="onInput" bind:focus="onFocus" bind:blur="onBlur" class="fmp-ui-mention__textarea fmp-scope-SCOPE"></textarea><input wx:else value="{{value}}" placeholder="{{placeholder}}" disabled="{{disabled}}" bind:input="onInput" bind:focus="onFocus" bind:blur="onBlur" class="fmp-ui-mention__input fmp-scope-SCOPE" /><view wx:if="{{clearable && value && !disabled}}" hover-class="fmp-ui-mention__clear--pressed" catch:tap="onClear" class="fmp-ui-mention__clear fmp-scope-SCOPE"><text class="fmp-ui-mention__clear-icon fmp-scope-SCOPE">×</text></view></view><view wx:if="{{panelVisible && !closing}}" catch:tap="closePanel" class="fmp-ui-mention__mask fmp-scope-SCOPE"></view><view wx:if="{{panelVisible}}" catch:tap="noop" class="{{'fmp-ui-mention__dropdown' + ' ' + (closing ? 'fmp-ui-mention__dropdown--closing' : '')}} fmp-scope-SCOPE"><scroll-view scroll-y="" class="fmp-ui-mention__scroll fmp-scope-SCOPE"><view wx:for="{{filteredOptions}}" wx:for-item="item" wx:for-index="__fmpIndex1478" wx:key="value" hover-class="{{item.disabled ? 'none' : 'fmp-ui-mention__option--pressed'}}" catch:tap="pickOption" data-arg0="{{item}}" data-fmp-args="v" class="{{'fmp-ui-mention__option' + ' ' + (item.disabled ? 'fmp-ui-mention__option--disabled' : '')}} fmp-scope-SCOPE"><view class="fmp-ui-mention__avatar fmp-scope-SCOPE"><text class="fmp-ui-mention__avatar-text fmp-scope-SCOPE">{{item.avatarText || wxsH.slice(item.label, 0, 1)}}</text></view><view class="fmp-ui-mention__meta fmp-scope-SCOPE"><text class="fmp-ui-mention__label fmp-scope-SCOPE">{{item.label}}</text><text class="fmp-ui-mention__handle fmp-scope-SCOPE">{{activePrefix}}{{item.value}}</text></view></view></scroll-view></view></view>
+
+--- WXSS ---
+:host {
+  display: block;
+}
+.fmp-ui-mention.fmp-scope-SCOPE {
+  position: relative;
+  width: 100%;
+}
+.fmp-ui-mention__control.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--fmp-ui-border-color, rgb(224, 224, 230));
+  border-radius: var(--fmp-ui-radius, 4px);
+  background: var(--fmp-ui-surface, #ffffff);
+  transition:
+    border-color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    box-shadow 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-mention__control--textarea.fmp-scope-SCOPE {
+  align-items: flex-start;
+  padding: 8px 12px;
+}
+.fmp-ui-mention__control--focused.fmp-scope-SCOPE {
+  border-color: var(--fmp-ui-primary-color, #18a058);
+  box-shadow: 0 0 0 2px rgba(24, 160, 88, 0.16);
+}
+.fmp-ui-mention__control--disabled.fmp-scope-SCOPE {
+  opacity: 0.55;
+  background: rgb(250, 250, 252);
+}
+.fmp-ui-mention__input.fmp-scope-SCOPE {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  color: var(--fmp-ui-text-color, rgb(31, 34, 37));
+  font-size: 14px;
+}
+.fmp-ui-mention__textarea.fmp-scope-SCOPE {
+  width: 100%;
+  height: 76px;
+  color: var(--fmp-ui-text-color, rgb(31, 34, 37));
+  font-size: 14px;
+  line-height: 1.5;
+}
+.fmp-ui-mention__clear.fmp-scope-SCOPE {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: rgba(142, 148, 156, 0.16);
+}
+.fmp-ui-mention__clear--pressed.fmp-scope-SCOPE {
+  background: rgba(142, 148, 156, 0.28);
+}
+.fmp-ui-mention__clear-icon.fmp-scope-SCOPE {
+  color: rgb(96, 102, 110);
+  font-size: 13px;
+  line-height: 1;
+}
+.fmp-ui-mention__mask.fmp-scope-SCOPE {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 949;
+  background: transparent;
+}
+.fmp-ui-mention__dropdown.fmp-scope-SCOPE {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  z-index: 950;
+  margin-top: 4px;
+  padding: 4px 0;
+  border: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
+  border-radius: var(--fmp-ui-radius, 6px);
+  background: var(--fmp-ui-surface, #ffffff);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+  animation: fmp-ui-mention-in 0.18s var(--fmp-ui-bezier-ease-out, cubic-bezier(0, 0, 0.2, 1)) both;
+}
+.fmp-ui-mention__dropdown--closing.fmp-scope-SCOPE {
+  animation: fmp-ui-mention-out 0.15s var(--fmp-ui-bezier-ease-in, cubic-bezier(0.4, 0, 1, 1)) both;
+}
+.fmp-ui-mention__scroll.fmp-scope-SCOPE {
+  max-height: 184px;
+}
+.fmp-ui-mention__option.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  -moz-column-gap: 10px;
+       column-gap: 10px;
+  padding: 8px 12px;
+}
+.fmp-ui-mention__option--pressed.fmp-scope-SCOPE {
+  background: rgb(243, 243, 245);
+}
+.fmp-ui-mention__option--disabled.fmp-scope-SCOPE {
+  opacity: 0.45;
+}
+.fmp-ui-mention__avatar.fmp-scope-SCOPE {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(24, 160, 88, 0.14);
+}
+.fmp-ui-mention__avatar-text.fmp-scope-SCOPE {
+  color: var(--fmp-ui-primary-color, #18a058);
+  font-size: 12px;
+  font-weight: 600;
+}
+.fmp-ui-mention__meta.fmp-scope-SCOPE {
+  display: flex;
+  flex: 1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+.fmp-ui-mention__label.fmp-scope-SCOPE {
+  color: var(--fmp-ui-text-color, rgb(31, 34, 37));
+  font-size: 13px;
+  font-weight: 500;
+}
+.fmp-ui-mention__handle.fmp-scope-SCOPE {
+  color: rgb(142, 148, 156);
+  font-size: 12px;
+}
+@keyframes fmp-ui-mention-in {
+  0% { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes fmp-ui-mention-out {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-4px) scale(0.98); }
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "isolated"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: {
+    focused: false,
+    open: false,
+    closing: false,
+    leaveSeq: 0,
+    tokenStart: -1,
+    cursorEnd: 0,
+    queryPattern: "",
+    filteredOptions: []
+  },
+    properties: {
+      options: {
+        type: Array,
+        value: []
+      },
+      prefix: {
+        type: String,
+        value: "@"
+      },
+      separator: {
+        type: String,
+        value: " "
+      },
+      type: {
+        type: String,
+        value: "input"
+      },
+      placeholder: {
+        type: String,
+        value: "输入 @ 提及成员"
+      },
+      disabled: {
+        type: Boolean,
+        value: false
+      },
+      clearable: {
+        type: Boolean,
+        value: false
+      },
+      value: {
+        type: null,
+        value: ""
+      }
+    },
+    methods: {
+      openPanel: function() {
+  this.leaveSeq.value = this.leaveSeq.value + 1;
+  this.closing.value = false;
+  this.open.value = true;
+},
+      closePanel: function() {
+  if (!this.open.value) return;
+  const seq = this.leaveSeq.value + 1;
+  this.leaveSeq.value = seq;
+  this.open.value = false;
+  if (typeof setTimeout === 'function') {
+    this.closing.value = true;
+    setTimeout(() => {
+      if (this.leaveSeq.value === seq && !this.open.value) {
+        this.closing.value = false;
+      }
+    }, 150);
+  } else {
+    this.closing.value = false;
+  }
+},
+      detectMention: function(text, cursorPos) {
+  const pref = this.activePrefix.value;
+  const sep = this.properties.separator || ' ';
+  const upto = text.slice(0, cursorPos);
+  const lastIdx = upto.lastIndexOf(pref);
+  if (lastIdx < 0) {
+    this.tokenStart.value = -1;
+    this.closePanel();
+    return;
+  }
+  const before = lastIdx > 0 ? upto.charAt(lastIdx - 1) : sep;
+  if (lastIdx > 0 && before !== sep && before !== '\n') {
+    this.tokenStart.value = -1;
+    this.closePanel();
+    return;
+  }
+  const frag = upto.slice(lastIdx + 1);
+  if (frag.includes(sep) || frag.includes('\n')) {
+    this.tokenStart.value = -1;
+    this.closePanel();
+    return;
+  }
+  this.tokenStart.value = lastIdx;
+  this.cursorEnd.value = cursorPos;
+  this.queryPattern.value = frag;
+  this.openPanel();
+  this.triggerEvent('search', {
+    pattern: frag,
+    prefix: pref
+  });
+},
+      onInput: function(event) {
+  if (this.properties.disabled) return;
+  const e = event;
+  const next = `${e?.detail?.value ?? ''}`;
+  const rawCursor = e?.detail?.cursor;
+  const cur = typeof rawCursor === 'number' && rawCursor >= 0 ? rawCursor : next.length;
+  {
+    const _modelValue = next;
+    this.setData({
+      'value': _modelValue
+    });
+    this._updateComputed();
+    this.triggerEvent('update:value', _modelValue);
+  }
+  this.triggerEvent('updateValue', next);
+  this.detectMention(next, cur);
+},
+      pickOption: function(event) {
+    const dataset = event && event.currentTarget && event.currentTarget.dataset;
+    const types = dataset && dataset.fmpArgs;
+    const handler = (function(item) {
+  if (this.properties.disabled || item.disabled || this.tokenStart.value < 0) return;
+  const pref = this.activePrefix.value;
+  const sep = this.properties.separator || ' ';
+  const current = this.data.value || '';
+  const head = current.slice(0, this.tokenStart.value);
+  const tail = current.slice(this.cursorEnd.value);
+  const next = `${head}${pref}${item.value}${sep}${tail}`;
+  {
+    const _modelValue2 = next;
+    this.setData({
+      'value': _modelValue2
+    });
+    this._updateComputed();
+    this.triggerEvent('update:value', _modelValue2);
+  }
+  this.tokenStart.value = -1;
+  this.triggerEvent('select', item);
+  this.triggerEvent('updateValue', next);
+  this.closePanel();
+});
+    if (typeof types !== 'string' || !types.length) {
+      
+      return handler.apply(this, arguments);
+    }
+    const args = Array.from(types, (type, index) => {
+      const value = dataset['arg' + index];
+      if (type === 'n') return Number(value);
+      if (type === 'b') return value === true || value === 'true';
+      if (type === 'l') return null;
+      if (type === 'u') return undefined;
+      return value;
+    });
+    return handler.apply(this, args);
+  },
+      onFocus: function() {
+  if (this.properties.disabled) return;
+  this.focused.value = true;
+  this.triggerEvent('focus');
+},
+      onBlur: function() {
+  this.focused.value = false;
+  this.triggerEvent('blur');
+},
+      onClear: function() {
+  if (this.properties.disabled) return;
+  {
+    const _modelValue3 = '';
+    this.setData({
+      'value': _modelValue3
+    });
+    this._updateComputed();
+    this.triggerEvent('update:value', _modelValue3);
+  }
+  this.tokenStart.value = -1;
+  this.triggerEvent('updateValue', '');
+  this.closePanel();
+},
+      noop: function() {},
+      _emitSelect: function(detail) { this.triggerEvent('select', detail) },
+      _emitSearch: function(detail) { this.triggerEvent('search', detail) },
+      _emitFocus: function(detail) { this.triggerEvent('focus', detail) },
+      _emitBlur: function(detail) { this.triggerEvent('blur', detail) },
+      _emitUpdateValue: function(detail) { this.triggerEvent('update:value', detail) },
+      _computed_activePrefix: function() {
+    return this.properties.prefix ? this.properties.prefix.charAt(0) : '@'
+  },
+      _computed_panelVisible: function() {
+    return (this.data.open || this.data.closing) && this.data.filteredOptions.length > 0
+  },
+      _updateComputed: function(changes) {
+    const table = [["activePrefix",["prefix"]],["panelVisible",["open","closing","filteredOptions"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  },
+      _createWatcherEntries: function() { return [{
+      kind: "watch",
+      getter: function() { return (function() {
+  return [this.properties.options, this.queryPattern.value];
+}).call(this); },
+      triggerRefs: [],
+      cb: function(__newVal, __oldVal, __onCleanup) { return (function() {
+  const src = Array.isArray(this.properties.options) ? this.properties.options : [];
+  const q = this.queryPattern.value.trim().toLowerCase();
+  const next = [];
+  for (let i = 0; i < src.length; i += 1) {
+    const opt = src[i];
+    if (!opt) continue;
+    if (!q || opt.label.toLowerCase().includes(q) || opt.value.toLowerCase().includes(q)) {
+      next.push(opt);
+    }
+  }
+  this.filteredOptions.value = next;
+}).call(this, __newVal, __oldVal, __onCleanup); },
+      immediate: true,
+      deep: false,
+      sourceDepths: undefined,
+      observedProps: ["options"],
+      once: false,
+      isMultiSource: false,
+      shallowResult: true,
+      
+      flush: "pre",
+      active: true,
+      cleanups: [],
+      prev: undefined,
+      prevKey: undefined
+    }]; }
+    },
+    observers: {
+      options: function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  },
+      prefix: function() {
+    if (this.__computedReady) this._updateComputed(["prefix"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    lifetimes: {
+      detached: function() {
+    try {
+(function() {
+  this.leaveSeq.value = this.leaveSeq.value + 1;
+  this.closing.value = false;
+}).call(this, ...arguments);;
+
+} finally { this._stopAllWatchers(); }
+  },
+      attached: function() {
+    this._initWatchers();
+  }
+    },
+    _reactiveVariables: [{
+        name: "focused",
+        type: "ref",
+        initialValue: false
+      }, {
+        name: "open",
+        type: "ref",
+        initialValue: false
+      }, {
+        name: "closing",
+        type: "ref",
+        initialValue: false
+      }, {
+        name: "leaveSeq",
+        type: "ref",
+        initialValue: 0
+      }, {
+        name: "tokenStart",
+        type: "ref",
+        initialValue: -1
+      }, {
+        name: "cursorEnd",
+        type: "ref",
+        initialValue: 0
+      }, {
+        name: "queryPattern",
+        type: "ref",
+        initialValue: ""
+      }, {
+        name: "filteredOptions",
+        type: "ref",
+        initialValue: []
+      }, {
+        name: "activePrefix",
+        type: "computed",
+        initialValue: function() { return this.properties.prefix ? this.properties.prefix.charAt(0) : '@' }
+      }, {
+        name: "panelVisible",
+        type: "computed",
+        initialValue: function() { return (this.open.value || this.closing.value) && this.filteredOptions.value.length > 0 }
+      }]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

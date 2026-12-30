@@ -6,79 +6,131 @@
     <text class="demo-copy">浏览组件、试用交互，再复制示例用于自己的小程序。</text>
     <view class="demo-card">
       <text class="demo-section-title">基础</text>
+      <navigator class="demo-link" url="/pages/blockquote">Blockquote 引用块</navigator>
       <navigator class="demo-link" url="/pages/button">Button 按钮</navigator>
+      <navigator class="demo-link" url="/pages/button-group">ButtonGroup 按钮组</navigator>
       <navigator class="demo-link" url="/pages/config-provider">ConfigProvider 全局配置</navigator>
+      <navigator class="demo-link" url="/pages/float-button">FloatButton 悬浮按钮</navigator>
+      <navigator class="demo-link" url="/pages/float-button-group">FloatButtonGroup 悬浮按钮组</navigator>
+      <navigator class="demo-link" url="/pages/gradient-text">GradientText 渐变文字</navigator>
+      <navigator class="demo-link" url="/pages/icon">Icon 图标</navigator>
+      <navigator class="demo-link" url="/pages/icon-wrapper">IconWrapper 图标底框</navigator>
+      <navigator class="demo-link" url="/pages/text">Text 文本排版</navigator>
     </view>
     <view class="demo-card">
       <text class="demo-section-title">布局</text>
       <navigator class="demo-link" url="/pages/divider">Divider 分割线</navigator>
+      <navigator class="demo-link" url="/pages/flex">Flex 弹性布局</navigator>
       <navigator class="demo-link" url="/pages/gi">Gi 栅格项</navigator>
       <navigator class="demo-link" url="/pages/grid">Grid 栅格</navigator>
+      <navigator class="demo-link" url="/pages/layout">Layout 页面布局</navigator>
+      <navigator class="demo-link" url="/pages/layout-content">LayoutContent 布局内容区</navigator>
+      <navigator class="demo-link" url="/pages/layout-footer">LayoutFooter 布局底栏</navigator>
+      <navigator class="demo-link" url="/pages/layout-header">LayoutHeader 布局顶栏</navigator>
+      <navigator class="demo-link" url="/pages/layout-sider">LayoutSider 布局侧边栏</navigator>
+      <navigator class="demo-link" url="/pages/scrollbar">Scrollbar 滚动容器</navigator>
       <navigator class="demo-link" url="/pages/space">Space 间距</navigator>
     </view>
     <view class="demo-card">
       <text class="demo-section-title">表单</text>
+      <navigator class="demo-link" url="/pages/auto-complete">AutoComplete 自动填充</navigator>
       <navigator class="demo-link" url="/pages/cascader">Cascader 级联选择</navigator>
       <navigator class="demo-link" url="/pages/checkbox">Checkbox 复选框</navigator>
       <navigator class="demo-link" url="/pages/checkbox-group">CheckboxGroup 复选组</navigator>
+      <navigator class="demo-link" url="/pages/color-picker">ColorPicker 颜色选择器</navigator>
       <navigator class="demo-link" url="/pages/date-picker">DatePicker 日期选择</navigator>
+      <navigator class="demo-link" url="/pages/dynamic-input">DynamicInput 动态录入</navigator>
+      <navigator class="demo-link" url="/pages/dynamic-tags">DynamicTags 动态标签</navigator>
       <navigator class="demo-link" url="/pages/form">Form 表单</navigator>
       <navigator class="demo-link" url="/pages/form-item">FormItem 表单项</navigator>
       <navigator class="demo-link" url="/pages/input">Input 输入框</navigator>
+      <navigator class="demo-link" url="/pages/input-group">InputGroup 输入框组</navigator>
+      <navigator class="demo-link" url="/pages/input-group-label">InputGroupLabel 输入框组标签</navigator>
       <navigator class="demo-link" url="/pages/input-number">InputNumber 数字输入</navigator>
+      <navigator class="demo-link" url="/pages/input-otp">InputOtp 验证码输入</navigator>
+      <navigator class="demo-link" url="/pages/mention">Mention 提及</navigator>
       <navigator class="demo-link" url="/pages/radio">Radio 单选框</navigator>
+      <navigator class="demo-link" url="/pages/radio-button">RadioButton 按钮式单选</navigator>
       <navigator class="demo-link" url="/pages/radio-group">RadioGroup 单选组</navigator>
       <navigator class="demo-link" url="/pages/rate">Rate 评分</navigator>
       <navigator class="demo-link" url="/pages/select">Select 选择器</navigator>
       <navigator class="demo-link" url="/pages/slider">Slider 滑块</navigator>
       <navigator class="demo-link" url="/pages/switch">Switch 开关</navigator>
       <navigator class="demo-link" url="/pages/time-picker">TimePicker 时间选择</navigator>
+      <navigator class="demo-link" url="/pages/transfer">Transfer 穿梭框</navigator>
+      <navigator class="demo-link" url="/pages/tree-select">TreeSelect 树型选择</navigator>
       <navigator class="demo-link" url="/pages/upload">Upload 文件上传</navigator>
     </view>
     <view class="demo-card">
       <text class="demo-section-title">数据展示</text>
       <navigator class="demo-link" url="/pages/avatar">Avatar 头像</navigator>
+      <navigator class="demo-link" url="/pages/avatar-group">AvatarGroup 头像组</navigator>
       <navigator class="demo-link" url="/pages/badge">Badge 徽标</navigator>
       <navigator class="demo-link" url="/pages/calendar">Calendar 日历</navigator>
       <navigator class="demo-link" url="/pages/card">Card 卡片</navigator>
       <navigator class="demo-link" url="/pages/carousel">Carousel 轮播</navigator>
+      <navigator class="demo-link" url="/pages/code">Code 代码</navigator>
       <navigator class="demo-link" url="/pages/collapse">Collapse 折叠面板</navigator>
       <navigator class="demo-link" url="/pages/collapse-item">CollapseItem 折叠项</navigator>
+      <navigator class="demo-link" url="/pages/collapse-transition">CollapseTransition 折叠过渡</navigator>
+      <navigator class="demo-link" url="/pages/countdown">Countdown 倒计时</navigator>
       <navigator class="demo-link" url="/pages/data-table">DataTable 数据表格</navigator>
       <navigator class="demo-link" url="/pages/descriptions">Descriptions 描述列表</navigator>
       <navigator class="demo-link" url="/pages/descriptions-item">DescriptionsItem 描述列表项</navigator>
       <navigator class="demo-link" url="/pages/ellipsis">Ellipsis 文本省略</navigator>
       <navigator class="demo-link" url="/pages/empty">Empty 空状态</navigator>
+      <navigator class="demo-link" url="/pages/heatmap">Heatmap 热力图</navigator>
+      <navigator class="demo-link" url="/pages/highlight">Highlight 高亮文本</navigator>
       <navigator class="demo-link" url="/pages/image">Image 图片</navigator>
+      <navigator class="demo-link" url="/pages/image-group">ImageGroup 图片组</navigator>
+      <navigator class="demo-link" url="/pages/infinite-scroll">InfiniteScroll 无限滚动</navigator>
       <navigator class="demo-link" url="/pages/list">List 列表</navigator>
       <navigator class="demo-link" url="/pages/list-item">ListItem 列表项</navigator>
+      <navigator class="demo-link" url="/pages/marquee">Marquee 跑马灯</navigator>
       <navigator class="demo-link" url="/pages/number-animation">NumberAnimation 数值动画</navigator>
+      <navigator class="demo-link" url="/pages/qr-code">QrCode 二维码</navigator>
       <navigator class="demo-link" url="/pages/statistic">Statistic 统计数值</navigator>
+      <navigator class="demo-link" url="/pages/table">Table 表格</navigator>
       <navigator class="demo-link" url="/pages/tag">Tag 标签</navigator>
+      <navigator class="demo-link" url="/pages/thing">Thing 东西</navigator>
+      <navigator class="demo-link" url="/pages/time">Time 时间</navigator>
       <navigator class="demo-link" url="/pages/timeline">Timeline 时间线</navigator>
       <navigator class="demo-link" url="/pages/timeline-item">TimelineItem 时间线项</navigator>
       <navigator class="demo-link" url="/pages/tree">Tree 树形控件</navigator>
+      <navigator class="demo-link" url="/pages/virtual-list">VirtualList 虚拟列表</navigator>
     </view>
     <view class="demo-card">
       <text class="demo-section-title">反馈</text>
       <navigator class="demo-link" url="/pages/action-sheet">ActionSheet 动作面板</navigator>
       <navigator class="demo-link" url="/pages/alert">Alert 提示</navigator>
+      <navigator class="demo-link" url="/pages/dialog">Dialog 对话框</navigator>
       <navigator class="demo-link" url="/pages/drawer">Drawer 抽屉</navigator>
+      <navigator class="demo-link" url="/pages/loading-bar">LoadingBar 加载条</navigator>
       <navigator class="demo-link" url="/pages/message">Message 全局提示</navigator>
       <navigator class="demo-link" url="/pages/modal">Modal 模态框</navigator>
+      <navigator class="demo-link" url="/pages/notification">Notification 通知</navigator>
+      <navigator class="demo-link" url="/pages/popconfirm">Popconfirm 气泡确认</navigator>
       <navigator class="demo-link" url="/pages/popover">Popover 弹出信息</navigator>
+      <navigator class="demo-link" url="/pages/popselect">Popselect 弹出选择</navigator>
       <navigator class="demo-link" url="/pages/progress">Progress 进度条</navigator>
       <navigator class="demo-link" url="/pages/result">Result 结果页</navigator>
       <navigator class="demo-link" url="/pages/skeleton">Skeleton 骨架屏</navigator>
       <navigator class="demo-link" url="/pages/spin">Spin 加载</navigator>
+      <navigator class="demo-link" url="/pages/tooltip">Tooltip 文字提示</navigator>
       <navigator class="demo-link" url="/pages/watermark">Watermark 水印</navigator>
     </view>
     <view class="demo-card">
       <text class="demo-section-title">导航</text>
+      <navigator class="demo-link" url="/pages/affix">Affix 固钉</navigator>
+      <navigator class="demo-link" url="/pages/anchor">Anchor 侧边导航</navigator>
+      <navigator class="demo-link" url="/pages/anchor-link">AnchorLink 锚点链接</navigator>
       <navigator class="demo-link" url="/pages/back-top">BackTop 回到顶部</navigator>
       <navigator class="demo-link" url="/pages/breadcrumb">Breadcrumb 面包屑</navigator>
       <navigator class="demo-link" url="/pages/breadcrumb-item">BreadcrumbItem 面包屑项</navigator>
+      <navigator class="demo-link" url="/pages/dropdown">Dropdown 下拉菜单</navigator>
+      <navigator class="demo-link" url="/pages/menu">Menu 菜单</navigator>
       <navigator class="demo-link" url="/pages/nav-bar">NavBar 导航栏</navigator>
+      <navigator class="demo-link" url="/pages/page-header">PageHeader 页头</navigator>
       <navigator class="demo-link" url="/pages/pagination">Pagination 分页</navigator>
       <navigator class="demo-link" url="/pages/step">Step 步骤项</navigator>
       <navigator class="demo-link" url="/pages/steps">Steps 步骤条</navigator>

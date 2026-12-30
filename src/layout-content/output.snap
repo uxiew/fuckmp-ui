@@ -1,0 +1,42 @@
+--- WXML ---
+<view class="demo-page"><text class="demo-eyebrow">布局 · 编译期内联</text><text class="demo-heading">LayoutContent 布局内容区</text><view class="demo-card"><text class="demo-section-title">自适应填充主内容区</text><view class="fmp-ui-layout-content fmp-sfc-SCOPE" style="background: rgb(244, 244, 248);"><text>主工作区内容（支持 embedded 嵌入式底色与弹性撑满）</text></view></view><view class="demo-card"><text user-select="{{true}}" class="demo-code">{{snippet}}</text></view></view>
+
+--- WXSS ---
+.fmp-ui-layout-content.fmp-sfc-SCOPE {
+  display: block;
+  flex: 1;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 14px 16px;
+}
+
+--- JSON ---
+{
+  "usingComponents": {},
+  "navigationBarTitleText": "LayoutContent 布局内容区",
+  "enablePullDownRefresh": false,
+  "onReachBottomDistance": 50
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createPage, __fmpComposition } = require('../runtime-injection.js');
+
+// 页面选项
+const pageOptions = {
+    data: {
+    snippet: "<NLayoutContent :embedded=\"true\">\n  <text>主工作区内容（支持 embedded 嵌入式底色与弹性撑满）</text>\n</NLayoutContent>"
+  },
+    _updateComputed: function() {
+    // 没有计算属性需要更新
+  }
+  };
+
+// 创建页面
+Page(createPage(pageOptions));

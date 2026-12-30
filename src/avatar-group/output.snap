@@ -1,0 +1,366 @@
+--- WXML ---
+<wxs module="fmpBindings">
+function isArray(value) { return value && value.constructor === 'Array'; }
+function pairs(value) {
+  var text = JSON.stringify(value);
+  var out = [];
+  var depth = 0;
+  var start = -1;
+  var key = true;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (start !== -1) {
+      if (ch.charCodeAt(0) === 92) i++;
+      else if (ch === '"') {
+        if (depth === 1 && key) {
+          var name = JSON.parse(text.slice(start, i + 1));
+          out.push([name, value[name]]);
+          key = false;
+        }
+        start = -1;
+      }
+    } else if (ch === '"') start = i;
+    else if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') depth--;
+    else if (ch === ',' && depth === 1) key = true;
+  }
+  return out;
+}
+
+var unitless = ' animation-iteration-count aspect-ratio border-image-outset border-image-slice border-image-width box-flex box-flex-group box-ordinal-group column-count columns fill-opacity flex flex-grow flex-negative flex-order flex-positive flex-shrink flood-opacity font-weight grid-area grid-column grid-column-end grid-column-span grid-column-start grid-row grid-row-end grid-row-span grid-row-start line-clamp line-height opacity order orphans scale stop-opacity stroke-dasharray stroke-dashoffset stroke-miterlimit stroke-opacity stroke-width tab-size widows z-index zoom ';
+function declaration(name, value) {
+  if (isArray(value)) {
+    var out = '';
+    for (var i = 0; i < value.length; i++) out += declaration(name, value[i]);
+    return out;
+  }
+  if (typeof value !== 'string' && typeof value !== 'number') return '';
+  if (typeof value === 'number' && value !== 0 && name.slice(0, 2) !== '--') {
+    var property = name.replace(getRegExp('^-(webkit|moz|ms|o)-'), '');
+    if (unitless.indexOf(' ' + property + ' ') === -1) value += 'px';
+  }
+  return name + ': ' + value + ';';
+}
+function mergeStyles(value, names, values, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (!value) return;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (var i = 0; i < value.length; i++) mergeStyles(value[i], names, values, kind === 1);
+    return;
+  }
+  var entries = [];
+  if (typeof value === 'string') {
+    var list = value.split(getRegExp(';(?![^(]*[)])'));
+    for (var j = 0; j < list.length; j++) {
+      var colon = list[j].indexOf(':');
+      if (colon !== -1) entries.push([list[j].slice(0, colon).trim(), list[j].slice(colon + 1).trim()]);
+    }
+  } else if (typeof value === 'object') entries = kind === 2 ? value : pairs(value);
+  for (var k = 0; k < entries.length; k++) {
+    if (!entries[k]) continue;
+    var name = entries[k][0];
+    if (name.slice(0, 2) !== '--') {
+      var css = '';
+      for (var c = 0; c < name.length; c++) {
+        var ch = name.charAt(c);
+        css += ch.toLowerCase() === ch ? ch : '-' + ch.toLowerCase();
+      }
+      name = css.slice(0, 3) === 'ms-' ? '-' + css : css;
+    }
+    var index = names.indexOf(name);
+    if (index === -1) {
+      index = names.length;
+      names.push(name);
+    }
+    values[index] = entries[k][1];
+  }
+}
+function styles(value, encoded) {
+  if (encoded && value[0] === 0 && typeof value[1] === 'string') return value[1];
+  if (typeof value === 'string') return value;
+  var names = [], values = [], out = '';
+  mergeStyles(value, names, values, encoded);
+  for (var i = 0; i < names.length; i++) out += declaration(names[i], values[i]);
+  return out;
+}
+module.exports = { styles: styles };
+</wxs>
+<view bind:tap="toggleExpand" class="{{'fmp-ui-avatar-group' + ' ' + (expanded ? 'fmp-ui-avatar-group--expanded' : '')}} fmp-scope-SCOPE"><view wx:for="{{visibleList}}" wx:for-item="item" wx:for-index="__fmpIndex144" wx:key="rowKey" catch:tap="onItemTap" data-arg0="{{item}}" data-fmp-args="v" class="{{'fmp-ui-avatar-group__item' + ' ' + (((round ? 'fmp-ui-avatar-group__item--round' : '') + ' ' + (!item.isFirst ? 'fmp-ui-avatar-group__item--offset' : '')))}} fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (item.boxStyle)], true)}}"><image wx:if="{{item.src}}" src="{{item.src}}" mode="aspectFill" class="{{'fmp-ui-avatar-group__img' + ' ' + (round ? 'fmp-ui-avatar-group__img--round' : '')}} fmp-scope-SCOPE" /><text wx:else class="fmp-ui-avatar-group__text fmp-scope-SCOPE">{{item.label}}</text></view><view wx:if="{{restCount > 0}}" catch:tap="onRestTap" class="{{'fmp-ui-avatar-group__item fmp-ui-avatar-group__rest' + ' ' + (((round ? 'fmp-ui-avatar-group__item--round' : '') + ' ' + (visibleList.length > 0 ? 'fmp-ui-avatar-group__item--offset' : '')))}} fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (restStyle)], true)}}"><text class="fmp-ui-avatar-group__rest-text fmp-scope-SCOPE">+{{restCount}}</text></view></view>
+
+--- WXSS ---
+:host {
+  display: inline-flex;
+}
+.fmp-ui-avatar-group.fmp-scope-SCOPE {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+}
+.fmp-ui-avatar-group__item.fmp-scope-SCOPE {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 2px solid var(--fmp-ui-surface, #ffffff);
+  border-radius: 6px;
+  transition: margin-left 0.24s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-avatar-group__item--round.fmp-scope-SCOPE {
+  border-radius: 50%;
+}
+.fmp-ui-avatar-group__item--offset.fmp-scope-SCOPE {
+  margin-left: -10px;
+}
+.fmp-ui-avatar-group--expanded .fmp-ui-avatar-group__item--offset.fmp-scope-SCOPE {
+  margin-left: 4px;
+}
+.fmp-ui-avatar-group__img.fmp-scope-SCOPE {
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+}
+.fmp-ui-avatar-group__img--round.fmp-scope-SCOPE {
+  border-radius: 50%;
+}
+.fmp-ui-avatar-group__text.fmp-scope-SCOPE {
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+}
+.fmp-ui-avatar-group__rest.fmp-scope-SCOPE {
+  background: rgb(239, 239, 245);
+}
+.fmp-ui-avatar-group__rest-text.fmp-scope-SCOPE {
+  color: rgb(82, 88, 96);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "isolated"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: {
+    expanded: false,
+    visibleList: [],
+    restCount: 0,
+    palette: ["#18a058", "#2080f0", "#f0a020", "#7c3aed", "#0d9488"]
+  },
+    properties: {
+      options: {
+        type: Array,
+        value: []
+      },
+      max: {
+        type: Number,
+        value: 4
+      },
+      size: {
+        type: null,
+        value: "medium"
+      },
+      round: {
+        type: Boolean,
+        value: true
+      },
+      expandOnTap: {
+        type: Boolean,
+        value: true
+      }
+    },
+    methods: {
+      toggleExpand: function() {
+  if (!this.properties.expandOnTap) return;
+  this.expanded.value = !this.expanded.value;
+},
+      onItemTap: function(event) {
+    const dataset = event && event.currentTarget && event.currentTarget.dataset;
+    const types = dataset && dataset.fmpArgs;
+    const handler = (function(item) {
+  if (this.properties.expandOnTap) {
+    this.expanded.value = !this.expanded.value;
+  }
+  this.triggerEvent('itemClick', item.raw);
+});
+    if (typeof types !== 'string' || !types.length) {
+      
+      return handler.apply(this, arguments);
+    }
+    const args = Array.from(types, (type, index) => {
+      const value = dataset['arg' + index];
+      if (type === 'n') return Number(value);
+      if (type === 'b') return value === true || value === 'true';
+      if (type === 'l') return null;
+      if (type === 'u') return undefined;
+      return value;
+    });
+    return handler.apply(this, args);
+  },
+      onRestTap: function() {
+  if (this.properties.expandOnTap) {
+    this.expanded.value = !this.expanded.value;
+  }
+  this.triggerEvent('restClick', this.restCount.value);
+},
+      _emitItemClick: function(detail) { this.triggerEvent('itemClick', detail) },
+      _emitRestClick: function(detail) { this.triggerEvent('restClick', detail) },
+      _computed_sizePx: function() {
+    const s = this.properties.size;
+  if (typeof s === 'number' && s > 0) return Math.floor(s);
+  if (s === 'small') return 28;
+  if (s === 'large') return 44;
+  return 36;
+  },
+      _computed_restStyle: function() {
+    const px = this.sizePx.value;
+  return `width: ${px}px; height: ${px}px;`;
+  },
+      _updateComputed: function(changes) {
+    const table = [["sizePx",["size"]],["restStyle",["size"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  },
+      _createWatcherEntries: function() { return [{
+      kind: "watch",
+      getter: function() { return (function() {
+  return [this.properties.options, this.properties.max, this.sizePx.value];
+}).call(this); },
+      triggerRefs: [],
+      cb: function(__newVal, __oldVal, __onCleanup) { return (function() {
+  const src = Array.isArray(this.properties.options) ? this.properties.options : [];
+  const cap = Math.floor(this.properties.max || 0);
+  const sliceLen = cap > 0 && src.length > cap ? cap : src.length;
+  const px = this.sizePx.value;
+  const next = [];
+  for (let i = 0; i < sliceLen; i += 1) {
+    const opt = src[i];
+    if (!opt) continue;
+    const bg = opt.background || this._fmpWritableSetup.palette[i % this._fmpWritableSetup.palette.length] || '#18a058';
+    const fallback = (opt.text || opt.name || '?').slice(0, 1);
+    next.push({
+      rowKey: opt.key || `${i}-${opt.name || fallback}`,
+      isFirst: i === 0,
+      src: opt.src || '',
+      label: fallback,
+      boxStyle: `width: ${px}px; height: ${px}px; background: ${bg};`,
+      raw: opt
+    });
+  }
+  this.visibleList.value = next;
+  this.restCount.value = Math.max(0, src.length - sliceLen);
+}).call(this, __newVal, __oldVal, __onCleanup); },
+      immediate: true,
+      deep: false,
+      sourceDepths: undefined,
+      observedProps: ["options","max"],
+      once: false,
+      isMultiSource: false,
+      shallowResult: true,
+      
+      flush: "pre",
+      active: true,
+      cleanups: [],
+      prev: undefined,
+      prevKey: undefined
+    }]; }
+    },
+    observers: {
+      options: function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  },
+      max: function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  },
+      size: function() {
+    if (this.__computedReady) this._updateComputed(["size"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    lifetimes: {
+      attached: function() {
+    this._initWatchers();
+  },
+      detached: function() {
+    this._stopAllWatchers();
+  }
+    },
+    _reactiveVariables: [{
+        name: "expanded",
+        type: "ref",
+        initialValue: false
+      }, {
+        name: "visibleList",
+        type: "ref",
+        initialValue: []
+      }, {
+        name: "restCount",
+        type: "ref",
+        initialValue: 0
+      }, {
+        name: "palette",
+        type: "writableData",
+        initialValue: ["#18a058", "#2080f0", "#f0a020", "#7c3aed", "#0d9488"]
+      }, {
+        name: "sizePx",
+        type: "computed",
+        initialValue: function() {
+  const s = this.properties.size;
+  if (typeof s === 'number' && s > 0) return Math.floor(s);
+  if (s === 'small') return 28;
+  if (s === 'large') return 44;
+  return 36;
+}
+      }, {
+        name: "restStyle",
+        type: "computed",
+        initialValue: function() {
+  const px = this.sizePx.value;
+  return `width: ${px}px; height: ${px}px;`;
+}
+      }]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

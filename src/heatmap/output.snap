@@ -1,0 +1,383 @@
+--- WXML ---
+<wxs module="fmpBindings">
+function isArray(value) { return value && value.constructor === 'Array'; }
+function pairs(value) {
+  var text = JSON.stringify(value);
+  var out = [];
+  var depth = 0;
+  var start = -1;
+  var key = true;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (start !== -1) {
+      if (ch.charCodeAt(0) === 92) i++;
+      else if (ch === '"') {
+        if (depth === 1 && key) {
+          var name = JSON.parse(text.slice(start, i + 1));
+          out.push([name, value[name]]);
+          key = false;
+        }
+        start = -1;
+      }
+    } else if (ch === '"') start = i;
+    else if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') depth--;
+    else if (ch === ',' && depth === 1) key = true;
+  }
+  return out;
+}
+
+var unitless = ' animation-iteration-count aspect-ratio border-image-outset border-image-slice border-image-width box-flex box-flex-group box-ordinal-group column-count columns fill-opacity flex flex-grow flex-negative flex-order flex-positive flex-shrink flood-opacity font-weight grid-area grid-column grid-column-end grid-column-span grid-column-start grid-row grid-row-end grid-row-span grid-row-start line-clamp line-height opacity order orphans scale stop-opacity stroke-dasharray stroke-dashoffset stroke-miterlimit stroke-opacity stroke-width tab-size widows z-index zoom ';
+function declaration(name, value) {
+  if (isArray(value)) {
+    var out = '';
+    for (var i = 0; i < value.length; i++) out += declaration(name, value[i]);
+    return out;
+  }
+  if (typeof value !== 'string' && typeof value !== 'number') return '';
+  if (typeof value === 'number' && value !== 0 && name.slice(0, 2) !== '--') {
+    var property = name.replace(getRegExp('^-(webkit|moz|ms|o)-'), '');
+    if (unitless.indexOf(' ' + property + ' ') === -1) value += 'px';
+  }
+  return name + ': ' + value + ';';
+}
+function mergeStyles(value, names, values, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (!value) return;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (var i = 0; i < value.length; i++) mergeStyles(value[i], names, values, kind === 1);
+    return;
+  }
+  var entries = [];
+  if (typeof value === 'string') {
+    var list = value.split(getRegExp(';(?![^(]*[)])'));
+    for (var j = 0; j < list.length; j++) {
+      var colon = list[j].indexOf(':');
+      if (colon !== -1) entries.push([list[j].slice(0, colon).trim(), list[j].slice(colon + 1).trim()]);
+    }
+  } else if (typeof value === 'object') entries = kind === 2 ? value : pairs(value);
+  for (var k = 0; k < entries.length; k++) {
+    if (!entries[k]) continue;
+    var name = entries[k][0];
+    if (name.slice(0, 2) !== '--') {
+      var css = '';
+      for (var c = 0; c < name.length; c++) {
+        var ch = name.charAt(c);
+        css += ch.toLowerCase() === ch ? ch : '-' + ch.toLowerCase();
+      }
+      name = css.slice(0, 3) === 'ms-' ? '-' + css : css;
+    }
+    var index = names.indexOf(name);
+    if (index === -1) {
+      index = names.length;
+      names.push(name);
+    }
+    values[index] = entries[k][1];
+  }
+}
+function styles(value, encoded) {
+  if (encoded && value[0] === 0 && typeof value[1] === 'string') return value[1];
+  if (typeof value === 'string') return value;
+  var names = [], values = [], out = '';
+  mergeStyles(value, names, values, encoded);
+  for (var i = 0; i < names.length; i++) out += declaration(names[i], values[i]);
+  return out;
+}
+module.exports = { styles: styles };
+</wxs>
+<view class="fmp-ui-heatmap fmp-scope-SCOPE"><view class="fmp-ui-heatmap__body fmp-scope-SCOPE"><view wx:if="{{showWeekLabels}}" class="fmp-ui-heatmap__weekdays fmp-scope-SCOPE"><text class="fmp-ui-heatmap__weekday fmp-scope-SCOPE">一</text><text class="fmp-ui-heatmap__weekday fmp-scope-SCOPE">三</text><text class="fmp-ui-heatmap__weekday fmp-scope-SCOPE">五</text></view><scroll-view scroll-x="" class="fmp-ui-heatmap__scroll fmp-scope-SCOPE"><view class="fmp-ui-heatmap__columns fmp-scope-SCOPE"><view wx:for="{{weekCols}}" wx:for-item="col" wx:for-index="__fmpIndex449" wx:key="colKey" class="fmp-ui-heatmap__col fmp-scope-SCOPE"><view wx:for="{{col.cells}}" wx:for-item="cell" wx:for-index="__fmpIndex552" wx:key="cellKey" bind:tap="selectCell" data-arg0="{{cell}}" data-fmp-args="v" class="{{'fmp-ui-heatmap__cell' + ' ' + (selectedKey === cell.cellKey ? 'fmp-ui-heatmap__cell--selected' : '')}} fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (cell.style)], true)}}"></view></view></view></scroll-view></view><view class="fmp-ui-heatmap__footer fmp-scope-SCOPE"><text class="fmp-ui-heatmap__summary fmp-scope-SCOPE">{{activeSummary}}</text><view wx:if="{{showColorIndicator}}" class="fmp-ui-heatmap__legend fmp-scope-SCOPE"><text class="fmp-ui-heatmap__legend-text fmp-scope-SCOPE">{{lessText}}</text><view wx:for="{{legendSwatches}}" wx:for-item="sw" wx:for-index="__fmpIndex1191" wx:key="swKey" class="fmp-ui-heatmap__swatch fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (sw.style)], true)}}"></view><text class="fmp-ui-heatmap__legend-text fmp-scope-SCOPE">{{moreText}}</text></view></view></view>
+
+--- WXSS ---
+:host {
+  display: block;
+}
+.fmp-ui-heatmap.fmp-scope-SCOPE {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
+  border-radius: var(--fmp-ui-radius, 6px);
+  background: var(--fmp-ui-surface, #ffffff);
+}
+.fmp-ui-heatmap__body.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  -moz-column-gap: 6px;
+       column-gap: 6px;
+}
+.fmp-ui-heatmap__weekdays.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  justify-content: space-around;
+  padding: 4px 0;
+}
+.fmp-ui-heatmap__weekday.fmp-scope-SCOPE {
+  color: rgb(142, 148, 156);
+  font-size: 10px;
+  line-height: 1;
+}
+.fmp-ui-heatmap__scroll.fmp-scope-SCOPE {
+  flex: 1;
+  min-width: 0;
+}
+.fmp-ui-heatmap__columns.fmp-scope-SCOPE {
+  display: inline-flex;
+  flex-direction: row;
+  -moz-column-gap: 3px;
+       column-gap: 3px;
+  padding: 2px 0;
+}
+.fmp-ui-heatmap__col.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: column;
+  row-gap: 3px;
+}
+.fmp-ui-heatmap__cell.fmp-scope-SCOPE {
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  transition: transform 0.14s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-heatmap__cell--selected.fmp-scope-SCOPE {
+  border: 1.5px solid rgb(31, 34, 37);
+  transform: scale(1.18);
+}
+.fmp-ui-heatmap__footer.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+.fmp-ui-heatmap__summary.fmp-scope-SCOPE {
+  color: rgb(118, 124, 130);
+  font-size: 11px;
+}
+.fmp-ui-heatmap__legend.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  -moz-column-gap: 3px;
+       column-gap: 3px;
+}
+.fmp-ui-heatmap__legend-text.fmp-scope-SCOPE {
+  margin: 0 2px;
+  color: rgb(142, 148, 156);
+  font-size: 10px;
+}
+.fmp-ui-heatmap__swatch.fmp-scope-SCOPE {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "isolated"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: {
+    DEFAULT_COLORS: ["#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"],
+    weekCols: [],
+    legendSwatches: [],
+    selectedKey: "",
+    activeSummary: "点击方格查看当日明细"
+  },
+    properties: {
+      data: {
+        type: Array,
+        value: []
+      },
+      weeks: {
+        type: Number,
+        value: 14
+      },
+      colors: {
+        type: Array,
+        value: ["#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"]
+      },
+      showWeekLabels: {
+        type: Boolean,
+        value: true
+      },
+      showColorIndicator: {
+        type: Boolean,
+        value: true
+      },
+      lessText: {
+        type: String,
+        value: "少"
+      },
+      moreText: {
+        type: String,
+        value: "多"
+      },
+      unit: {
+        type: String,
+        value: "次活跃"
+      }
+    },
+    methods: {
+      pickColor: function(val, maxVal, palette) {
+  const levels = palette.length > 0 ? palette : this._fmpWritableSetup.DEFAULT_COLORS;
+  if (val <= 0 || maxVal <= 0) return levels[0] ?? '#ebedf0';
+  const ratio = val / maxVal;
+  const idx = Math.min(levels.length - 1, Math.max(1, Math.ceil(ratio * (levels.length - 1))));
+  return levels[idx] ?? '#216e39';
+},
+      selectCell: function(event) {
+    const dataset = event && event.currentTarget && event.currentTarget.dataset;
+    const types = dataset && dataset.fmpArgs;
+    const handler = (function(cell) {
+  this.selectedKey.value = cell.cellKey;
+  this.activeSummary.value = `${cell.date}：${cell.value} ${this.properties.unit || ''}`;
+  this.triggerEvent('cellClick', {
+    date: cell.date,
+    value: cell.value
+  });
+});
+    if (typeof types !== 'string' || !types.length) {
+      
+      return handler.apply(this, arguments);
+    }
+    const args = Array.from(types, (type, index) => {
+      const value = dataset['arg' + index];
+      if (type === 'n') return Number(value);
+      if (type === 'b') return value === true || value === 'true';
+      if (type === 'l') return null;
+      if (type === 'u') return undefined;
+      return value;
+    });
+    return handler.apply(this, args);
+  },
+      _emitCellClick: function(detail) { this.triggerEvent('cellClick', detail) },
+      _updateComputed: function() {
+    // 没有计算属性需要更新
+  },
+      _createWatcherEntries: function() { return [{
+      kind: "watch",
+      getter: function() { return (function() {
+  return [this.properties.data, this.properties.weeks, this.properties.colors];
+}).call(this); },
+      triggerRefs: [],
+      cb: function(__newVal, __oldVal, __onCleanup) { return (function() {
+  const palette = Array.isArray(this.properties.colors) && this.properties.colors.length >= 2 ? this.properties.colors : this._fmpWritableSetup.DEFAULT_COLORS;
+  this.legendSwatches.value = palette.map((c, idx) => ({
+    swKey: `sw-${idx}`,
+    style: `background: ${c};`
+  }));
+  const src = Array.isArray(this.properties.data) ? this.properties.data : [];
+  const totalWeeks = Math.max(4, Math.min(53, Math.floor(this.properties.weeks || 14)));
+  const totalCells = totalWeeks * 7;
+  let maxVal = 0;
+  for (let i = 0; i < src.length; i += 1) {
+    const v = src[i]?.value ?? 0;
+    if (v > maxVal) maxVal = v;
+  }
+  const cols = [];
+  for (let w = 0; w < totalWeeks; w += 1) {
+    const cells = [];
+    for (let d = 0; d < 7; d += 1) {
+      const idx = w * 7 + d;
+      const offset = src.length - totalCells + idx;
+      const entry = offset >= 0 && offset < src.length ? src[offset] : undefined;
+      const val = entry ? Math.max(0, entry.value) : 0;
+      const dateStr = entry?.date || `W${w + 1}-D${d + 1}`;
+      const bg = this.pickColor(val, maxVal, palette);
+      cells.push({
+        cellKey: `c-${w}-${d}`,
+        date: dateStr,
+        value: val,
+        style: `background: ${bg};`
+      });
+    }
+    cols.push({
+      colKey: `w-${w}`,
+      cells
+    });
+  }
+  this.weekCols.value = cols;
+}).call(this, __newVal, __oldVal, __onCleanup); },
+      immediate: true,
+      deep: false,
+      sourceDepths: undefined,
+      observedProps: ["data","weeks","colors"],
+      once: false,
+      isMultiSource: false,
+      shallowResult: true,
+      
+      flush: "pre",
+      active: true,
+      cleanups: [],
+      prev: undefined,
+      prevKey: undefined
+    }]; }
+    },
+    observers: {
+      data: function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  },
+      weeks: function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  },
+      colors: function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  }
+    },
+    lifetimes: {
+      attached: function() {
+    this._initWatchers();
+  },
+      detached: function() {
+    this._stopAllWatchers();
+  }
+    },
+    _reactiveVariables: [{
+        name: "DEFAULT_COLORS",
+        type: "writableData",
+        initialValue: ["#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"]
+      }, {
+        name: "weekCols",
+        type: "ref",
+        initialValue: []
+      }, {
+        name: "legendSwatches",
+        type: "ref",
+        initialValue: []
+      }, {
+        name: "selectedKey",
+        type: "ref",
+        initialValue: ""
+      }, {
+        name: "activeSummary",
+        type: "ref",
+        initialValue: "点击方格查看当日明细"
+      }]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

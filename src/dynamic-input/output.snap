@@ -1,0 +1,478 @@
+--- WXML ---
+<view class="{{'fmp-ui-dynamic-input' + ' ' + (disabled ? 'fmp-ui-dynamic-input--disabled' : '')}} fmp-scope-SCOPE"><button wx:if="{{rows.length === 0}}" hover-class="{{disabled || !canCreate ? 'none' : 'fmp-ui-dynamic-input__empty-btn--pressed'}}" disabled="{{disabled || !canCreate}}" bind:tap="createAt" data-arg0="0" data-fmp-args="n" class="fmp-ui-dynamic-input__empty-btn fmp-scope-SCOPE"><text class="fmp-scope-SCOPE">{{createButtonText}}</text></button><view wx:for="{{rows}}" wx:for-item="row" wx:for-index="__fmpIndex451" wx:key="index" class="fmp-ui-dynamic-input__row fmp-scope-SCOPE"><view wx:if="{{preset === 'pair'}}" class="fmp-ui-dynamic-input__pair fmp-scope-SCOPE"><input value="{{row.pairKey}}" placeholder="{{keyPlaceholder}}" disabled="{{disabled}}" data-index="{{row.index}}" bind:input="onPairKeyInput" class="fmp-ui-dynamic-input__field fmp-scope-SCOPE" /><input value="{{row.pairVal}}" placeholder="{{valuePlaceholder}}" disabled="{{disabled}}" data-index="{{row.index}}" bind:input="onPairValInput" class="fmp-ui-dynamic-input__field fmp-scope-SCOPE" /></view><input wx:else value="{{row.text}}" placeholder="{{placeholder}}" disabled="{{disabled}}" data-index="{{row.index}}" bind:input="onTextInput" class="fmp-ui-dynamic-input__field fmp-scope-SCOPE" /><view class="fmp-ui-dynamic-input__actions fmp-scope-SCOPE"><button hover-class="{{disabled || !canRemove ? 'none' : 'fmp-ui-dynamic-input__btn--pressed'}}" disabled="{{disabled || !canRemove}}" bind:tap="removeAt" data-arg0="{{row.index}}" data-fmp-args="v" class="fmp-ui-dynamic-input__btn fmp-scope-SCOPE">−</button><button hover-class="{{disabled || !canCreate ? 'none' : 'fmp-ui-dynamic-input__btn--pressed'}}" disabled="{{disabled || !canCreate}}" bind:tap="createAt" data-arg0="{{row.index + 1}}" data-fmp-args="v" class="fmp-ui-dynamic-input__btn fmp-scope-SCOPE">+</button><button wx:if="{{showSortButton}}" hover-class="{{disabled || row.index === 0 ? 'none' : 'fmp-ui-dynamic-input__btn--pressed'}}" disabled="{{disabled || row.index === 0}}" bind:tap="moveRow" data-arg0="{{row.index}}" data-arg1="{{row.index - 1}}" data-fmp-args="vv" class="fmp-ui-dynamic-input__btn fmp-scope-SCOPE">↑</button><button wx:if="{{showSortButton}}" hover-class="{{disabled || row.isLast ? 'none' : 'fmp-ui-dynamic-input__btn--pressed'}}" disabled="{{disabled || row.isLast}}" bind:tap="moveRow" data-arg0="{{row.index}}" data-arg1="{{row.index + 1}}" data-fmp-args="vv" class="fmp-ui-dynamic-input__btn fmp-scope-SCOPE">↓</button></view></view></view>
+
+--- WXSS ---
+:host {
+  display: block;
+}
+.fmp-ui-dynamic-input.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: column;
+  row-gap: 10px;
+  width: 100%;
+}
+.fmp-ui-dynamic-input--disabled.fmp-scope-SCOPE {
+  opacity: 0.55;
+}
+.fmp-ui-dynamic-input__empty-btn.fmp-scope-SCOPE {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  border: 1px dashed var(--fmp-ui-border-color, rgb(214, 214, 222));
+  border-radius: var(--fmp-ui-radius, 4px);
+  background: #ffffff;
+  color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+  font-size: 13px;
+}
+.fmp-ui-dynamic-input__empty-btn.fmp-scope-SCOPE::after {
+  border: 0;
+}
+.fmp-ui-dynamic-input__empty-btn--pressed.fmp-scope-SCOPE {
+  border-color: var(--fmp-ui-primary-color, #18a058);
+  color: var(--fmp-ui-primary-color, #18a058);
+}
+.fmp-ui-dynamic-input__row.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  -moz-column-gap: 8px;
+       column-gap: 8px;
+  animation: fmp-ui-dyn-row-in 0.18s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)) both;
+}
+.fmp-ui-dynamic-input__pair.fmp-scope-SCOPE {
+  display: flex;
+  flex: 1;
+  flex-direction: row;
+  -moz-column-gap: 6px;
+       column-gap: 6px;
+}
+.fmp-ui-dynamic-input__field.fmp-scope-SCOPE {
+  flex: 1;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--fmp-ui-border-color, rgb(224, 224, 230));
+  border-radius: var(--fmp-ui-radius, 4px);
+  background: #ffffff;
+  color: var(--fmp-ui-text-color, rgb(31, 34, 37));
+  font-size: 13px;
+}
+.fmp-ui-dynamic-input__actions.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  flex-shrink: 0;
+  -moz-column-gap: 4px;
+       column-gap: 4px;
+}
+.fmp-ui-dynamic-input__btn.fmp-scope-SCOPE {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--fmp-ui-border-color, rgb(224, 224, 230));
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--fmp-ui-text-color, rgb(82, 88, 96));
+  font-size: 14px;
+  line-height: 1;
+}
+.fmp-ui-dynamic-input__btn.fmp-scope-SCOPE::after {
+  border: 0;
+}
+.fmp-ui-dynamic-input__btn--pressed.fmp-scope-SCOPE {
+  border-color: var(--fmp-ui-primary-color, #18a058);
+  color: var(--fmp-ui-primary-color, #18a058);
+}
+@keyframes fmp-ui-dyn-row-in {
+  0% { opacity: 0; transform: translateY(-4px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "isolated"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: {
+    rows: []
+  },
+    properties: {
+      preset: {
+        type: String,
+        value: "input"
+      },
+      min: {
+        type: Number,
+        value: 0
+      },
+      max: {
+        type: Number,
+        value: 0
+      },
+      placeholder: {
+        type: String,
+        value: "请输入"
+      },
+      keyPlaceholder: {
+        type: String,
+        value: "键名"
+      },
+      valuePlaceholder: {
+        type: String,
+        value: "键值"
+      },
+      showSortButton: {
+        type: Boolean,
+        value: false
+      },
+      disabled: {
+        type: Boolean,
+        value: false
+      },
+      createButtonText: {
+        type: String,
+        value: "+ 添加一项"
+      },
+      value: {
+        type: null,
+        value: []
+      }
+    },
+    methods: {
+      cloneItems: function() {
+  const src = Array.isArray(this.data.value) ? this.data.value : [];
+  return src.map(item => item && typeof item === 'object' ? {
+    key: item.key || '',
+    value: item.value || ''
+  } : `${item ?? ''}`);
+},
+      createAt: function(event) {
+    const dataset = event && event.currentTarget && event.currentTarget.dataset;
+    const types = dataset && dataset.fmpArgs;
+    const handler = (function(index) {
+  if (this.properties.disabled || !this.canCreate.value) return;
+  const list = this.cloneItems();
+  const fresh = this.properties.preset === 'pair' ? {
+    key: '',
+    value: ''
+  } : '';
+  const target = Math.max(0, Math.min(index, list.length));
+  list.splice(target, 0, fresh);
+  {
+    const _modelValue = list;
+    this.setData({
+      'value': _modelValue
+    });
+    this._updateComputed();
+    this.triggerEvent('update:value', _modelValue);
+  }
+  this.triggerEvent('create', target);
+  this.triggerEvent('updateValue', list);
+});
+    if (typeof types !== 'string' || !types.length) {
+      
+      return handler.apply(this, arguments);
+    }
+    const args = Array.from(types, (type, index) => {
+      const value = dataset['arg' + index];
+      if (type === 'n') return Number(value);
+      if (type === 'b') return value === true || value === 'true';
+      if (type === 'l') return null;
+      if (type === 'u') return undefined;
+      return value;
+    });
+    return handler.apply(this, args);
+  },
+      removeAt: function(event) {
+    const dataset = event && event.currentTarget && event.currentTarget.dataset;
+    const types = dataset && dataset.fmpArgs;
+    const handler = (function(index) {
+  if (this.properties.disabled || !this.canRemove.value) return;
+  const list = this.cloneItems();
+  if (index < 0 || index >= list.length) return;
+  list.splice(index, 1);
+  {
+    const _modelValue2 = list;
+    this.setData({
+      'value': _modelValue2
+    });
+    this._updateComputed();
+    this.triggerEvent('update:value', _modelValue2);
+  }
+  this.triggerEvent('remove', index);
+  this.triggerEvent('updateValue', list);
+});
+    if (typeof types !== 'string' || !types.length) {
+      
+      return handler.apply(this, arguments);
+    }
+    const args = Array.from(types, (type, index) => {
+      const value = dataset['arg' + index];
+      if (type === 'n') return Number(value);
+      if (type === 'b') return value === true || value === 'true';
+      if (type === 'l') return null;
+      if (type === 'u') return undefined;
+      return value;
+    });
+    return handler.apply(this, args);
+  },
+      moveRow: function(event) {
+    const dataset = event && event.currentTarget && event.currentTarget.dataset;
+    const types = dataset && dataset.fmpArgs;
+    const handler = (function(from, to) {
+  if (this.properties.disabled) return;
+  const list = this.cloneItems();
+  if (from < 0 || from >= list.length || to < 0 || to >= list.length) return;
+  const picked = list[from];
+  if (picked === undefined) return;
+  list.splice(from, 1);
+  list.splice(to, 0, picked);
+  {
+    const _modelValue3 = list;
+    this.setData({
+      'value': _modelValue3
+    });
+    this._updateComputed();
+    this.triggerEvent('update:value', _modelValue3);
+  }
+  this.triggerEvent('move', {
+    from,
+    to
+  });
+  this.triggerEvent('updateValue', list);
+});
+    if (typeof types !== 'string' || !types.length) {
+      
+      return handler.apply(this, arguments);
+    }
+    const args = Array.from(types, (type, index) => {
+      const value = dataset['arg' + index];
+      if (type === 'n') return Number(value);
+      if (type === 'b') return value === true || value === 'true';
+      if (type === 'l') return null;
+      if (type === 'u') return undefined;
+      return value;
+    });
+    return handler.apply(this, args);
+  },
+      readRowIndex: function(event) {
+  const raw = event?.currentTarget?.dataset?.index;
+  return typeof raw === 'number' ? raw : raw !== undefined ? +raw : -1;
+},
+      onTextInput: function(event) {
+  const e = event;
+  const idx = this.readRowIndex(e);
+  const list = this.cloneItems();
+  if (idx < 0 || idx >= list.length) return;
+  list[idx] = `${e?.detail?.value ?? ''}`;
+  {
+    const _modelValue4 = list;
+    this.setData({
+      'value': _modelValue4
+    });
+    this._updateComputed();
+    this.triggerEvent('update:value', _modelValue4);
+  }
+  this.triggerEvent('updateValue', list);
+},
+      onPairKeyInput: function(event) {
+  const e = event;
+  const idx = this.readRowIndex(e);
+  const list = this.cloneItems();
+  if (idx < 0 || idx >= list.length) return;
+  const prev = list[idx];
+  const curVal = prev && typeof prev === 'object' ? prev.value : '';
+  list[idx] = {
+    key: `${e?.detail?.value ?? ''}`,
+    value: curVal
+  };
+  {
+    const _modelValue5 = list;
+    this.setData({
+      'value': _modelValue5
+    });
+    this._updateComputed();
+    this.triggerEvent('update:value', _modelValue5);
+  }
+  this.triggerEvent('updateValue', list);
+},
+      onPairValInput: function(event) {
+  const e = event;
+  const idx = this.readRowIndex(e);
+  const list = this.cloneItems();
+  if (idx < 0 || idx >= list.length) return;
+  const prev = list[idx];
+  const curKey = prev && typeof prev === 'object' ? prev.key : '';
+  list[idx] = {
+    key: curKey,
+    value: `${e?.detail?.value ?? ''}`
+  };
+  {
+    const _modelValue6 = list;
+    this.setData({
+      'value': _modelValue6
+    });
+    this._updateComputed();
+    this.triggerEvent('update:value', _modelValue6);
+  }
+  this.triggerEvent('updateValue', list);
+},
+      _emitCreate: function(detail) { this.triggerEvent('create', detail) },
+      _emitRemove: function(detail) { this.triggerEvent('remove', detail) },
+      _emitMove: function(detail) { this.triggerEvent('move', detail) },
+      _emitUpdateValue: function(detail) { this.triggerEvent('update:value', detail) },
+      _computed_canCreate: function() {
+    const maxCount = Math.floor(this.properties.max || 0);
+  const len = this.data.rows.length;
+  return maxCount <= 0 || len < maxCount;
+  },
+      _computed_canRemove: function() {
+    const minCount = Math.max(0, Math.floor(this.properties.min || 0));
+  return this.data.rows.length > minCount;
+  },
+      _updateComputed: function(changes) {
+    const table = [["canCreate",["max","rows"]],["canRemove",["min","rows"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  },
+      _createWatcherEntries: function() { return [{
+      kind: "watch",
+      getter: function() { return (function() {
+  return [this.data.value, this.properties.preset];
+}).call(this); },
+      triggerRefs: [],
+      cb: function(__newVal, __oldVal, __onCleanup) { return (function() {
+  const src = Array.isArray(this.data.value) ? this.data.value : [];
+  const next = [];
+  for (let i = 0; i < src.length; i += 1) {
+    const item = src[i];
+    if (item && typeof item === 'object') {
+      const pair = item;
+      next.push({
+        index: i,
+        isLast: i === src.length - 1,
+        text: pair.value || '',
+        pairKey: pair.key || '',
+        pairVal: pair.value || ''
+      });
+    } else {
+      const str = typeof item === 'string' ? item : '';
+      next.push({
+        index: i,
+        isLast: i === src.length - 1,
+        text: str,
+        pairKey: '',
+        pairVal: str
+      });
+    }
+  }
+  this.rows.value = next;
+}).call(this, __newVal, __oldVal, __onCleanup); },
+      immediate: true,
+      deep: false,
+      sourceDepths: undefined,
+      observedProps: ["value","preset"],
+      once: false,
+      isMultiSource: false,
+      shallowResult: true,
+      
+      flush: "pre",
+      active: true,
+      cleanups: [],
+      prev: undefined,
+      prevKey: undefined
+    }]; }
+    },
+    observers: {
+      value: function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  },
+      preset: function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  },
+      max: function() {
+    if (this.__computedReady) this._updateComputed(["max"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      min: function() {
+    if (this.__computedReady) this._updateComputed(["min"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    lifetimes: {
+      attached: function() {
+    this._initWatchers();
+  },
+      detached: function() {
+    this._stopAllWatchers();
+  }
+    },
+    _reactiveVariables: [{
+        name: "rows",
+        type: "ref",
+        initialValue: []
+      }, {
+        name: "canCreate",
+        type: "computed",
+        initialValue: function() {
+  const maxCount = Math.floor(this.properties.max || 0);
+  const len = this.rows.value.length;
+  return maxCount <= 0 || len < maxCount;
+}
+      }, {
+        name: "canRemove",
+        type: "computed",
+        initialValue: function() {
+  const minCount = Math.max(0, Math.floor(this.properties.min || 0));
+  return this.rows.value.length > minCount;
+}
+      }]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

@@ -1,0 +1,282 @@
+--- WXML ---
+<wxs module="fmpBindings">
+function isArray(value) { return value && value.constructor === 'Array'; }
+function pairs(value) {
+  var text = JSON.stringify(value);
+  var out = [];
+  var depth = 0;
+  var start = -1;
+  var key = true;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (start !== -1) {
+      if (ch.charCodeAt(0) === 92) i++;
+      else if (ch === '"') {
+        if (depth === 1 && key) {
+          var name = JSON.parse(text.slice(start, i + 1));
+          out.push([name, value[name]]);
+          key = false;
+        }
+        start = -1;
+      }
+    } else if (ch === '"') start = i;
+    else if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') depth--;
+    else if (ch === ',' && depth === 1) key = true;
+  }
+  return out;
+}
+
+var unitless = ' animation-iteration-count aspect-ratio border-image-outset border-image-slice border-image-width box-flex box-flex-group box-ordinal-group column-count columns fill-opacity flex flex-grow flex-negative flex-order flex-positive flex-shrink flood-opacity font-weight grid-area grid-column grid-column-end grid-column-span grid-column-start grid-row grid-row-end grid-row-span grid-row-start line-clamp line-height opacity order orphans scale stop-opacity stroke-dasharray stroke-dashoffset stroke-miterlimit stroke-opacity stroke-width tab-size widows z-index zoom ';
+function declaration(name, value) {
+  if (isArray(value)) {
+    var out = '';
+    for (var i = 0; i < value.length; i++) out += declaration(name, value[i]);
+    return out;
+  }
+  if (typeof value !== 'string' && typeof value !== 'number') return '';
+  if (typeof value === 'number' && value !== 0 && name.slice(0, 2) !== '--') {
+    var property = name.replace(getRegExp('^-(webkit|moz|ms|o)-'), '');
+    if (unitless.indexOf(' ' + property + ' ') === -1) value += 'px';
+  }
+  return name + ': ' + value + ';';
+}
+function mergeStyles(value, names, values, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (!value) return;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (var i = 0; i < value.length; i++) mergeStyles(value[i], names, values, kind === 1);
+    return;
+  }
+  var entries = [];
+  if (typeof value === 'string') {
+    var list = value.split(getRegExp(';(?![^(]*[)])'));
+    for (var j = 0; j < list.length; j++) {
+      var colon = list[j].indexOf(':');
+      if (colon !== -1) entries.push([list[j].slice(0, colon).trim(), list[j].slice(colon + 1).trim()]);
+    }
+  } else if (typeof value === 'object') entries = kind === 2 ? value : pairs(value);
+  for (var k = 0; k < entries.length; k++) {
+    if (!entries[k]) continue;
+    var name = entries[k][0];
+    if (name.slice(0, 2) !== '--') {
+      var css = '';
+      for (var c = 0; c < name.length; c++) {
+        var ch = name.charAt(c);
+        css += ch.toLowerCase() === ch ? ch : '-' + ch.toLowerCase();
+      }
+      name = css.slice(0, 3) === 'ms-' ? '-' + css : css;
+    }
+    var index = names.indexOf(name);
+    if (index === -1) {
+      index = names.length;
+      names.push(name);
+    }
+    values[index] = entries[k][1];
+  }
+}
+function styles(value, encoded) {
+  if (encoded && value[0] === 0 && typeof value[1] === 'string') return value[1];
+  if (typeof value === 'string') return value;
+  var names = [], values = [], out = '';
+  mergeStyles(value, names, values, encoded);
+  for (var i = 0; i < names.length; i++) out += declaration(names[i], values[i]);
+  return out;
+}
+module.exports = { styles: styles };
+</wxs>
+<text class="{{'fmp-ui-gradient-text' + ' ' + (!isSkyline ? 'fmp-ui-gradient-text--webview' : '')}} fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (textStyle)], true)}}">{{text}}<slot></slot></text>
+
+--- WXSS ---
+:host {
+  display: block;
+}
+.fmp-ui-gradient-text.fmp-scope-SCOPE {
+  font-weight: 600;
+  line-height: 1.4;
+}
+.fmp-ui-gradient-text--webview.fmp-scope-SCOPE {
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "apply-shared"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: {
+    isSkyline: false
+  },
+    properties: {
+      text: {
+        type: String,
+        value: ""
+      },
+      type: {
+        type: String,
+        value: "primary"
+      },
+      size: {
+        type: null,
+        value: 16
+      },
+      deg: {
+        type: Number,
+        value: 252
+      },
+      from: {
+        type: String,
+        value: ""
+      },
+      to: {
+        type: String,
+        value: ""
+      }
+    },
+    methods: {
+      _computed_textStyle: function() {
+    const rawS = this.properties.size;
+  const sz = rawS === undefined || rawS === '' ? '16px' : typeof rawS === 'number' ? `${rawS}px` : rawS;
+  let start = this.properties.from;
+  let end = this.properties.to;
+  if (!start || !end) {
+    if (this.properties.type === 'info') {
+      start = start || 'rgba(32, 128, 240, 0.6)';
+      end = end || '#2080f0';
+    } else if (this.properties.type === 'warning') {
+      start = start || 'rgba(240, 160, 32, 0.6)';
+      end = end || '#f0a020';
+    } else if (this.properties.type === 'error') {
+      start = start || 'rgba(208, 48, 80, 0.6)';
+      end = end || '#d03050';
+    } else {
+      start = start || 'rgba(24, 160, 88, 0.6)';
+      end = end || '#18a058';
+    }
+  }
+  const rawDeg = this.properties.deg === undefined ? 252 : +this.properties.deg;
+  const angle = rawDeg === rawDeg ? rawDeg : 252;
+  if (this.data.isSkyline) {
+    return `font-size: ${sz}; color: ${end};`;
+  }
+  return `font-size: ${sz}; background-image: linear-gradient(${angle}deg, ${start} 0%, ${end} 100%);`;
+  },
+      _updateComputed: function(changes) {
+    const table = [["textStyle",["size","from","to","type","deg","isSkyline"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  }
+    },
+    observers: {
+      type: function() {
+    if (this.__computedReady) this._updateComputed(["type"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      size: function() {
+    if (this.__computedReady) this._updateComputed(["size"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      deg: function() {
+    if (this.__computedReady) this._updateComputed(["deg"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      from: function() {
+    if (this.__computedReady) this._updateComputed(["from"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      to: function() {
+    if (this.__computedReady) this._updateComputed(["to"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    lifetimes: {
+      ready: function() {
+    (function() {
+  const g = globalThis;
+  if (typeof g.getCurrentPages === 'function') {
+    const pages = g.getCurrentPages();
+    const current = pages.length > 0 ? pages[pages.length - 1] : undefined;
+    if (current && current.renderer === 'skyline') {
+      this.isSkyline.value = true;
+    }
+  }
+}).call(this, ...arguments);;
+  }
+    },
+    options: {
+      multipleSlots: true
+    },
+    _reactiveVariables: [{
+        name: "isSkyline",
+        type: "ref",
+        initialValue: false
+      }, {
+        name: "textStyle",
+        type: "computed",
+        initialValue: function() {
+  const rawS = this.properties.size;
+  const sz = rawS === undefined || rawS === '' ? '16px' : typeof rawS === 'number' ? `${rawS}px` : rawS;
+  let start = this.properties.from;
+  let end = this.properties.to;
+  if (!start || !end) {
+    if (this.properties.type === 'info') {
+      start = start || 'rgba(32, 128, 240, 0.6)';
+      end = end || '#2080f0';
+    } else if (this.properties.type === 'warning') {
+      start = start || 'rgba(240, 160, 32, 0.6)';
+      end = end || '#f0a020';
+    } else if (this.properties.type === 'error') {
+      start = start || 'rgba(208, 48, 80, 0.6)';
+      end = end || '#d03050';
+    } else {
+      start = start || 'rgba(24, 160, 88, 0.6)';
+      end = end || '#18a058';
+    }
+  }
+  const rawDeg = this.properties.deg === undefined ? 252 : +this.properties.deg;
+  const angle = rawDeg === rawDeg ? rawDeg : 252;
+  if (this.isSkyline.value) {
+    return `font-size: ${sz}; color: ${end};`;
+  }
+  return `font-size: ${sz}; background-image: linear-gradient(${angle}deg, ${start} 0%, ${end} 100%);`;
+}
+      }]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

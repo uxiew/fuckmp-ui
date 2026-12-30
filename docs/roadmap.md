@@ -89,6 +89,16 @@
   - 数据展示（12）：`NCarousel`（原生 `<swiper>` + `16px -> 24px` 胶囊指示条过渡）、`NImage`（渐显加载、失败回退与 `wx.previewImage` 预览）、`NDescriptions` + `NDescriptionsItem`（`:fmp-host-style` 跨列详情表）、`NStatistic` + `NNumberAnimation`（五次缓出数字滚动与确定性千分位）、`NTimeline` + `NTimelineItem`（纵向/横向语义圆环时间线）、`NEllipsis`（`<text :max-lines>` 双引擎省略与点击展开）、`NDataTable`（`<scroll-view scroll-x>` 双引擎数据表格）、`NTree`（单层拍平零递归树形控件，支持搜索与复选）、`NCalendar`（纯算术 42 格双引擎交互月历）
   - 反馈（2）：`NPopover`（同时覆盖亮色 Popover 与 `theme="dark"` Tooltip 两阶段渐隐气泡）、`NWatermark`（`z-index` 底层防遮挡旋转矩阵水印）
 
+### Wave 5 & Wave 6：上游 Naive UI 可移植目录 100% 全覆盖（已完成 · 新增 52 个组件 + 3 个静态 Composable → 共 114 个组件）
+
+- **上游源码全量盘点基线（`tusen-ai/naive-ui` `v2.45.3`）**：
+  - 上游 `src/components.ts` 共导出 `100` 个组件目录（其余 9 个为 `_internal`、`_mixins`、`_styles`、`locales`、`themes`、`theme-editor` 等内部或 Web 调试目录）。
+  - 剔除 8 个强依赖浏览器 DOM / KaTeX 或上游已废弃的目录（`discrete`、`element`、`global-style`、`equation`、`legacy-grid`、`legacy-transfer`、`log`、`split`）后，其余 **92 个可移植组件目录已 100% 落地**，连同细分子组件与小程序原生导航组件共计 **114 个独立按需导入组件（116 个展示路由）**。
+- **关键架构突破与双引擎边界治理**：
+  1. **12 个零实例内联布局/排版容器（`fmp-mode="inline"`）**：新增 `NFlex`、`NButtonGroup`、`NBlockquote`、`NLayout`、`NLayoutHeader`、`NLayoutContent`、`NLayoutFooter`、`NInputGroup`、`NInputGroupLabel`（连同既有 `NSpace`、`NGrid`、`NGi` 共 12 个纯零实例容器），编译期直接展开为原生 `<view>`，不产生任何自定义组件注册开销。
+  2. **4 大命令式反馈 Composable 体系收齐**：在 `useMessage()` 基础上新增 `useDialog()`（`fuckmp-ui/dialog/composable`）、`useNotification()`（`fuckmp-ui/notification/composable`）与 `useLoadingBar()`（`fuckmp-ui/loading-bar/composable`），全部走编译期静态内联与单调递增序号（`notifySeq` / `barSeq`）防竞态定时器回收。
+  3. **真机零痛点高阶控件**：`NQrCode` 纯 TS 实现标准 ISO/IEC 18004 Byte 模式（Version 1–6 `GF(256)` Reed-Solomon 纠错）游程压缩单 `<image>` 矢量 SVG（零 `<canvas type="2d">` 异步竞态与层级穿透）；`NInputOtp` 采用单透明 `<input>` 驱动多格视觉单元（真机零软键盘反复弹跳）；`NVirtualList` 跨行节流视口切片（2,000 行仅挂载 ~11 个真实节点）；`NGradientText` 自动检测 Skyline 优雅降级实色（规避 Skyline 不支持 `background-clip: text` 导致透明隐形）。
+
 ## 4. 每波次统一验收门禁
 
 每次合入新组件或编译器改动前，双仓必须全部通过以下检查：

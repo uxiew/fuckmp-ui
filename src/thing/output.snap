@@ -1,0 +1,130 @@
+--- WXML ---
+<view class="fmp-ui-thing fmp-scope-SCOPE"><view class="fmp-ui-thing__top fmp-scope-SCOPE"><view class="fmp-ui-thing__avatar fmp-scope-SCOPE"><slot name="avatar"></slot></view><view class="fmp-ui-thing__head-main fmp-scope-SCOPE"><view class="fmp-ui-thing__header fmp-scope-SCOPE"><view class="fmp-ui-thing__title-wrap fmp-scope-SCOPE"><text wx:if="{{title}}" class="fmp-ui-thing__title fmp-scope-SCOPE">{{title}}</text><slot name="header"></slot></view><view class="fmp-ui-thing__extra fmp-scope-SCOPE"><text wx:if="{{titleExtra}}" class="fmp-ui-thing__title-extra fmp-scope-SCOPE">{{titleExtra}}</text><slot name="header-extra"></slot></view></view><view class="fmp-ui-thing__desc-wrap fmp-scope-SCOPE"><text wx:if="{{description}}" class="fmp-ui-thing__desc fmp-scope-SCOPE">{{description}}</text><slot name="description"></slot></view><view wx:if="{{contentIndented}}" class="fmp-ui-thing__indented fmp-scope-SCOPE"><view class="fmp-ui-thing__content fmp-scope-SCOPE"><text wx:if="{{content}}" class="fmp-ui-thing__content-text fmp-scope-SCOPE">{{content}}</text><slot></slot></view><view class="fmp-ui-thing__footer fmp-scope-SCOPE"><text wx:if="{{footer}}" class="fmp-ui-thing__footer-text fmp-scope-SCOPE">{{footer}}</text><slot name="footer"></slot></view><view class="fmp-ui-thing__action fmp-scope-SCOPE"><slot name="action"></slot></view></view></view></view><view wx:if="{{!contentIndented}}" class="fmp-ui-thing__flat fmp-scope-SCOPE"><view class="fmp-ui-thing__content fmp-scope-SCOPE"><text wx:if="{{content}}" class="fmp-ui-thing__content-text fmp-scope-SCOPE">{{content}}</text><slot></slot></view><view class="fmp-ui-thing__footer fmp-scope-SCOPE"><text wx:if="{{footer}}" class="fmp-ui-thing__footer-text fmp-scope-SCOPE">{{footer}}</text><slot name="footer"></slot></view><view class="fmp-ui-thing__action fmp-scope-SCOPE"><slot name="action"></slot></view></view></view>
+
+--- WXSS ---
+:host {
+  display: block;
+}
+.fmp-ui-thing.fmp-scope-SCOPE {
+  box-sizing: border-box;
+  width: 100%;
+  color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+}
+.fmp-ui-thing__top.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  -moz-column-gap: 12px;
+       column-gap: 12px;
+}
+.fmp-ui-thing__avatar.fmp-scope-SCOPE {
+  flex-shrink: 0;
+}
+.fmp-ui-thing__head-main.fmp-scope-SCOPE {
+  flex: 1;
+  min-width: 0;
+}
+.fmp-ui-thing__header.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  -moz-column-gap: 8px;
+       column-gap: 8px;
+}
+.fmp-ui-thing__title.fmp-scope-SCOPE {
+  color: var(--fmp-ui-text-color, rgb(31, 34, 37));
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.fmp-ui-thing__title-extra.fmp-scope-SCOPE {
+  color: rgb(142, 148, 156);
+  font-size: 12px;
+}
+.fmp-ui-thing__desc.fmp-scope-SCOPE {
+  display: block;
+  margin-top: 2px;
+  color: rgb(118, 124, 130);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.fmp-ui-thing__content.fmp-scope-SCOPE {
+  margin-top: 8px;
+}
+.fmp-ui-thing__content-text.fmp-scope-SCOPE {
+  color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+  font-size: 13px;
+  line-height: 1.6;
+}
+.fmp-ui-thing__footer.fmp-scope-SCOPE {
+  margin-top: 8px;
+}
+.fmp-ui-thing__footer-text.fmp-scope-SCOPE {
+  color: rgb(142, 148, 156);
+  font-size: 12px;
+}
+.fmp-ui-thing__action.fmp-scope-SCOPE {
+  margin-top: 8px;
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "apply-shared"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: function() {
+            return {};
+          },
+    properties: {
+      title: {
+        type: String,
+        value: ""
+      },
+      titleExtra: {
+        type: String,
+        value: ""
+      },
+      description: {
+        type: String,
+        value: ""
+      },
+      content: {
+        type: String,
+        value: ""
+      },
+      footer: {
+        type: String,
+        value: ""
+      },
+      contentIndented: {
+        type: Boolean,
+        value: false
+      }
+    },
+    methods: {
+      _updateComputed: function() {
+    // 没有计算属性需要更新
+  }
+    },
+    options: {
+      multipleSlots: true
+    }
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

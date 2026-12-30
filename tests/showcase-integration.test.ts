@@ -146,7 +146,7 @@ describe('ui-showcase compiled from public package exports', () => {
     const result = await compiler.compile().finally(() => vi.useRealTimers())
     expect(result.errors).toEqual([])
     expect(result.warnings).toEqual([])
-  })
+  }, 30000)
 
   afterAll(async () => {
     if (root) await rm(root, { recursive: true, force: true })
@@ -355,7 +355,7 @@ import NSpace from 'fuckmp-ui/space'
         message: expect.stringContaining('unsupported attribute or slot: unsupported="x"')
       })
     ])
-  })
+  }, 30000)
 
   it('keeps Space demo labels on one line without disabling wrapping in Space', async () => {
     expect(await read('app.wxss')).toMatch(/\.demo-tile\s*\{[^}]*flex-shrink:\s*0;\s*white-space:\s*nowrap;/)

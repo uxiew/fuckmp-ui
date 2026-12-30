@@ -1,0 +1,393 @@
+--- WXML ---
+<wxs module="fmpBindings">
+function isArray(value) { return value && value.constructor === 'Array'; }
+function pairs(value) {
+  var text = JSON.stringify(value);
+  var out = [];
+  var depth = 0;
+  var start = -1;
+  var key = true;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (start !== -1) {
+      if (ch.charCodeAt(0) === 92) i++;
+      else if (ch === '"') {
+        if (depth === 1 && key) {
+          var name = JSON.parse(text.slice(start, i + 1));
+          out.push([name, value[name]]);
+          key = false;
+        }
+        start = -1;
+      }
+    } else if (ch === '"') start = i;
+    else if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') depth--;
+    else if (ch === ',' && depth === 1) key = true;
+  }
+  return out;
+}
+function classes(value, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (typeof value === 'string') return value.trim();
+  if (!value || typeof value !== 'object') return '';
+  var out = [];
+  var i;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (i = 0; i < value.length; i++) {
+      var entry = classes(value[i], kind === 1);
+      if (entry) out.push(entry);
+    }
+  } else {
+    var entries = kind === 2 ? value : pairs(value);
+    for (i = 0; i < entries.length; i++) if (entries[i] && entries[i][1]) out.push(entries[i][0]);
+  }
+  return out.join(' ').trim();
+}
+var unitless = ' animation-iteration-count aspect-ratio border-image-outset border-image-slice border-image-width box-flex box-flex-group box-ordinal-group column-count columns fill-opacity flex flex-grow flex-negative flex-order flex-positive flex-shrink flood-opacity font-weight grid-area grid-column grid-column-end grid-column-span grid-column-start grid-row grid-row-end grid-row-span grid-row-start line-clamp line-height opacity order orphans scale stop-opacity stroke-dasharray stroke-dashoffset stroke-miterlimit stroke-opacity stroke-width tab-size widows z-index zoom ';
+function declaration(name, value) {
+  if (isArray(value)) {
+    var out = '';
+    for (var i = 0; i < value.length; i++) out += declaration(name, value[i]);
+    return out;
+  }
+  if (typeof value !== 'string' && typeof value !== 'number') return '';
+  if (typeof value === 'number' && value !== 0 && name.slice(0, 2) !== '--') {
+    var property = name.replace(getRegExp('^-(webkit|moz|ms|o)-'), '');
+    if (unitless.indexOf(' ' + property + ' ') === -1) value += 'px';
+  }
+  return name + ': ' + value + ';';
+}
+function mergeStyles(value, names, values, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (!value) return;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (var i = 0; i < value.length; i++) mergeStyles(value[i], names, values, kind === 1);
+    return;
+  }
+  var entries = [];
+  if (typeof value === 'string') {
+    var list = value.split(getRegExp(';(?![^(]*[)])'));
+    for (var j = 0; j < list.length; j++) {
+      var colon = list[j].indexOf(':');
+      if (colon !== -1) entries.push([list[j].slice(0, colon).trim(), list[j].slice(colon + 1).trim()]);
+    }
+  } else if (typeof value === 'object') entries = kind === 2 ? value : pairs(value);
+  for (var k = 0; k < entries.length; k++) {
+    if (!entries[k]) continue;
+    var name = entries[k][0];
+    if (name.slice(0, 2) !== '--') {
+      var css = '';
+      for (var c = 0; c < name.length; c++) {
+        var ch = name.charAt(c);
+        css += ch.toLowerCase() === ch ? ch : '-' + ch.toLowerCase();
+      }
+      name = css.slice(0, 3) === 'ms-' ? '-' + css : css;
+    }
+    var index = names.indexOf(name);
+    if (index === -1) {
+      index = names.length;
+      names.push(name);
+    }
+    values[index] = entries[k][1];
+  }
+}
+function styles(value, encoded) {
+  if (encoded && value[0] === 0 && typeof value[1] === 'string') return value[1];
+  if (typeof value === 'string') return value;
+  var names = [], values = [], out = '';
+  mergeStyles(value, names, values, encoded);
+  for (var i = 0; i < names.length; i++) out += declaration(names[i], values[i]);
+  return out;
+}
+module.exports = { classes: classes, styles: styles };
+</wxs>
+<view class="{{'fmp-ui-icon' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-icon--depth-' + resolvedDepth)], [2, [['fmp-ui-icon--spin', spin]]]]], true))}} fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (iconBoxStyle)], true)}}"><image wx:if="{{src}}" src="{{src}}" mode="aspectFit" class="fmp-ui-icon__img fmp-scope-SCOPE" /><text wx:elif="{{glyphText}}" class="fmp-ui-icon__glyph fmp-scope-SCOPE">{{glyphText}}</text><slot></slot></view>
+
+--- WXSS ---
+:host {
+  display: flex;
+  align-items: center;
+}
+.fmp-ui-icon.fmp-scope-SCOPE {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  color: var(--fmp-ui-text-color, rgb(31, 34, 37));
+  transition:
+    color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    opacity 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    transform 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-icon--depth-2.fmp-scope-SCOPE {
+  opacity: 0.82;
+}
+.fmp-ui-icon--depth-3.fmp-scope-SCOPE {
+  opacity: 0.62;
+}
+.fmp-ui-icon--depth-4.fmp-scope-SCOPE {
+  opacity: 0.42;
+}
+.fmp-ui-icon--depth-5.fmp-scope-SCOPE {
+  opacity: 0.28;
+}
+.fmp-ui-icon--spin.fmp-scope-SCOPE {
+  animation: fmpIconSpin 1s linear infinite both;
+}
+.fmp-ui-icon__img.fmp-scope-SCOPE {
+  width: 100%;
+  height: 100%;
+}
+.fmp-ui-icon__glyph.fmp-scope-SCOPE {
+  line-height: 1;
+}
+@keyframes fmpIconSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "apply-shared"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: function() {
+            return {};
+          },
+    properties: {
+      name: {
+        type: String,
+        value: ""
+      },
+      src: {
+        type: String,
+        value: ""
+      },
+      size: {
+        type: null,
+        value: 20
+      },
+      color: {
+        type: String,
+        value: ""
+      },
+      depth: {
+        type: Number,
+        value: 1
+      },
+      rotate: {
+        type: Number,
+        value: 0
+      },
+      spin: {
+        type: Boolean,
+        value: false
+      }
+    },
+    methods: {
+      _computed_resolvedDepth: function() {
+    const d = Math.floor(Number(this.properties.depth) || 1);
+  return d < 1 ? 1 : d > 5 ? 5 : d;
+  },
+      _computed_glyphText: function() {
+    switch (this.properties.name) {
+    case 'check':
+      return '✓';
+    case 'close':
+      return '✕';
+    case 'add':
+      return '＋';
+    case 'remove':
+      return '－';
+    case 'search':
+      return '⌕';
+    case 'star':
+      return '★';
+    case 'info':
+      return 'ℹ';
+    case 'warning':
+      return '⚠';
+    case 'error':
+      return '✕';
+    case 'arrow-up':
+      return '↑';
+    case 'arrow-down':
+      return '↓';
+    case 'arrow-left':
+      return '←';
+    case 'arrow-right':
+      return '→';
+    case 'chevron-right':
+      return '›';
+    case 'chevron-down':
+      return '⌄';
+    case 'refresh':
+      return '↻';
+    case 'heart':
+      return '♥';
+    case 'settings':
+      return '⚙';
+    default:
+      return this.properties.name || '';
+  }
+  },
+      _computed_iconBoxStyle: function() {
+    const rawS = this.properties.size;
+  const sz = rawS === undefined || rawS === '' ? '20px' : typeof rawS === 'number' ? `${rawS}px` : rawS;
+  const parts = [`width: ${sz}`, `height: ${sz}`, `font-size: ${sz}`];
+  if (this.properties.color) {
+    parts.push(`color: ${this.properties.color}`);
+  }
+  const rot = Number(this.properties.rotate) || 0;
+  if (rot !== 0 && !this.properties.spin) {
+    parts.push(`transform: rotate(${rot}deg)`);
+  }
+  return parts.join('; ') + ';';
+  },
+      _updateComputed: function(changes) {
+    const table = [["resolvedDepth",["depth"]],["glyphText",["name"]],["iconBoxStyle",["size","color","rotate","spin"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  }
+    },
+    observers: {
+      depth: function() {
+    if (this.__computedReady) this._updateComputed(["depth"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      name: function() {
+    if (this.__computedReady) this._updateComputed(["name"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      size: function() {
+    if (this.__computedReady) this._updateComputed(["size"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      color: function() {
+    if (this.__computedReady) this._updateComputed(["color"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      rotate: function() {
+    if (this.__computedReady) this._updateComputed(["rotate"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      spin: function() {
+    if (this.__computedReady) this._updateComputed(["spin"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    options: {
+      multipleSlots: true
+    },
+    _reactiveVariables: [{
+        name: "resolvedDepth",
+        type: "computed",
+        initialValue: function() {
+  const d = Math.floor(Number(this.properties.depth) || 1);
+  return d < 1 ? 1 : d > 5 ? 5 : d;
+}
+      }, {
+        name: "glyphText",
+        type: "computed",
+        initialValue: function() {
+  switch (this.properties.name) {
+    case 'check':
+      return '✓';
+    case 'close':
+      return '✕';
+    case 'add':
+      return '＋';
+    case 'remove':
+      return '－';
+    case 'search':
+      return '⌕';
+    case 'star':
+      return '★';
+    case 'info':
+      return 'ℹ';
+    case 'warning':
+      return '⚠';
+    case 'error':
+      return '✕';
+    case 'arrow-up':
+      return '↑';
+    case 'arrow-down':
+      return '↓';
+    case 'arrow-left':
+      return '←';
+    case 'arrow-right':
+      return '→';
+    case 'chevron-right':
+      return '›';
+    case 'chevron-down':
+      return '⌄';
+    case 'refresh':
+      return '↻';
+    case 'heart':
+      return '♥';
+    case 'settings':
+      return '⚙';
+    default:
+      return this.properties.name || '';
+  }
+}
+      }, {
+        name: "iconBoxStyle",
+        type: "computed",
+        initialValue: function() {
+  const rawS = this.properties.size;
+  const sz = rawS === undefined || rawS === '' ? '20px' : typeof rawS === 'number' ? `${rawS}px` : rawS;
+  const parts = [`width: ${sz}`, `height: ${sz}`, `font-size: ${sz}`];
+  if (this.properties.color) {
+    parts.push(`color: ${this.properties.color}`);
+  }
+  const rot = Number(this.properties.rotate) || 0;
+  if (rot !== 0 && !this.properties.spin) {
+    parts.push(`transform: rotate(${rot}deg)`);
+  }
+  return parts.join('; ') + ';';
+}
+      }]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

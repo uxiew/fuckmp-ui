@@ -1,0 +1,281 @@
+--- WXML ---
+<wxs module="fmpBindings">
+function isArray(value) { return value && value.constructor === 'Array'; }
+function pairs(value) {
+  var text = JSON.stringify(value);
+  var out = [];
+  var depth = 0;
+  var start = -1;
+  var key = true;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (start !== -1) {
+      if (ch.charCodeAt(0) === 92) i++;
+      else if (ch === '"') {
+        if (depth === 1 && key) {
+          var name = JSON.parse(text.slice(start, i + 1));
+          out.push([name, value[name]]);
+          key = false;
+        }
+        start = -1;
+      }
+    } else if (ch === '"') start = i;
+    else if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') depth--;
+    else if (ch === ',' && depth === 1) key = true;
+  }
+  return out;
+}
+
+var unitless = ' animation-iteration-count aspect-ratio border-image-outset border-image-slice border-image-width box-flex box-flex-group box-ordinal-group column-count columns fill-opacity flex flex-grow flex-negative flex-order flex-positive flex-shrink flood-opacity font-weight grid-area grid-column grid-column-end grid-column-span grid-column-start grid-row grid-row-end grid-row-span grid-row-start line-clamp line-height opacity order orphans scale stop-opacity stroke-dasharray stroke-dashoffset stroke-miterlimit stroke-opacity stroke-width tab-size widows z-index zoom ';
+function declaration(name, value) {
+  if (isArray(value)) {
+    var out = '';
+    for (var i = 0; i < value.length; i++) out += declaration(name, value[i]);
+    return out;
+  }
+  if (typeof value !== 'string' && typeof value !== 'number') return '';
+  if (typeof value === 'number' && value !== 0 && name.slice(0, 2) !== '--') {
+    var property = name.replace(getRegExp('^-(webkit|moz|ms|o)-'), '');
+    if (unitless.indexOf(' ' + property + ' ') === -1) value += 'px';
+  }
+  return name + ': ' + value + ';';
+}
+function mergeStyles(value, names, values, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (!value) return;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (var i = 0; i < value.length; i++) mergeStyles(value[i], names, values, kind === 1);
+    return;
+  }
+  var entries = [];
+  if (typeof value === 'string') {
+    var list = value.split(getRegExp(';(?![^(]*[)])'));
+    for (var j = 0; j < list.length; j++) {
+      var colon = list[j].indexOf(':');
+      if (colon !== -1) entries.push([list[j].slice(0, colon).trim(), list[j].slice(colon + 1).trim()]);
+    }
+  } else if (typeof value === 'object') entries = kind === 2 ? value : pairs(value);
+  for (var k = 0; k < entries.length; k++) {
+    if (!entries[k]) continue;
+    var name = entries[k][0];
+    if (name.slice(0, 2) !== '--') {
+      var css = '';
+      for (var c = 0; c < name.length; c++) {
+        var ch = name.charAt(c);
+        css += ch.toLowerCase() === ch ? ch : '-' + ch.toLowerCase();
+      }
+      name = css.slice(0, 3) === 'ms-' ? '-' + css : css;
+    }
+    var index = names.indexOf(name);
+    if (index === -1) {
+      index = names.length;
+      names.push(name);
+    }
+    values[index] = entries[k][1];
+  }
+}
+function styles(value, encoded) {
+  if (encoded && value[0] === 0 && typeof value[1] === 'string') return value[1];
+  if (typeof value === 'string') return value;
+  var names = [], values = [], out = '';
+  mergeStyles(value, names, values, encoded);
+  for (var i = 0; i < names.length; i++) out += declaration(names[i], values[i]);
+  return out;
+}
+module.exports = { styles: styles };
+</wxs>
+<view hover-class="{{disabled ? 'none' : 'fmp-ui-anchor-link--pressed'}}" bind:tap="onTap" class="{{'fmp-ui-anchor-link' + ' ' + (((isActive ? 'fmp-ui-anchor-link--active' : '') + ' ' + (hasBg && isActive ? 'fmp-ui-anchor-link--bg' : '') + ' ' + (disabled ? 'fmp-ui-anchor-link--disabled' : '')))}} fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (indentStyle)], true)}}"><view wx:if="{{isActive}}" class="fmp-ui-anchor-link__bar fmp-scope-SCOPE"></view><text class="fmp-ui-anchor-link__title fmp-scope-SCOPE">{{title}}</text><slot></slot></view>
+
+--- WXSS ---
+:host {
+  display: block;
+}
+.fmp-ui-anchor-link.fmp-scope-SCOPE {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  min-height: 30px;
+  padding: 4px 12px;
+  border-radius: 0 4px 4px 0;
+  color: rgb(82, 88, 96);
+  font-size: 13px;
+  transition:
+    background-color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-anchor-link--pressed.fmp-scope-SCOPE {
+  background: rgb(245, 245, 248);
+}
+.fmp-ui-anchor-link--active.fmp-scope-SCOPE {
+  color: var(--fmp-ui-primary-color, #18a058);
+  font-weight: 600;
+}
+.fmp-ui-anchor-link--bg.fmp-scope-SCOPE {
+  background: rgba(24, 160, 88, 0.1);
+}
+.fmp-ui-anchor-link--disabled.fmp-scope-SCOPE {
+  opacity: 0.45;
+}
+.fmp-ui-anchor-link__bar.fmp-scope-SCOPE {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: -2px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--fmp-ui-primary-color, #18a058);
+}
+.fmp-ui-anchor-link__title.fmp-scope-SCOPE {
+  line-height: 1.35;
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "apply-shared"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: function() {
+            return {};
+          },
+    properties: {
+      title: {
+        type: String,
+        value: ""
+      },
+      href: {
+        type: String,
+        value: ""
+      },
+      indent: {
+        type: Number,
+        value: 0
+      },
+      active: {
+        type: Boolean,
+        value: false
+      },
+      disabled: {
+        type: Boolean,
+        value: false
+      },
+      fmpInject: {
+        type: Object,
+        value: {}
+      }
+    },
+    methods: {
+      onTap: function() {
+  if (this.properties.disabled) return;
+  if (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_anchor', 'anchor', null, false) && this.properties.href) {
+    __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_anchor', 'anchor', null, false).select(this.properties.href);
+  }
+  this.triggerEvent('click', this.properties.href || '');
+},
+      _emitClick: function(detail) { this.triggerEvent('click', detail) },
+      _computed_isActive: function() {
+    return __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_anchor', 'anchor', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_anchor', 'anchor', null, false, true).value === this.properties.href : !!this.properties.active
+  },
+      _computed_hasBg: function() {
+    return __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_anchor', 'anchor', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_anchor', 'anchor', null, false).showBackground.value : true
+  },
+      _computed_indentStyle: function() {
+    const lv = Math.max(0, Math.floor(this.properties.indent || 0));
+  const pad = 12 + lv * 14;
+  return `padding-left: ${pad}px;`;
+  },
+      _computed_anchor: function() {
+    return __fmpComposition.readInject(this, this.properties.fmpInject, "k_fmp_2d_ui_2d_anchor", "anchor", null, true)
+  },
+      _updateComputed: function(changes) {
+    const table = [["isActive",["fmpInject","href","active"]],["hasBg",["fmpInject"]],["indentStyle",["indent"]],["anchor",["fmpInject"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  }
+    },
+    observers: {
+      href: function() {
+    if (this.__computedReady) this._updateComputed(["href"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      active: function() {
+    if (this.__computedReady) this._updateComputed(["active"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      fmpInject: function() {
+    if (this.__computedReady) this._updateComputed(["fmpInject"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      indent: function() {
+    if (this.__computedReady) this._updateComputed(["indent"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    lifetimes: {
+      attached: function() {
+    this.__fmpInjectDetached = false; if (typeof this._updateComputed === 'function') { this._updateComputed(); }
+  }
+    },
+    options: {
+      multipleSlots: true
+    },
+    _reactiveVariables: [{
+        name: "isActive",
+        type: "computed",
+        initialValue: function() { return __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_anchor', 'anchor', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_anchor', 'anchor', null, false, true).value === this.properties.href : !!this.properties.active }
+      }, {
+        name: "hasBg",
+        type: "computed",
+        initialValue: function() { return __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_anchor', 'anchor', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_anchor', 'anchor', null, false).showBackground.value : true }
+      }, {
+        name: "indentStyle",
+        type: "computed",
+        initialValue: function() {
+  const lv = Math.max(0, Math.floor(this.properties.indent || 0));
+  const pad = 12 + lv * 14;
+  return `padding-left: ${pad}px;`;
+}
+      }, {
+        name: "anchor",
+        type: "computed",
+        initialValue: function() { return __fmpComposition.readInject(this, this.properties.fmpInject, "k_fmp_2d_ui_2d_anchor", "anchor", null, true) }
+      }],
+    _fmpInjectKeys: ["k_fmp_2d_ui_2d_anchor"]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

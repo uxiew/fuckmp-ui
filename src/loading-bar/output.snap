@@ -1,0 +1,362 @@
+--- WXML ---
+<wxs module="fmpBindings">
+function isArray(value) { return value && value.constructor === 'Array'; }
+function pairs(value) {
+  var text = JSON.stringify(value);
+  var out = [];
+  var depth = 0;
+  var start = -1;
+  var key = true;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (start !== -1) {
+      if (ch.charCodeAt(0) === 92) i++;
+      else if (ch === '"') {
+        if (depth === 1 && key) {
+          var name = JSON.parse(text.slice(start, i + 1));
+          out.push([name, value[name]]);
+          key = false;
+        }
+        start = -1;
+      }
+    } else if (ch === '"') start = i;
+    else if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') depth--;
+    else if (ch === ',' && depth === 1) key = true;
+  }
+  return out;
+}
+function classes(value, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (typeof value === 'string') return value.trim();
+  if (!value || typeof value !== 'object') return '';
+  var out = [];
+  var i;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (i = 0; i < value.length; i++) {
+      var entry = classes(value[i], kind === 1);
+      if (entry) out.push(entry);
+    }
+  } else {
+    var entries = kind === 2 ? value : pairs(value);
+    for (i = 0; i < entries.length; i++) if (entries[i] && entries[i][1]) out.push(entries[i][0]);
+  }
+  return out.join(' ').trim();
+}
+var unitless = ' animation-iteration-count aspect-ratio border-image-outset border-image-slice border-image-width box-flex box-flex-group box-ordinal-group column-count columns fill-opacity flex flex-grow flex-negative flex-order flex-positive flex-shrink flood-opacity font-weight grid-area grid-column grid-column-end grid-column-span grid-column-start grid-row grid-row-end grid-row-span grid-row-start line-clamp line-height opacity order orphans scale stop-opacity stroke-dasharray stroke-dashoffset stroke-miterlimit stroke-opacity stroke-width tab-size widows z-index zoom ';
+function declaration(name, value) {
+  if (isArray(value)) {
+    var out = '';
+    for (var i = 0; i < value.length; i++) out += declaration(name, value[i]);
+    return out;
+  }
+  if (typeof value !== 'string' && typeof value !== 'number') return '';
+  if (typeof value === 'number' && value !== 0 && name.slice(0, 2) !== '--') {
+    var property = name.replace(getRegExp('^-(webkit|moz|ms|o)-'), '');
+    if (unitless.indexOf(' ' + property + ' ') === -1) value += 'px';
+  }
+  return name + ': ' + value + ';';
+}
+function mergeStyles(value, names, values, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (!value) return;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (var i = 0; i < value.length; i++) mergeStyles(value[i], names, values, kind === 1);
+    return;
+  }
+  var entries = [];
+  if (typeof value === 'string') {
+    var list = value.split(getRegExp(';(?![^(]*[)])'));
+    for (var j = 0; j < list.length; j++) {
+      var colon = list[j].indexOf(':');
+      if (colon !== -1) entries.push([list[j].slice(0, colon).trim(), list[j].slice(colon + 1).trim()]);
+    }
+  } else if (typeof value === 'object') entries = kind === 2 ? value : pairs(value);
+  for (var k = 0; k < entries.length; k++) {
+    if (!entries[k]) continue;
+    var name = entries[k][0];
+    if (name.slice(0, 2) !== '--') {
+      var css = '';
+      for (var c = 0; c < name.length; c++) {
+        var ch = name.charAt(c);
+        css += ch.toLowerCase() === ch ? ch : '-' + ch.toLowerCase();
+      }
+      name = css.slice(0, 3) === 'ms-' ? '-' + css : css;
+    }
+    var index = names.indexOf(name);
+    if (index === -1) {
+      index = names.length;
+      names.push(name);
+    }
+    values[index] = entries[k][1];
+  }
+}
+function styles(value, encoded) {
+  if (encoded && value[0] === 0 && typeof value[1] === 'string') return value[1];
+  if (typeof value === 'string') return value;
+  var names = [], values = [], out = '';
+  mergeStyles(value, names, values, encoded);
+  for (var i = 0; i < names.length; i++) out += declaration(names[i], values[i]);
+  return out;
+}
+module.exports = { styles: styles, classes: classes };
+</wxs>
+<view wx:if="{{inline || rendered}}" class="{{'fmp-ui-loading-bar' + ' ' + (((!inline ? 'fmp-ui-loading-bar--fixed' : '') + ' ' + (!inline && fading ? 'fmp-ui-loading-bar--fading' : '')))}} fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (trackStyle)], true)}}"><view class="{{'fmp-ui-loading-bar__fill' + ' ' + (fmpBindings.classes([0, ('fmp-ui-loading-bar__fill--' + (status || 'loading'))], true))}} fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (fillStyle)], true)}}"></view></view>
+
+--- WXSS ---
+:host {
+  display: block;
+}
+.fmp-ui-loading-bar.fmp-scope-SCOPE {
+  overflow: hidden;
+  width: 100%;
+  border-radius: 999px;
+  background: rgba(24, 160, 88, 0.1);
+  transition: opacity 0.22s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-loading-bar--fixed.fmp-scope-SCOPE {
+  position: fixed;
+  right: 0;
+  left: 0;
+  z-index: 1200;
+  border-radius: 0;
+  background: transparent;
+}
+.fmp-ui-loading-bar--fading.fmp-scope-SCOPE {
+  opacity: 0;
+}
+.fmp-ui-loading-bar__fill.fmp-scope-SCOPE {
+  height: 100%;
+  background: var(--fmp-ui-primary-color, #18a058);
+  transition:
+    width 0.26s var(--fmp-ui-bezier-ease-out, cubic-bezier(0, 0, 0.2, 1)),
+    background-color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-loading-bar__fill--error.fmp-scope-SCOPE {
+  background: var(--fmp-ui-error-color, #d03050);
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "isolated"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: {
+    statusBarHeight: 0,
+    rendered: false,
+    fading: false,
+    fadeSeq: 0
+  },
+    properties: {
+      active: {
+        type: Boolean,
+        value: false
+      },
+      status: {
+        type: String,
+        value: "loading"
+      },
+      progress: {
+        type: Number,
+        value: 0
+      },
+      height: {
+        type: Number,
+        value: 3
+      },
+      safeAreaInsetTop: {
+        type: Boolean,
+        value: false
+      },
+      inline: {
+        type: Boolean,
+        value: false
+      }
+    },
+    methods: {
+      _computed_trackStyle: function() {
+    const h = Math.max(2, Math.floor(this.properties.height || 3));
+  if (this.properties.inline) {
+    return `height: ${h}px;`;
+  }
+  const topPx = this.properties.safeAreaInsetTop ? this.data.statusBarHeight : 0;
+  return `top: ${topPx}px; height: ${h}px;`;
+  },
+      _computed_fillStyle: function() {
+    const raw = this.properties.progress === undefined ? 0 : +this.properties.progress;
+  const pct = raw !== raw ? 0 : raw < 0 ? 0 : raw > 100 ? 100 : raw;
+  const effective = pct > 0 ? pct : this.properties.status === 'loading' ? 68 : 100;
+  return `width: ${effective}%;`;
+  },
+      _updateComputed: function(changes) {
+    const table = [["trackStyle",["height","inline","safeAreaInsetTop","statusBarHeight"]],["fillStyle",["progress","status"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  },
+      _createWatcherEntries: function() { return [{
+      kind: "watch",
+      getter: function() { return (function() {
+  return this.properties.active;
+}).call(this); },
+      triggerRefs: [],
+      cb: function(__newVal, __oldVal, __onCleanup) { return (function(next) {
+  const seq = this.fadeSeq.value + 1;
+  this.fadeSeq.value = seq;
+  if (next) {
+    this.fading.value = false;
+    this.rendered.value = true;
+  } else if (this.rendered.value) {
+    if (typeof setTimeout === 'function') {
+      this.fading.value = true;
+      setTimeout(() => {
+        if (this.fadeSeq.value === seq && !this.properties.active) {
+          this.rendered.value = false;
+          this.fading.value = false;
+        }
+      }, 220);
+    } else {
+      this.rendered.value = false;
+      this.fading.value = false;
+    }
+  }
+}).call(this, __newVal, __oldVal, __onCleanup); },
+      immediate: true,
+      deep: false,
+      sourceDepths: undefined,
+      observedProps: ["active"],
+      once: false,
+      isMultiSource: false,
+      shallowResult: false,
+      
+      directProp: "active",
+      flush: "pre",
+      active: true,
+      cleanups: [],
+      prev: undefined,
+      prevKey: undefined
+    }]; }
+    },
+    observers: {
+      active: function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  },
+      height: function() {
+    if (this.__computedReady) this._updateComputed(["height"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      safeAreaInsetTop: function() {
+    if (this.__computedReady) this._updateComputed(["safeAreaInsetTop"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      inline: function() {
+    if (this.__computedReady) this._updateComputed(["inline"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      status: function() {
+    if (this.__computedReady) this._updateComputed(["status"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      progress: function() {
+    if (this.__computedReady) this._updateComputed(["progress"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    lifetimes: {
+      ready: function() {
+    (function() {
+  const host = globalThis.wx;
+  if (host && typeof host.getWindowInfo === 'function') {
+    const info = host.getWindowInfo();
+    if (info && typeof info.statusBarHeight === 'number') {
+      this.statusBarHeight.value = info.statusBarHeight;
+    }
+  }
+}).call(this, ...arguments);;
+  },
+      detached: function() {
+    try {
+this.fadeSeq.value = this.fadeSeq.value + 1;;
+
+} finally { this._stopAllWatchers(); }
+  },
+      attached: function() {
+    this._initWatchers();
+  }
+    },
+    _reactiveVariables: [{
+        name: "statusBarHeight",
+        type: "ref",
+        initialValue: 0
+      }, {
+        name: "rendered",
+        type: "ref",
+        initialValue: false
+      }, {
+        name: "fading",
+        type: "ref",
+        initialValue: false
+      }, {
+        name: "fadeSeq",
+        type: "ref",
+        initialValue: 0
+      }, {
+        name: "trackStyle",
+        type: "computed",
+        initialValue: function() {
+  const h = Math.max(2, Math.floor(this.properties.height || 3));
+  if (this.properties.inline) {
+    return `height: ${h}px;`;
+  }
+  const topPx = this.properties.safeAreaInsetTop ? this.statusBarHeight.value : 0;
+  return `top: ${topPx}px; height: ${h}px;`;
+}
+      }, {
+        name: "fillStyle",
+        type: "computed",
+        initialValue: function() {
+  const raw = this.properties.progress === undefined ? 0 : +this.properties.progress;
+  const pct = raw !== raw ? 0 : raw < 0 ? 0 : raw > 100 ? 100 : raw;
+  const effective = pct > 0 ? pct : this.properties.status === 'loading' ? 68 : 100;
+  return `width: ${effective}%;`;
+}
+      }]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

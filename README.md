@@ -2,28 +2,28 @@
 
 面向原生微信小程序目标的 Vue 3 SFC 组件源码库（当前处于 `0.1.0-beta.x` 预发布协同演进阶段），由 [`fuckmp`](https://github.com/uxiew/fuckmp) 编译器直接编译为原生 WXML / WXSS / JS / JSON；不需要 Vue 渲染器，也不引用编译器的任何内部私有模块。
 
-## 组件清单与按需导入（当前 62 个组件）
+## 组件清单与按需导入（当前 114 个组件 + 4 个静态 Composable）
 
-通过公开子路径按需导入 `fuckmp-ui/<组件名>`（命令式静态 composable 通过 `fuckmp-ui/<组件名>/composable` 导入）：
+对标上游 Naive UI（`v2.45.3`）全部可移植目录（覆盖 `src/components.ts` 中 `92 / 100` 个导出目录，仅剔除 8 个强绑定浏览器 DOM / KaTeX / 废弃旧版的非小程序组件目录），通过公开子路径按需导入 `fuckmp-ui/<组件名>`（命令式静态 composable 通过 `fuckmp-ui/<组件名>/composable` 导入）：
 
-- **基础与布局（6）**：`button`、`config-provider`、`divider`（inline）、`gi`（inline）、`grid`（inline）、`space`（inline）
-- **导航（8）**：`back-top`、`breadcrumb`、`breadcrumb-item`、`nav-bar`（适配 Skyline 自定义导航栏与胶囊安全区）、`pagination`、`step`、`steps`、`tabs`
-- **表单（16）**：`cascader`、`checkbox`、`checkbox-group`、`date-picker`、`form`、`form-item`、`input`、`input-number`、`radio`、`radio-group`、`rate`、`select`、`slider`、`switch`、`time-picker`、`upload`
-- **数据展示（21）**：`avatar`、`badge`、`calendar`、`card`、`carousel`、`collapse`、`collapse-item`、`data-table`、`descriptions`、`descriptions-item`、`ellipsis`、`empty`、`image`、`list`、`list-item`、`number-animation`、`statistic`、`tag`、`timeline`、`timeline-item`、`tree`
-- **反馈（11）**：`action-sheet`、`alert`、`drawer`（四向 `<page-container>`）、`message`（含静态展开 `useMessage()`）、`modal`（原生 `<page-container>`）、`popover`（含暗色 Tooltip 形态）、`progress`、`result`、`skeleton`、`spin`、`watermark`
+- **基础、排版与布局（21）**：`blockquote`（inline）、`button`、`button-group`（inline）、`config-provider`、`divider`、`flex`（inline）、`float-button`、`float-button-group`、`gi`（inline）、`gradient-text`、`grid`（inline）、`icon`、`icon-wrapper`、`layout`（inline）、`layout-content`（inline）、`layout-footer`（inline）、`layout-header`（inline）、`layout-sider`、`scrollbar`、`space`（inline）、`text`
+- **导航（14）**：`affix`、`anchor`、`anchor-link`、`back-top`、`breadcrumb`、`breadcrumb-item`、`dropdown`、`menu`、`nav-bar`、`page-header`、`pagination`、`step`、`steps`、`tabs`
+- **表单与数据录入（27）**：`auto-complete`、`cascader`、`checkbox`、`checkbox-group`、`color-picker`、`date-picker`、`dynamic-input`、`dynamic-tags`、`form`、`form-item`、`input`、`input-group`（inline）、`input-group-label`（inline）、`input-number`、`input-otp`、`mention`、`radio`、`radio-button`、`radio-group`、`rate`、`select`、`slider`、`switch`、`time-picker`、`transfer`、`tree-select`、`upload`
+- **数据展示（35）**：`avatar`、`avatar-group`、`badge`、`calendar`、`card`、`carousel`、`code`、`collapse`、`collapse-item`、`collapse-transition`、`countdown`、`data-table`、`descriptions`、`descriptions-item`、`ellipsis`、`empty`、`heatmap`、`highlight`、`image`、`image-group`、`infinite-scroll`、`list`、`list-item`、`marquee`、`number-animation`、`qr-code`、`statistic`、`table`、`tag`、`thing`、`time`、`timeline`、`timeline-item`、`tree`、`virtual-list`
+- **反馈与浮层（17）**：`action-sheet`、`alert`、`dialog`（含 `useDialog()`）、`drawer`、`loading-bar`（含 `useLoadingBar()`）、`message`（含 `useMessage()`）、`modal`、`notification`（含 `useNotification()`）、`popconfirm`、`popover`、`popselect`、`progress`、`result`、`skeleton`、`spin`、`tooltip`、`watermark`
 
-视觉与过渡动效对齐 Naive UI 默认主题（支持 `NConfigProvider` 亮暗主题与品牌色切换，WebView + Skyline `glass-easel` 双引擎同验），API 为小程序原生子集（非 Naive UI 的浏览器端完整替代品）。完整 API 目录见 [组件总览与 API 速查索引](docs/components.md)，动效机制与双引擎样式规范见 [Naive UI 视觉、动效与小程序双引擎适配规范](docs/naive-ui-parity-and-motion.md)，分波次组件扩充与编译器反向驱动计划详见 [协同演进路线图](docs/roadmap.md)。
+视觉与过渡动效对齐 Naive UI 默认主题（支持 `NConfigProvider` 亮暗主题与品牌色切换，WebView + Skyline `glass-easel` 双引擎同验）。完整 API 目录与 8 个非可移植 Web 目录对照说明见 [组件总览与 API 速查索引](docs/components.md)，动效机制与双引擎样式规范见 [Naive UI 视觉、动效与小程序双引擎适配规范](docs/naive-ui-parity-and-motion.md)，分波次组件扩充与编译器反向驱动记录详见 [协同演进路线图](docs/roadmap.md)。
 
 - 组件导入示例：`import NButton from 'fuckmp-ui/button'`
 - 公开类型导入：`import type { ButtonProps } from 'fuckmp-ui/button/types'`
-- 静态组合式函数导入：`import { useMessage } from 'fuckmp-ui/message/composable'`
+- 静态组合式函数导入：`import { useMessage } from 'fuckmp-ui/message/composable'`（同理支持 `dialog/composable`、`notification/composable`、`loading-bar/composable`）
 - 兼容编译器版本要求：`peerDependencies.fuckmp`（`>=0.1.0-beta.0 <1.0.0`）
 
 每个组件目录的结构化 `README.md`、最小用法 `demo.md`、内置开放规范 `skills/fuckmp-ui/SKILL.md`、[组件总览索引](docs/components.md)、[视觉与动效适配规范](docs/naive-ui-parity-and-motion.md)、[UI 开发指南](docs/authoring.md) 与 [协同演进路线图](docs/roadmap.md) 随 npm 包发布；[可运行展示小程序源码](examples/ui-showcase/)位于本仓库内。
 
 ## AI 编码代理技能（Agent Skills）
 
-`fuckmp` 与 `fuckmp-ui` 均随包内置符合开放规范（`agentskills.io`）的 `skills/` 目录，帮助大模型准确调用 62 个组件、遵守 `v-model` 通道契约并避开 Skyline 双引擎样式陷阱：
+`fuckmp` 与 `fuckmp-ui` 均随包内置符合开放规范（`agentskills.io`）的 `skills/` 目录，帮助大模型准确调用全部 114 个组件与 4 个静态组合式函数、遵守具名 `v-model` 通道契约并避开 Skyline 双引擎样式陷阱：
 
 ```bash
 npx skills add uxiew/fuckmp

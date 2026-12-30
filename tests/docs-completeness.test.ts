@@ -119,7 +119,7 @@ describe('fuckmp-ui 文档完整性与 API 一致性门禁', () => {
       .map(entry => entry.name)
       .sort()
 
-    expect(componentDirs.length).toBeGreaterThanOrEqual(62)
+    expect(componentDirs.length).toBeGreaterThanOrEqual(114)
 
     const requiredSections = [
       '## 导入',
@@ -305,7 +305,7 @@ describe('fuckmp-ui 文档完整性与 API 一致性门禁', () => {
       .filter(entry => entry.isDirectory())
       .map(entry => entry.name)
       .sort()
-    expect(componentDirs.length).toBeGreaterThanOrEqual(62)
+    expect(componentDirs.length).toBeGreaterThanOrEqual(114)
 
     for (const name of componentDirs) {
       expect(

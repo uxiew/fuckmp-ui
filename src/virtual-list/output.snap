@@ -1,0 +1,397 @@
+--- WXML ---
+<wxs module="fmpBindings">
+function isArray(value) { return value && value.constructor === 'Array'; }
+function pairs(value) {
+  var text = JSON.stringify(value);
+  var out = [];
+  var depth = 0;
+  var start = -1;
+  var key = true;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (start !== -1) {
+      if (ch.charCodeAt(0) === 92) i++;
+      else if (ch === '"') {
+        if (depth === 1 && key) {
+          var name = JSON.parse(text.slice(start, i + 1));
+          out.push([name, value[name]]);
+          key = false;
+        }
+        start = -1;
+      }
+    } else if (ch === '"') start = i;
+    else if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') depth--;
+    else if (ch === ',' && depth === 1) key = true;
+  }
+  return out;
+}
+
+var unitless = ' animation-iteration-count aspect-ratio border-image-outset border-image-slice border-image-width box-flex box-flex-group box-ordinal-group column-count columns fill-opacity flex flex-grow flex-negative flex-order flex-positive flex-shrink flood-opacity font-weight grid-area grid-column grid-column-end grid-column-span grid-column-start grid-row grid-row-end grid-row-span grid-row-start line-clamp line-height opacity order orphans scale stop-opacity stroke-dasharray stroke-dashoffset stroke-miterlimit stroke-opacity stroke-width tab-size widows z-index zoom ';
+function declaration(name, value) {
+  if (isArray(value)) {
+    var out = '';
+    for (var i = 0; i < value.length; i++) out += declaration(name, value[i]);
+    return out;
+  }
+  if (typeof value !== 'string' && typeof value !== 'number') return '';
+  if (typeof value === 'number' && value !== 0 && name.slice(0, 2) !== '--') {
+    var property = name.replace(getRegExp('^-(webkit|moz|ms|o)-'), '');
+    if (unitless.indexOf(' ' + property + ' ') === -1) value += 'px';
+  }
+  return name + ': ' + value + ';';
+}
+function mergeStyles(value, names, values, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (!value) return;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (var i = 0; i < value.length; i++) mergeStyles(value[i], names, values, kind === 1);
+    return;
+  }
+  var entries = [];
+  if (typeof value === 'string') {
+    var list = value.split(getRegExp(';(?![^(]*[)])'));
+    for (var j = 0; j < list.length; j++) {
+      var colon = list[j].indexOf(':');
+      if (colon !== -1) entries.push([list[j].slice(0, colon).trim(), list[j].slice(colon + 1).trim()]);
+    }
+  } else if (typeof value === 'object') entries = kind === 2 ? value : pairs(value);
+  for (var k = 0; k < entries.length; k++) {
+    if (!entries[k]) continue;
+    var name = entries[k][0];
+    if (name.slice(0, 2) !== '--') {
+      var css = '';
+      for (var c = 0; c < name.length; c++) {
+        var ch = name.charAt(c);
+        css += ch.toLowerCase() === ch ? ch : '-' + ch.toLowerCase();
+      }
+      name = css.slice(0, 3) === 'ms-' ? '-' + css : css;
+    }
+    var index = names.indexOf(name);
+    if (index === -1) {
+      index = names.length;
+      names.push(name);
+    }
+    values[index] = entries[k][1];
+  }
+}
+function styles(value, encoded) {
+  if (encoded && value[0] === 0 && typeof value[1] === 'string') return value[1];
+  if (typeof value === 'string') return value;
+  var names = [], values = [], out = '';
+  mergeStyles(value, names, values, encoded);
+  for (var i = 0; i < names.length; i++) out += declaration(names[i], values[i]);
+  return out;
+}
+module.exports = { styles: styles };
+</wxs>
+<scroll-view scroll-y="" bind:scroll="onScroll" class="fmp-ui-virtual-list fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (viewportStyle)], true)}}"><view class="fmp-ui-virtual-list__phantom fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (phantomStyle)], true)}}"><view class="fmp-ui-virtual-list__window fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (windowStyle)], true)}}"><view wx:for="{{visibleItems}}" wx:for-item="row" wx:for-index="__fmpIndex279" wx:key="rowKey" hover-class="fmp-ui-virtual-list__row--pressed" bind:tap="onItemTap" data-arg0="{{row}}" data-fmp-args="v" class="fmp-ui-virtual-list__row fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (rowHeightStyle)], true)}}"><view class="fmp-ui-virtual-list__main fmp-scope-SCOPE"><text class="fmp-ui-virtual-list__label fmp-scope-SCOPE">{{row.label}}</text><text wx:if="{{row.description}}" class="fmp-ui-virtual-list__desc fmp-scope-SCOPE">{{row.description}}</text></view><text wx:if="{{row.extra}}" class="fmp-ui-virtual-list__extra fmp-scope-SCOPE">{{row.extra}}</text></view></view></view></scroll-view>
+
+--- WXSS ---
+:host {
+  display: block;
+}
+.fmp-ui-virtual-list.fmp-scope-SCOPE {
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
+  border-radius: var(--fmp-ui-radius, 6px);
+  background: var(--fmp-ui-surface, #ffffff);
+}
+.fmp-ui-virtual-list__phantom.fmp-scope-SCOPE {
+  position: relative;
+  width: 100%;
+}
+.fmp-ui-virtual-list__window.fmp-scope-SCOPE {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+}
+.fmp-ui-virtual-list__row.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
+}
+.fmp-ui-virtual-list__row--pressed.fmp-scope-SCOPE {
+  background: rgb(245, 245, 248);
+}
+.fmp-ui-virtual-list__main.fmp-scope-SCOPE {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.fmp-ui-virtual-list__label.fmp-scope-SCOPE {
+  overflow: hidden;
+  color: var(--fmp-ui-text-color, rgb(31, 34, 37));
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fmp-ui-virtual-list__desc.fmp-scope-SCOPE {
+  overflow: hidden;
+  color: rgb(142, 148, 156);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fmp-ui-virtual-list__extra.fmp-scope-SCOPE {
+  flex-shrink: 0;
+  margin-left: 10px;
+  color: var(--fmp-ui-primary-color, #18a058);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "isolated"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: {
+    scrollTop: 0,
+    visibleItems: [],
+    offsetY: 0
+  },
+    properties: {
+      items: {
+        type: Array,
+        value: []
+      },
+      itemSize: {
+        type: Number,
+        value: 48
+      },
+      height: {
+        type: Number,
+        value: 240
+      },
+      overscan: {
+        type: Number,
+        value: 3
+      }
+    },
+    methods: {
+      onScroll: function(event) {
+  const nextTop = Math.max(0, Math.floor(event?.detail?.scrollTop ?? 0));
+  const rowH = this.safeItemSize.value;
+  if (Math.floor(nextTop / rowH) !== Math.floor(this.scrollTop.value / rowH)) {
+    this.scrollTop.value = nextTop;
+  }
+  this.triggerEvent('scroll', nextTop);
+},
+      onItemTap: function(event) {
+    const dataset = event && event.currentTarget && event.currentTarget.dataset;
+    const types = dataset && dataset.fmpArgs;
+    const handler = (function(row) {
+  this.triggerEvent('itemClick', {
+    index: row.index,
+    item: row.raw
+  });
+});
+    if (typeof types !== 'string' || !types.length) {
+      
+      return handler.apply(this, arguments);
+    }
+    const args = Array.from(types, (type, index) => {
+      const value = dataset['arg' + index];
+      if (type === 'n') return Number(value);
+      if (type === 'b') return value === true || value === 'true';
+      if (type === 'l') return null;
+      if (type === 'u') return undefined;
+      return value;
+    });
+    return handler.apply(this, args);
+  },
+      _emitScroll: function(detail) { this.triggerEvent('scroll', detail) },
+      _emitItemClick: function(detail) { this.triggerEvent('itemClick', detail) },
+      _computed_safeItemSize: function() {
+    return Math.max(24, Math.floor(this.properties.itemSize || 48))
+  },
+      _computed_safeHeight: function() {
+    return Math.max(96, Math.floor(this.properties.height || 240))
+  },
+      _computed_viewportStyle: function() {
+    return `height: ${this.safeHeight.value}px;`
+  },
+      _computed_rowHeightStyle: function() {
+    return `height: ${this.safeItemSize.value}px;`
+  },
+      _computed_phantomStyle: function() {
+    const count = Array.isArray(this.properties.items) ? this.properties.items.length : 0;
+  return `height: ${count * this.safeItemSize.value}px;`;
+  },
+      _computed_windowStyle: function() {
+    return `transform: translateY(${this.data.offsetY}px);`
+  },
+      _updateComputed: function(changes) {
+    const table = [["safeItemSize",["itemSize"]],["safeHeight",["height"]],["viewportStyle",["height"]],["rowHeightStyle",["itemSize"]],["phantomStyle",["items","itemSize"]],["windowStyle",["offsetY"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  },
+      _createWatcherEntries: function() { return [{
+      kind: "watch",
+      getter: function() { return (function() {
+  return [this.properties.items, this.safeItemSize.value, this.safeHeight.value, this.properties.overscan, this.scrollTop.value];
+}).call(this); },
+      triggerRefs: [],
+      cb: function(__newVal, __oldVal, __onCleanup) { return (function() {
+  const src = Array.isArray(this.properties.items) ? this.properties.items : [];
+  const total = src.length;
+  if (total === 0) {
+    this.visibleItems.value = [];
+    this.offsetY.value = 0;
+    return;
+  }
+  const rowH = this.safeItemSize.value;
+  const winCount = Math.ceil(this.safeHeight.value / rowH);
+  const pad = Math.max(1, Math.floor(this.properties.overscan ?? 3));
+  const maxFirst = Math.max(0, total - winCount);
+  const rawFirst = Math.min(maxFirst, Math.max(0, Math.floor(this.scrollTop.value / rowH)));
+  const start = Math.max(0, rawFirst - pad);
+  const end = Math.min(total, rawFirst + winCount + pad);
+  const slice = [];
+  for (let i = start; i < end; i += 1) {
+    const it = src[i];
+    if (!it) continue;
+    slice.push({
+      rowKey: `${it.key}`,
+      index: i,
+      label: it.label,
+      description: it.description || '',
+      extra: it.extra || '',
+      raw: it
+    });
+  }
+  this.offsetY.value = start * rowH;
+  this.visibleItems.value = slice;
+}).call(this, __newVal, __oldVal, __onCleanup); },
+      immediate: true,
+      deep: false,
+      sourceDepths: undefined,
+      observedProps: ["items","overscan"],
+      once: false,
+      isMultiSource: false,
+      shallowResult: true,
+      
+      flush: "pre",
+      active: true,
+      cleanups: [],
+      prev: undefined,
+      prevKey: undefined
+    }]; }
+    },
+    observers: {
+      items: function() {
+    if (this.__computedReady) this._updateComputed(["items"]);
+    (function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  }).apply(this, arguments);
+  },
+      overscan: function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  },
+      itemSize: function() {
+    if (this.__computedReady) this._updateComputed(["itemSize"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      height: function() {
+    if (this.__computedReady) this._updateComputed(["height"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    lifetimes: {
+      attached: function() {
+    this._initWatchers();
+  },
+      detached: function() {
+    this._stopAllWatchers();
+  }
+    },
+    _reactiveVariables: [{
+        name: "scrollTop",
+        type: "ref",
+        initialValue: 0
+      }, {
+        name: "visibleItems",
+        type: "ref",
+        initialValue: []
+      }, {
+        name: "offsetY",
+        type: "ref",
+        initialValue: 0
+      }, {
+        name: "safeItemSize",
+        type: "computed",
+        initialValue: function() { return Math.max(24, Math.floor(this.properties.itemSize || 48)) }
+      }, {
+        name: "safeHeight",
+        type: "computed",
+        initialValue: function() { return Math.max(96, Math.floor(this.properties.height || 240)) }
+      }, {
+        name: "viewportStyle",
+        type: "computed",
+        initialValue: function() { return `height: ${this.safeHeight.value}px;` }
+      }, {
+        name: "rowHeightStyle",
+        type: "computed",
+        initialValue: function() { return `height: ${this.safeItemSize.value}px;` }
+      }, {
+        name: "phantomStyle",
+        type: "computed",
+        initialValue: function() {
+  const count = Array.isArray(this.properties.items) ? this.properties.items.length : 0;
+  return `height: ${count * this.safeItemSize.value}px;`;
+}
+      }, {
+        name: "windowStyle",
+        type: "computed",
+        initialValue: function() { return `transform: translateY(${this.offsetY.value}px);` }
+      }]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

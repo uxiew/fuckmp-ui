@@ -1,0 +1,439 @@
+--- WXML ---
+<wxs module="fmpBindings">
+function isArray(value) { return value && value.constructor === 'Array'; }
+function pairs(value) {
+  var text = JSON.stringify(value);
+  var out = [];
+  var depth = 0;
+  var start = -1;
+  var key = true;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (start !== -1) {
+      if (ch.charCodeAt(0) === 92) i++;
+      else if (ch === '"') {
+        if (depth === 1 && key) {
+          var name = JSON.parse(text.slice(start, i + 1));
+          out.push([name, value[name]]);
+          key = false;
+        }
+        start = -1;
+      }
+    } else if (ch === '"') start = i;
+    else if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') depth--;
+    else if (ch === ',' && depth === 1) key = true;
+  }
+  return out;
+}
+function classes(value, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (typeof value === 'string') return value.trim();
+  if (!value || typeof value !== 'object') return '';
+  var out = [];
+  var i;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (i = 0; i < value.length; i++) {
+      var entry = classes(value[i], kind === 1);
+      if (entry) out.push(entry);
+    }
+  } else {
+    var entries = kind === 2 ? value : pairs(value);
+    for (i = 0; i < entries.length; i++) if (entries[i] && entries[i][1]) out.push(entries[i][0]);
+  }
+  return out.join(' ').trim();
+}
+var unitless = ' animation-iteration-count aspect-ratio border-image-outset border-image-slice border-image-width box-flex box-flex-group box-ordinal-group column-count columns fill-opacity flex flex-grow flex-negative flex-order flex-positive flex-shrink flood-opacity font-weight grid-area grid-column grid-column-end grid-column-span grid-column-start grid-row grid-row-end grid-row-span grid-row-start line-clamp line-height opacity order orphans scale stop-opacity stroke-dasharray stroke-dashoffset stroke-miterlimit stroke-opacity stroke-width tab-size widows z-index zoom ';
+function declaration(name, value) {
+  if (isArray(value)) {
+    var out = '';
+    for (var i = 0; i < value.length; i++) out += declaration(name, value[i]);
+    return out;
+  }
+  if (typeof value !== 'string' && typeof value !== 'number') return '';
+  if (typeof value === 'number' && value !== 0 && name.slice(0, 2) !== '--') {
+    var property = name.replace(getRegExp('^-(webkit|moz|ms|o)-'), '');
+    if (unitless.indexOf(' ' + property + ' ') === -1) value += 'px';
+  }
+  return name + ': ' + value + ';';
+}
+function mergeStyles(value, names, values, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (!value) return;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (var i = 0; i < value.length; i++) mergeStyles(value[i], names, values, kind === 1);
+    return;
+  }
+  var entries = [];
+  if (typeof value === 'string') {
+    var list = value.split(getRegExp(';(?![^(]*[)])'));
+    for (var j = 0; j < list.length; j++) {
+      var colon = list[j].indexOf(':');
+      if (colon !== -1) entries.push([list[j].slice(0, colon).trim(), list[j].slice(colon + 1).trim()]);
+    }
+  } else if (typeof value === 'object') entries = kind === 2 ? value : pairs(value);
+  for (var k = 0; k < entries.length; k++) {
+    if (!entries[k]) continue;
+    var name = entries[k][0];
+    if (name.slice(0, 2) !== '--') {
+      var css = '';
+      for (var c = 0; c < name.length; c++) {
+        var ch = name.charAt(c);
+        css += ch.toLowerCase() === ch ? ch : '-' + ch.toLowerCase();
+      }
+      name = css.slice(0, 3) === 'ms-' ? '-' + css : css;
+    }
+    var index = names.indexOf(name);
+    if (index === -1) {
+      index = names.length;
+      names.push(name);
+    }
+    values[index] = entries[k][1];
+  }
+}
+function styles(value, encoded) {
+  if (encoded && value[0] === 0 && typeof value[1] === 'string') return value[1];
+  if (typeof value === 'string') return value;
+  var names = [], values = [], out = '';
+  mergeStyles(value, names, values, encoded);
+  for (var i = 0; i < names.length; i++) out += declaration(names[i], values[i]);
+  return out;
+}
+module.exports = { classes: classes, styles: styles };
+</wxs>
+<view class="{{'fmp-ui-menu' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-menu--' + (mode || 'vertical'))], [2, [['fmp-ui-menu--collapsed', collapsed], ['fmp-ui-menu--inverted', inverted]]]]], true))}} fmp-scope-SCOPE"><view wx:for="{{flatRows}}" wx:for-item="row" wx:for-index="__fmpIndex241" wx:key="key" hover-class="{{row.disabled ? 'none' : 'fmp-ui-menu__item--pressed'}}" bind:tap="onRowTap" data-arg0="{{row}}" data-fmp-args="v" class="{{'fmp-ui-menu__item' + ' ' + (((row.active ? 'fmp-ui-menu__item--active' : '') + ' ' + (row.disabled ? 'fmp-ui-menu__item--disabled' : '') + ' ' + (row.depth > 0 ? 'fmp-ui-menu__item--child' : '')))}} fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (row.padStyle)], true)}}"><text wx:if="{{row.icon}}" class="fmp-ui-menu__icon fmp-scope-SCOPE">{{row.icon}}</text><text wx:if="{{!collapsed || row.depth === 0}}" class="fmp-ui-menu__label fmp-scope-SCOPE">{{collapsed && !row.icon ? row.shortLabel : collapsed ? '' : row.label}}</text><view wx:if="{{row.badge && !collapsed}}" class="fmp-ui-menu__badge fmp-scope-SCOPE"><text class="fmp-ui-menu__badge-text fmp-scope-SCOPE">{{row.badge}}</text></view><text wx:if="{{row.hasChildren && !collapsed && mode !== 'horizontal'}}" class="{{'fmp-ui-menu__arrow' + ' ' + (row.expanded ? 'fmp-ui-menu__arrow--open' : '')}} fmp-scope-SCOPE">▸</text></view></view>
+
+--- WXSS ---
+:host {
+  display: block;
+}
+.fmp-ui-menu.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: column;
+  row-gap: 4px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px;
+  border-radius: var(--fmp-ui-radius, 6px);
+  background: var(--fmp-ui-surface, #ffffff);
+}
+.fmp-ui-menu--horizontal.fmp-scope-SCOPE {
+  flex-direction: row;
+  flex-wrap: wrap;
+  row-gap: 6px;
+  -moz-column-gap: 6px;
+       column-gap: 6px;
+  border-bottom: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
+  border-radius: 0;
+}
+.fmp-ui-menu--inverted.fmp-scope-SCOPE {
+  background: rgb(24, 24, 28);
+}
+.fmp-ui-menu__item.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: var(--fmp-ui-radius, 4px);
+  color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+  font-size: 14px;
+  transition:
+    background-color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-menu--inverted .fmp-ui-menu__item.fmp-scope-SCOPE {
+  color: rgba(255, 255, 255, 0.82);
+}
+.fmp-ui-menu--collapsed .fmp-ui-menu__item.fmp-scope-SCOPE {
+  justify-content: center;
+  padding-right: 8px;
+  padding-left: 8px;
+}
+.fmp-ui-menu__item--pressed.fmp-scope-SCOPE {
+  background: rgb(243, 243, 245);
+}
+.fmp-ui-menu--inverted .fmp-ui-menu__item--pressed.fmp-scope-SCOPE {
+  background: rgba(255, 255, 255, 0.08);
+}
+.fmp-ui-menu__item--active.fmp-scope-SCOPE {
+  background: rgba(24, 160, 88, 0.12);
+  color: var(--fmp-ui-primary-color, #18a058);
+  font-weight: 600;
+}
+.fmp-ui-menu--inverted .fmp-ui-menu__item--active.fmp-scope-SCOPE {
+  background: var(--fmp-ui-primary-color, #18a058);
+  color: #ffffff;
+}
+.fmp-ui-menu--horizontal .fmp-ui-menu__item--active.fmp-scope-SCOPE {
+  border-bottom: 2px solid var(--fmp-ui-primary-color, #18a058);
+  border-radius: 0;
+  background: transparent;
+}
+.fmp-ui-menu__item--disabled.fmp-scope-SCOPE {
+  opacity: 0.42;
+}
+.fmp-ui-menu__icon.fmp-scope-SCOPE {
+  margin-right: 8px;
+  font-size: 14px;
+  line-height: 1;
+}
+.fmp-ui-menu--collapsed .fmp-ui-menu__icon.fmp-scope-SCOPE {
+  margin-right: 0;
+}
+.fmp-ui-menu__label.fmp-scope-SCOPE {
+  flex: 1;
+  line-height: 1.35;
+}
+.fmp-ui-menu__badge.fmp-scope-SCOPE {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(24, 160, 88, 0.14);
+}
+.fmp-ui-menu__badge-text.fmp-scope-SCOPE {
+  color: var(--fmp-ui-primary-color, #18a058);
+  font-size: 11px;
+  font-weight: 600;
+}
+.fmp-ui-menu__arrow.fmp-scope-SCOPE {
+  margin-left: 6px;
+  color: rgb(142, 148, 156);
+  font-size: 12px;
+  transition: transform 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-menu__arrow--open.fmp-scope-SCOPE {
+  transform: rotate(90deg);
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "isolated"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: {
+    flatRows: []
+  },
+    properties: {
+      options: {
+        type: Array,
+        value: []
+      },
+      mode: {
+        type: String,
+        value: "vertical"
+      },
+      accordion: {
+        type: Boolean,
+        value: false
+      },
+      collapsed: {
+        type: Boolean,
+        value: false
+      },
+      indent: {
+        type: Number,
+        value: 18
+      },
+      inverted: {
+        type: Boolean,
+        value: false
+      },
+      value: {
+        type: null,
+        value: ""
+      },
+      expandedKeys: {
+        type: null,
+        value: []
+      }
+    },
+    methods: {
+      onRowTap: function(event) {
+    const dataset = event && event.currentTarget && event.currentTarget.dataset;
+    const types = dataset && dataset.fmpArgs;
+    const handler = (function(row) {
+  if (row.disabled) return;
+  if (row.hasChildren && this.properties.mode !== 'horizontal' && !this.properties.collapsed) {
+    const cur = Array.isArray(this.data.expandedKeys) ? [...this.data.expandedKeys] : [];
+    const idx = cur.indexOf(row.key);
+    let next;
+    if (idx >= 0) {
+      cur.splice(idx, 1);
+      next = cur;
+    } else if (this.properties.accordion && row.depth === 0) {
+      next = [row.key];
+    } else {
+      cur.push(row.key);
+      next = cur;
+    }
+    {
+      const _modelValue = next;
+      this.setData({
+        'expandedKeys': _modelValue
+      });
+      this._updateComputed();
+      this.triggerEvent('update:expandedKeys', _modelValue);
+    }
+    this.triggerEvent('expandChange', next);
+    return;
+  }
+  {
+    const _modelValue2 = row.key;
+    this.setData({
+      'value': _modelValue2
+    });
+    this._updateComputed();
+    this.triggerEvent('update:value', _modelValue2);
+  }
+  this.triggerEvent('select', {
+    key: row.key,
+    item: row.raw
+  });
+});
+    if (typeof types !== 'string' || !types.length) {
+      
+      return handler.apply(this, arguments);
+    }
+    const args = Array.from(types, (type, index) => {
+      const value = dataset['arg' + index];
+      if (type === 'n') return Number(value);
+      if (type === 'b') return value === true || value === 'true';
+      if (type === 'l') return null;
+      if (type === 'u') return undefined;
+      return value;
+    });
+    return handler.apply(this, args);
+  },
+      _emitSelect: function(detail) { this.triggerEvent('select', detail) },
+      _emitExpandChange: function(detail) { this.triggerEvent('expandChange', detail) },
+      _emitUpdateValue: function(detail) { this.triggerEvent('update:value', detail) },
+      _emitUpdateExpandedKeys: function(detail) { this.triggerEvent('update:expandedKeys', detail) },
+      _updateComputed: function() {
+    // 没有计算属性需要更新
+  },
+      _createWatcherEntries: function() { return [{
+      kind: "watch",
+      getter: function() { return (function() {
+  return [this.properties.options, this.properties.mode, this.properties.collapsed, this.properties.indent, this.data.value, this.data.expandedKeys];
+}).call(this); },
+      triggerRefs: [],
+      cb: function(__newVal, __oldVal, __onCleanup) { return (function() {
+  const _fmpInstance = this;
+  const src = Array.isArray(this.properties.options) ? this.properties.options : [];
+  const openSet = new Set(Array.isArray(this.data.expandedKeys) ? this.data.expandedKeys : []);
+  const indentPx = Math.max(8, Math.floor(this.properties.indent || 18));
+  const isHoriz = this.properties.mode === 'horizontal';
+  const rows = [];
+  function walk(list, depth) {
+    if (depth > 4) return;
+    for (let i = 0; i < list.length; i += 1) {
+      const opt = list[i];
+      if (!opt) continue;
+      const kids = Array.isArray(opt.children) ? opt.children : [];
+      const hasChildren = kids.length > 0;
+      const expanded = hasChildren && openSet.has(opt.key);
+      const active = _fmpInstance.data.value === opt.key;
+      const padLeft = isHoriz || _fmpInstance.properties.collapsed ? 12 : 12 + depth * indentPx;
+      rows.push({
+        key: opt.key,
+        label: opt.label,
+        shortLabel: opt.label.slice(0, 1),
+        icon: opt.icon || '',
+        badge: opt.badge || '',
+        depth,
+        disabled: !!opt.disabled,
+        hasChildren,
+        expanded,
+        active,
+        padStyle: isHoriz ? '' : `padding-left: ${padLeft}px;`,
+        raw: opt
+      });
+      if (hasChildren && expanded && !isHoriz && !_fmpInstance.properties.collapsed) {
+        walk(kids, depth + 1);
+      }
+    }
+  }
+  walk(src, 0);
+  this.flatRows.value = rows;
+}).call(this, __newVal, __oldVal, __onCleanup); },
+      immediate: true,
+      deep: false,
+      sourceDepths: undefined,
+      observedProps: ["options","mode","collapsed","indent","value","expandedKeys"],
+      once: false,
+      isMultiSource: false,
+      shallowResult: true,
+      
+      flush: "pre",
+      active: true,
+      cleanups: [],
+      prev: undefined,
+      prevKey: undefined
+    }]; }
+    },
+    observers: {
+      options: function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  },
+      mode: function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  },
+      collapsed: function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  },
+      indent: function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  },
+      value: function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  },
+      expandedKeys: function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  }
+    },
+    lifetimes: {
+      attached: function() {
+    this._initWatchers();
+  },
+      detached: function() {
+    this._stopAllWatchers();
+  }
+    },
+    _reactiveVariables: [{
+        name: "flatRows",
+        type: "ref",
+        initialValue: []
+      }]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

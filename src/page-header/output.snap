@@ -1,0 +1,158 @@
+--- WXML ---
+<view class="{{'fmp-ui-page-header' + ' ' + (bordered ? 'fmp-ui-page-header--bordered' : '')}} fmp-scope-SCOPE"><view class="fmp-ui-page-header__breadcrumb fmp-scope-SCOPE"><slot name="header"></slot></view><view class="fmp-ui-page-header__bar fmp-scope-SCOPE"><view class="fmp-ui-page-header__left fmp-scope-SCOPE"><view wx:if="{{showBack}}" hover-class="fmp-ui-page-header__back--pressed" bind:tap="onBack" class="fmp-ui-page-header__back fmp-scope-SCOPE"><text class="fmp-ui-page-header__back-arrow fmp-scope-SCOPE">←</text><text wx:if="{{backText}}" class="fmp-ui-page-header__back-text fmp-scope-SCOPE">{{backText}}</text></view><view wx:if="{{showBack && (title || subtitle)}}" class="fmp-ui-page-header__divider fmp-scope-SCOPE"></view><slot name="avatar"></slot><view class="fmp-ui-page-header__titles fmp-scope-SCOPE"><text wx:if="{{title}}" class="fmp-ui-page-header__title fmp-scope-SCOPE">{{title}}</text><text wx:if="{{subtitle}}" class="fmp-ui-page-header__subtitle fmp-scope-SCOPE">{{subtitle}}</text></view></view><view class="fmp-ui-page-header__extra fmp-scope-SCOPE"><text wx:if="{{extra}}" class="fmp-ui-page-header__extra-text fmp-scope-SCOPE">{{extra}}</text><slot name="extra"></slot></view></view><view class="fmp-ui-page-header__content fmp-scope-SCOPE"><slot></slot></view><view class="fmp-ui-page-header__footer fmp-scope-SCOPE"><slot name="footer"></slot></view></view>
+
+--- WXSS ---
+:host {
+  display: block;
+}
+.fmp-ui-page-header.fmp-scope-SCOPE {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: var(--fmp-ui-radius, 6px);
+  background: var(--fmp-ui-surface, #ffffff);
+}
+.fmp-ui-page-header--bordered.fmp-scope-SCOPE {
+  border-bottom: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
+}
+.fmp-ui-page-header__bar.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  -moz-column-gap: 10px;
+       column-gap: 10px;
+}
+.fmp-ui-page-header__left.fmp-scope-SCOPE {
+  display: flex;
+  flex: 1;
+  flex-direction: row;
+  align-items: center;
+  min-width: 0;
+  -moz-column-gap: 10px;
+       column-gap: 10px;
+}
+.fmp-ui-page-header__back.fmp-scope-SCOPE {
+  display: inline-flex;
+  flex-direction: row;
+  flex-shrink: 0;
+  align-items: center;
+  -moz-column-gap: 4px;
+       column-gap: 4px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  color: var(--fmp-ui-text-color, rgb(31, 34, 37));
+  transition: background-color 0.18s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-page-header__back--pressed.fmp-scope-SCOPE {
+  background: rgba(46, 51, 56, 0.08);
+  color: var(--fmp-ui-primary-color, #18a058);
+}
+.fmp-ui-page-header__back-arrow.fmp-scope-SCOPE {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+}
+.fmp-ui-page-header__back-text.fmp-scope-SCOPE {
+  font-size: 13px;
+}
+.fmp-ui-page-header__divider.fmp-scope-SCOPE {
+  flex-shrink: 0;
+  width: 1px;
+  height: 14px;
+  background: var(--fmp-ui-border-color, rgb(224, 224, 230));
+}
+.fmp-ui-page-header__titles.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  min-width: 0;
+  -moz-column-gap: 8px;
+       column-gap: 8px;
+}
+.fmp-ui-page-header__title.fmp-scope-SCOPE {
+  color: var(--fmp-ui-text-color, rgb(31, 34, 37));
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.fmp-ui-page-header__subtitle.fmp-scope-SCOPE {
+  color: rgb(142, 148, 156);
+  font-size: 12px;
+}
+.fmp-ui-page-header__extra.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  flex-shrink: 0;
+  align-items: center;
+}
+.fmp-ui-page-header__extra-text.fmp-scope-SCOPE {
+  color: rgb(118, 124, 130);
+  font-size: 12px;
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "apply-shared"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: function() {
+            return {};
+          },
+    properties: {
+      title: {
+        type: String,
+        value: ""
+      },
+      subtitle: {
+        type: String,
+        value: ""
+      },
+      backText: {
+        type: String,
+        value: ""
+      },
+      showBack: {
+        type: Boolean,
+        value: true
+      },
+      extra: {
+        type: String,
+        value: ""
+      },
+      bordered: {
+        type: Boolean,
+        value: false
+      }
+    },
+    methods: {
+      onBack: function() {
+  this.triggerEvent('back');
+},
+      _emitBack: function(detail) { this.triggerEvent('back', detail) },
+      _updateComputed: function() {
+    // 没有计算属性需要更新
+  }
+    },
+    options: {
+      multipleSlots: true
+    }
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

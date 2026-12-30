@@ -1,0 +1,248 @@
+--- WXML ---
+<wxs module="fmpBindings">
+function isArray(value) { return value && value.constructor === 'Array'; }
+function pairs(value) {
+  var text = JSON.stringify(value);
+  var out = [];
+  var depth = 0;
+  var start = -1;
+  var key = true;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (start !== -1) {
+      if (ch.charCodeAt(0) === 92) i++;
+      else if (ch === '"') {
+        if (depth === 1 && key) {
+          var name = JSON.parse(text.slice(start, i + 1));
+          out.push([name, value[name]]);
+          key = false;
+        }
+        start = -1;
+      }
+    } else if (ch === '"') start = i;
+    else if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') depth--;
+    else if (ch === ',' && depth === 1) key = true;
+  }
+  return out;
+}
+function classes(value, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (typeof value === 'string') return value.trim();
+  if (!value || typeof value !== 'object') return '';
+  var out = [];
+  var i;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (i = 0; i < value.length; i++) {
+      var entry = classes(value[i], kind === 1);
+      if (entry) out.push(entry);
+    }
+  } else {
+    var entries = kind === 2 ? value : pairs(value);
+    for (i = 0; i < entries.length; i++) if (entries[i] && entries[i][1]) out.push(entries[i][0]);
+  }
+  return out.join(' ').trim();
+}
+
+module.exports = { classes: classes };
+</wxs>
+<text user-select="{{selectable}}" class="{{'fmp-ui-text' + ' ' + (fmpBindings.classes([0, (textClasses)], true))}} fmp-scope-SCOPE">{{text}}<slot></slot></text>
+
+--- WXSS ---
+:host {
+  display: block;
+}
+.fmp-ui-text.fmp-scope-SCOPE {
+  color: var(--fmp-ui-text-color, rgb(31, 34, 37));
+  font-size: 14px;
+  line-height: 1.55;
+  transition: color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-text--default.fmp-ui-text--depth-2.fmp-scope-SCOPE {
+  color: rgb(82, 88, 96);
+}
+.fmp-ui-text--default.fmp-ui-text--depth-3.fmp-scope-SCOPE {
+  color: var(--fmp-ui-text-muted, rgb(142, 148, 156));
+}
+.fmp-ui-text--primary.fmp-scope-SCOPE {
+  color: var(--fmp-ui-primary-color, #18a058);
+}
+.fmp-ui-text--info.fmp-scope-SCOPE {
+  color: var(--fmp-ui-info-color, #2080f0);
+}
+.fmp-ui-text--success.fmp-scope-SCOPE {
+  color: var(--fmp-ui-success-color, #18a058);
+}
+.fmp-ui-text--warning.fmp-scope-SCOPE {
+  color: var(--fmp-ui-warning-color, #f0a020);
+}
+.fmp-ui-text--error.fmp-scope-SCOPE {
+  color: var(--fmp-ui-error-color, #d03050);
+}
+.fmp-ui-text--strong.fmp-scope-SCOPE {
+  font-weight: 600;
+}
+.fmp-ui-text--italic.fmp-scope-SCOPE {
+  font-style: italic;
+}
+.fmp-ui-text--underline.fmp-scope-SCOPE {
+  text-decoration: underline;
+}
+.fmp-ui-text--strike.fmp-scope-SCOPE {
+  text-decoration: line-through;
+}
+.fmp-ui-text--code.fmp-scope-SCOPE {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--fmp-ui-surface-embedded, rgb(244, 244, 248));
+  font-family: Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "apply-shared"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: function() {
+            return {};
+          },
+    properties: {
+      text: {
+        type: String,
+        value: ""
+      },
+      type: {
+        type: String,
+        value: "default"
+      },
+      depth: {
+        type: Number,
+        value: 1
+      },
+      strong: {
+        type: Boolean,
+        value: false
+      },
+      italic: {
+        type: Boolean,
+        value: false
+      },
+      underline: {
+        type: Boolean,
+        value: false
+      },
+      strikethrough: {
+        type: Boolean,
+        value: false
+      },
+      code: {
+        type: Boolean,
+        value: false
+      },
+      selectable: {
+        type: Boolean,
+        value: false
+      }
+    },
+    methods: {
+      _computed_textClasses: function() {
+    const d = this.properties.depth === 2 ? 2 : this.properties.depth === 3 ? 3 : 1;
+  return ['fmp-ui-text--' + (this.properties.type || 'default'), 'fmp-ui-text--depth-' + d, {
+    'fmp-ui-text--strong': this.properties.strong,
+    'fmp-ui-text--italic': this.properties.italic,
+    'fmp-ui-text--underline': this.properties.underline,
+    'fmp-ui-text--strike': this.properties.strikethrough,
+    'fmp-ui-text--code': this.properties.code
+  }];
+  },
+      _updateComputed: function(changes) {
+    const table = [["textClasses",["depth","type","strong","italic","underline","strikethrough","code"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  }
+    },
+    observers: {
+      type: function() {
+    if (this.__computedReady) this._updateComputed(["type"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      depth: function() {
+    if (this.__computedReady) this._updateComputed(["depth"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      strong: function() {
+    if (this.__computedReady) this._updateComputed(["strong"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      italic: function() {
+    if (this.__computedReady) this._updateComputed(["italic"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      underline: function() {
+    if (this.__computedReady) this._updateComputed(["underline"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      strikethrough: function() {
+    if (this.__computedReady) this._updateComputed(["strikethrough"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      code: function() {
+    if (this.__computedReady) this._updateComputed(["code"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    options: {
+      multipleSlots: true
+    },
+    _reactiveVariables: [{
+        name: "textClasses",
+        type: "computed",
+        initialValue: function() {
+  const d = this.properties.depth === 2 ? 2 : this.properties.depth === 3 ? 3 : 1;
+  return ['fmp-ui-text--' + (this.properties.type || 'default'), 'fmp-ui-text--depth-' + d, {
+    'fmp-ui-text--strong': this.properties.strong,
+    'fmp-ui-text--italic': this.properties.italic,
+    'fmp-ui-text--underline': this.properties.underline,
+    'fmp-ui-text--strike': this.properties.strikethrough,
+    'fmp-ui-text--code': this.properties.code
+  }];
+}
+      }]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

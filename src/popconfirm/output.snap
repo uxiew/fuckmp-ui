@@ -1,0 +1,538 @@
+--- WXML ---
+<wxs module="fmpBindings">
+function isArray(value) { return value && value.constructor === 'Array'; }
+function pairs(value) {
+  var text = JSON.stringify(value);
+  var out = [];
+  var depth = 0;
+  var start = -1;
+  var key = true;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (start !== -1) {
+      if (ch.charCodeAt(0) === 92) i++;
+      else if (ch === '"') {
+        if (depth === 1 && key) {
+          var name = JSON.parse(text.slice(start, i + 1));
+          out.push([name, value[name]]);
+          key = false;
+        }
+        start = -1;
+      }
+    } else if (ch === '"') start = i;
+    else if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') depth--;
+    else if (ch === ',' && depth === 1) key = true;
+  }
+  return out;
+}
+function classes(value, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (typeof value === 'string') return value.trim();
+  if (!value || typeof value !== 'object') return '';
+  var out = [];
+  var i;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (i = 0; i < value.length; i++) {
+      var entry = classes(value[i], kind === 1);
+      if (entry) out.push(entry);
+    }
+  } else {
+    var entries = kind === 2 ? value : pairs(value);
+    for (i = 0; i < entries.length; i++) if (entries[i] && entries[i][1]) out.push(entries[i][0]);
+  }
+  return out.join(' ').trim();
+}
+var unitless = ' animation-iteration-count aspect-ratio border-image-outset border-image-slice border-image-width box-flex box-flex-group box-ordinal-group column-count columns fill-opacity flex flex-grow flex-negative flex-order flex-positive flex-shrink flood-opacity font-weight grid-area grid-column grid-column-end grid-column-span grid-column-start grid-row grid-row-end grid-row-span grid-row-start line-clamp line-height opacity order orphans scale stop-opacity stroke-dasharray stroke-dashoffset stroke-miterlimit stroke-opacity stroke-width tab-size widows z-index zoom ';
+function declaration(name, value) {
+  if (isArray(value)) {
+    var out = '';
+    for (var i = 0; i < value.length; i++) out += declaration(name, value[i]);
+    return out;
+  }
+  if (typeof value !== 'string' && typeof value !== 'number') return '';
+  if (typeof value === 'number' && value !== 0 && name.slice(0, 2) !== '--') {
+    var property = name.replace(getRegExp('^-(webkit|moz|ms|o)-'), '');
+    if (unitless.indexOf(' ' + property + ' ') === -1) value += 'px';
+  }
+  return name + ': ' + value + ';';
+}
+function mergeStyles(value, names, values, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (!value) return;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (var i = 0; i < value.length; i++) mergeStyles(value[i], names, values, kind === 1);
+    return;
+  }
+  var entries = [];
+  if (typeof value === 'string') {
+    var list = value.split(getRegExp(';(?![^(]*[)])'));
+    for (var j = 0; j < list.length; j++) {
+      var colon = list[j].indexOf(':');
+      if (colon !== -1) entries.push([list[j].slice(0, colon).trim(), list[j].slice(colon + 1).trim()]);
+    }
+  } else if (typeof value === 'object') entries = kind === 2 ? value : pairs(value);
+  for (var k = 0; k < entries.length; k++) {
+    if (!entries[k]) continue;
+    var name = entries[k][0];
+    if (name.slice(0, 2) !== '--') {
+      var css = '';
+      for (var c = 0; c < name.length; c++) {
+        var ch = name.charAt(c);
+        css += ch.toLowerCase() === ch ? ch : '-' + ch.toLowerCase();
+      }
+      name = css.slice(0, 3) === 'ms-' ? '-' + css : css;
+    }
+    var index = names.indexOf(name);
+    if (index === -1) {
+      index = names.length;
+      names.push(name);
+    }
+    values[index] = entries[k][1];
+  }
+}
+function styles(value, encoded) {
+  if (encoded && value[0] === 0 && typeof value[1] === 'string') return value[1];
+  if (typeof value === 'string') return value;
+  var names = [], values = [], out = '';
+  mergeStyles(value, names, values, encoded);
+  for (var i = 0; i < names.length; i++) out += declaration(names[i], values[i]);
+  return out;
+}
+module.exports = { classes: classes, styles: styles };
+</wxs>
+<view class="fmp-ui-popconfirm fmp-scope-SCOPE"><view bind:tap="onTriggerTap" class="fmp-ui-popconfirm__trigger fmp-scope-SCOPE"><slot name="trigger"></slot></view><view wx:if="{{rendered && !closing}}" catch:tap="onMaskTap" class="fmp-ui-popconfirm__mask fmp-scope-SCOPE"></view><view wx:if="{{rendered}}" catch:tap="noop" class="{{'fmp-ui-popconfirm__panel' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-popconfirm__panel--' + (placement || 'top'))], [2, [['fmp-ui-popconfirm__panel--closing', closing]]]]], true))}} fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (panelStyle)], true)}}"><view wx:if="{{showArrow}}" class="fmp-ui-popconfirm__arrow fmp-scope-SCOPE"></view><view class="fmp-ui-popconfirm__body fmp-scope-SCOPE"><view wx:if="{{showIcon}}" class="{{'fmp-ui-popconfirm__badge' + ' ' + (fmpBindings.classes([0, ('fmp-ui-popconfirm__badge--' + (type || 'warning'))], true))}} fmp-scope-SCOPE"><text class="fmp-ui-popconfirm__glyph fmp-scope-SCOPE">{{iconGlyph}}</text></view><view class="fmp-ui-popconfirm__msg fmp-scope-SCOPE"><text wx:if="{{content}}" class="fmp-ui-popconfirm__text fmp-scope-SCOPE">{{content}}</text><slot></slot></view></view><view class="fmp-ui-popconfirm__actions fmp-scope-SCOPE"><slot name="action"></slot><button wx:if="{{negativeText}}" hover-class="fmp-ui-popconfirm__btn--pressed" catch:tap="onNegative" class="fmp-ui-popconfirm__btn fmp-ui-popconfirm__btn--ghost fmp-scope-SCOPE">{{negativeText}}</button><button wx:if="{{positiveText}}" hover-class="fmp-ui-popconfirm__btn--pressed" catch:tap="onPositive" class="{{'fmp-ui-popconfirm__btn fmp-ui-popconfirm__btn--primary' + ' ' + (fmpBindings.classes([0, ('fmp-ui-popconfirm__btn--' + (type || 'warning'))], true))}} fmp-scope-SCOPE">{{positiveText}}</button></view></view></view>
+
+--- WXSS ---
+:host {
+  display: inline-flex;
+}
+.fmp-ui-popconfirm.fmp-scope-SCOPE {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.fmp-ui-popconfirm__trigger.fmp-scope-SCOPE {
+  display: inline-flex;
+  align-items: center;
+}
+.fmp-ui-popconfirm__mask.fmp-scope-SCOPE {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 959;
+  background: transparent;
+}
+.fmp-ui-popconfirm__panel.fmp-scope-SCOPE {
+  position: absolute;
+  z-index: 960;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
+  border-radius: var(--fmp-ui-radius, 6px);
+  background: var(--fmp-ui-surface, #ffffff);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+  animation: fmp-ui-popconfirm-in 0.18s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)) both;
+}
+.fmp-ui-popconfirm__panel--closing.fmp-scope-SCOPE {
+  animation: fmp-ui-popconfirm-out 0.15s var(--fmp-ui-bezier-ease-in, cubic-bezier(0.4, 0, 1, 1)) both;
+}
+.fmp-ui-popconfirm__panel--top.fmp-scope-SCOPE {
+  bottom: 100%;
+  left: 50%;
+  margin-bottom: 10px;
+  transform: translateX(-50%);
+}
+.fmp-ui-popconfirm__panel--bottom.fmp-scope-SCOPE {
+  top: 100%;
+  left: 50%;
+  margin-top: 10px;
+  transform: translateX(-50%);
+}
+.fmp-ui-popconfirm__panel--left.fmp-scope-SCOPE {
+  top: 50%;
+  right: 100%;
+  margin-right: 10px;
+  transform: translateY(-50%);
+}
+.fmp-ui-popconfirm__panel--right.fmp-scope-SCOPE {
+  top: 50%;
+  left: 100%;
+  margin-left: 10px;
+  transform: translateY(-50%);
+}
+.fmp-ui-popconfirm__arrow.fmp-scope-SCOPE {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: var(--fmp-ui-surface, #ffffff);
+}
+.fmp-ui-popconfirm__panel--top .fmp-ui-popconfirm__arrow.fmp-scope-SCOPE {
+  bottom: -4px;
+  left: 50%;
+  margin-left: -4px;
+  transform: rotate(45deg);
+}
+.fmp-ui-popconfirm__panel--bottom .fmp-ui-popconfirm__arrow.fmp-scope-SCOPE {
+  top: -4px;
+  left: 50%;
+  margin-left: -4px;
+  transform: rotate(45deg);
+}
+.fmp-ui-popconfirm__panel--left .fmp-ui-popconfirm__arrow.fmp-scope-SCOPE {
+  top: 50%;
+  right: -4px;
+  margin-top: -4px;
+  transform: rotate(45deg);
+}
+.fmp-ui-popconfirm__panel--right .fmp-ui-popconfirm__arrow.fmp-scope-SCOPE {
+  top: 50%;
+  left: -4px;
+  margin-top: -4px;
+  transform: rotate(45deg);
+}
+.fmp-ui-popconfirm__body.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  -moz-column-gap: 8px;
+       column-gap: 8px;
+}
+.fmp-ui-popconfirm__badge.fmp-scope-SCOPE {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border-radius: 50%;
+}
+.fmp-ui-popconfirm__badge--warning.fmp-scope-SCOPE { background: var(--fmp-ui-warning-color, #f0a020); }
+.fmp-ui-popconfirm__badge--error.fmp-scope-SCOPE { background: var(--fmp-ui-error-color, #d03050); }
+.fmp-ui-popconfirm__badge--info.fmp-scope-SCOPE { background: var(--fmp-ui-info-color, #2080f0); }
+.fmp-ui-popconfirm__badge--success.fmp-scope-SCOPE { background: var(--fmp-ui-primary-color, #18a058); }
+.fmp-ui-popconfirm__glyph.fmp-scope-SCOPE {
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+}
+.fmp-ui-popconfirm__msg.fmp-scope-SCOPE {
+  flex: 1;
+}
+.fmp-ui-popconfirm__text.fmp-scope-SCOPE {
+  color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+  font-size: 13px;
+  line-height: 1.45;
+}
+.fmp-ui-popconfirm__actions.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  -moz-column-gap: 6px;
+       column-gap: 6px;
+  margin-top: 10px;
+}
+.fmp-ui-popconfirm__btn.fmp-scope-SCOPE {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  margin: 0;
+  padding: 0 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 1;
+}
+.fmp-ui-popconfirm__btn.fmp-scope-SCOPE::after {
+  border: 0;
+}
+.fmp-ui-popconfirm__btn--ghost.fmp-scope-SCOPE {
+  border: 1px solid var(--fmp-ui-border-color, rgb(224, 224, 230));
+  background: #ffffff;
+  color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+}
+.fmp-ui-popconfirm__btn--primary.fmp-scope-SCOPE {
+  background: var(--fmp-ui-primary-color, #18a058);
+  color: #ffffff;
+}
+.fmp-ui-popconfirm__btn--error.fmp-scope-SCOPE {
+  background: var(--fmp-ui-error-color, #d03050);
+}
+.fmp-ui-popconfirm__btn--pressed.fmp-scope-SCOPE {
+  opacity: 0.84;
+  transform: scale(0.96);
+}
+@keyframes fmp-ui-popconfirm-in {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes fmp-ui-popconfirm-out {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "apply-shared"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: {
+    rendered: false,
+    closing: false,
+    leaveSeq: 0
+  },
+    properties: {
+      content: {
+        type: String,
+        value: ""
+      },
+      placement: {
+        type: String,
+        value: "top"
+      },
+      positiveText: {
+        type: String,
+        value: "确认"
+      },
+      negativeText: {
+        type: String,
+        value: "取消"
+      },
+      showIcon: {
+        type: Boolean,
+        value: true
+      },
+      showArrow: {
+        type: Boolean,
+        value: true
+      },
+      type: {
+        type: String,
+        value: "warning"
+      },
+      disabled: {
+        type: Boolean,
+        value: false
+      },
+      width: {
+        type: Number,
+        value: 220
+      },
+      show: {
+        type: null,
+        value: false
+      }
+    },
+    methods: {
+      onTriggerTap: function() {
+  if (this.properties.disabled) return;
+  const next = !this.data.show;
+  {
+    const _modelValue = next;
+    this.setData({
+      'show': _modelValue
+    });
+    this._updateComputed();
+    this.triggerEvent('update:show', _modelValue);
+  }
+  this.triggerEvent('updateShow', next);
+},
+      onMaskTap: function() {
+  if (!this.data.show) return;
+  {
+    const _modelValue2 = false;
+    this.setData({
+      'show': _modelValue2
+    });
+    this._updateComputed();
+    this.triggerEvent('update:show', _modelValue2);
+  }
+  this.triggerEvent('updateShow', false);
+},
+      onNegative: function() {
+  {
+    const _modelValue3 = false;
+    this.setData({
+      'show': _modelValue3
+    });
+    this._updateComputed();
+    this.triggerEvent('update:show', _modelValue3);
+  }
+  this.triggerEvent('negativeClick');
+  this.triggerEvent('updateShow', false);
+},
+      onPositive: function() {
+  {
+    const _modelValue4 = false;
+    this.setData({
+      'show': _modelValue4
+    });
+    this._updateComputed();
+    this.triggerEvent('update:show', _modelValue4);
+  }
+  this.triggerEvent('positiveClick');
+  this.triggerEvent('updateShow', false);
+},
+      noop: function() {},
+      _emitPositiveClick: function(detail) { this.triggerEvent('positiveClick', detail) },
+      _emitNegativeClick: function(detail) { this.triggerEvent('negativeClick', detail) },
+      _emitUpdateShow: function(detail) { this.triggerEvent('update:show', detail) },
+      _computed_iconGlyph: function() {
+    const t = this.properties.type || 'warning';
+  if (t === 'success') return '✓';
+  if (t === 'error') return '×';
+  if (t === 'info') return 'i';
+  return '!';
+  },
+      _computed_panelStyle: function() {
+    const w = Math.max(160, Math.floor(this.properties.width || 220));
+  return `width: ${w}px;`;
+  },
+      _updateComputed: function(changes) {
+    const table = [["iconGlyph",["type"]],["panelStyle",["width"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  },
+      _createWatcherEntries: function() { return [{
+      kind: "watch",
+      getter: function() { return (function() {
+  return this.data.show;
+}).call(this); },
+      triggerRefs: [],
+      cb: function(__newVal, __oldVal, __onCleanup) { return (function(next) {
+  const seq = this.leaveSeq.value + 1;
+  this.leaveSeq.value = seq;
+  if (next) {
+    this.closing.value = false;
+    this.rendered.value = true;
+  } else if (this.rendered.value) {
+    if (typeof setTimeout === 'function') {
+      this.closing.value = true;
+      setTimeout(() => {
+        if (this.leaveSeq.value === seq && !this.data.show) {
+          this.rendered.value = false;
+          this.closing.value = false;
+        }
+      }, 150);
+    } else {
+      this.rendered.value = false;
+      this.closing.value = false;
+    }
+  }
+}).call(this, __newVal, __oldVal, __onCleanup); },
+      immediate: true,
+      deep: false,
+      sourceDepths: undefined,
+      observedProps: ["show"],
+      once: false,
+      isMultiSource: false,
+      shallowResult: false,
+      
+      flush: "pre",
+      active: true,
+      cleanups: [],
+      prev: undefined,
+      prevKey: undefined
+    }]; }
+    },
+    observers: {
+      show: function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  },
+      type: function() {
+    if (this.__computedReady) this._updateComputed(["type"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      width: function() {
+    if (this.__computedReady) this._updateComputed(["width"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    lifetimes: {
+      detached: function() {
+    try {
+this.leaveSeq.value = this.leaveSeq.value + 1;;
+
+} finally { this._stopAllWatchers(); }
+  },
+      attached: function() {
+    this._initWatchers();
+  }
+    },
+    options: {
+      multipleSlots: true
+    },
+    _reactiveVariables: [{
+        name: "rendered",
+        type: "ref",
+        initialValue: false
+      }, {
+        name: "closing",
+        type: "ref",
+        initialValue: false
+      }, {
+        name: "leaveSeq",
+        type: "ref",
+        initialValue: 0
+      }, {
+        name: "iconGlyph",
+        type: "computed",
+        initialValue: function() {
+  const t = this.properties.type || 'warning';
+  if (t === 'success') return '✓';
+  if (t === 'error') return '×';
+  if (t === 'info') return 'i';
+  return '!';
+}
+      }, {
+        name: "panelStyle",
+        type: "computed",
+        initialValue: function() {
+  const w = Math.max(160, Math.floor(this.properties.width || 220));
+  return `width: ${w}px;`;
+}
+      }]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

@@ -1,0 +1,425 @@
+--- WXML ---
+<wxs module="fmpBindings">
+function isArray(value) { return value && value.constructor === 'Array'; }
+function pairs(value) {
+  var text = JSON.stringify(value);
+  var out = [];
+  var depth = 0;
+  var start = -1;
+  var key = true;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (start !== -1) {
+      if (ch.charCodeAt(0) === 92) i++;
+      else if (ch === '"') {
+        if (depth === 1 && key) {
+          var name = JSON.parse(text.slice(start, i + 1));
+          out.push([name, value[name]]);
+          key = false;
+        }
+        start = -1;
+      }
+    } else if (ch === '"') start = i;
+    else if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') depth--;
+    else if (ch === ',' && depth === 1) key = true;
+  }
+  return out;
+}
+function classes(value, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (typeof value === 'string') return value.trim();
+  if (!value || typeof value !== 'object') return '';
+  var out = [];
+  var i;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (i = 0; i < value.length; i++) {
+      var entry = classes(value[i], kind === 1);
+      if (entry) out.push(entry);
+    }
+  } else {
+    var entries = kind === 2 ? value : pairs(value);
+    for (i = 0; i < entries.length; i++) if (entries[i] && entries[i][1]) out.push(entries[i][0]);
+  }
+  return out.join(' ').trim();
+}
+
+module.exports = { classes: classes };
+</wxs>
+<view wx:if="{{inline}}" class="{{'fmp-ui-dialog fmp-ui-dialog--inline' + ' ' + (bordered ? 'fmp-ui-dialog--bordered' : '')}} fmp-scope-SCOPE"><view class="{{'fmp-ui-dialog__head' + ' ' + (fmpBindings.classes([0, ('fmp-ui-dialog__head--' + (iconPlacement || 'left'))], true))}} fmp-scope-SCOPE"><view wx:if="{{mergedType !== 'default'}}" class="{{'fmp-ui-dialog__badge' + ' ' + (fmpBindings.classes([0, ('fmp-ui-dialog__badge--' + mergedType)], true))}} fmp-scope-SCOPE"><text class="fmp-ui-dialog__glyph fmp-scope-SCOPE">{{statusGlyph}}</text></view><view class="fmp-ui-dialog__title-row fmp-scope-SCOPE"><text wx:if="{{title}}" class="fmp-ui-dialog__title fmp-scope-SCOPE">{{title}}</text><slot name="header"></slot></view><button wx:if="{{closable}}" hover-class="fmp-ui-dialog__close--pressed" catch:tap="handleClose" class="fmp-ui-dialog__close fmp-scope-SCOPE">×</button></view><view class="fmp-ui-dialog__body fmp-scope-SCOPE"><text wx:if="{{content}}" class="fmp-ui-dialog__content fmp-scope-SCOPE">{{content}}</text><slot></slot></view><view wx:if="{{negativeText || positiveText}}" class="fmp-ui-dialog__actions fmp-scope-SCOPE"><button wx:if="{{negativeText}}" hover-class="fmp-ui-dialog__btn--pressed" catch:tap="handleNegative" class="fmp-ui-dialog__btn fmp-ui-dialog__btn--ghost fmp-scope-SCOPE">{{negativeText}}</button><button wx:if="{{positiveText}}" disabled="{{loading}}" hover-class="fmp-ui-dialog__btn--pressed" catch:tap="handlePositive" class="{{'fmp-ui-dialog__btn fmp-ui-dialog__btn--primary' + ' ' + (fmpBindings.classes([0, ('fmp-ui-dialog__btn--tone-' + mergedType)], true))}} fmp-scope-SCOPE">{{positiveText}}</button></view><slot name="action"></slot></view><page-container wx:else show="{{show}}" duration="{{240}}" position="center" round="" overlay="{{true}}" close-on-slide-down="{{false}}" custom-style="background: transparent;" bind:clickoverlay="onMaskClick" bind:afterleave="onAfterLeave" class="fmp-scope-SCOPE"><view bind:tap="onMaskClick" class="fmp-ui-dialog-shell fmp-scope-SCOPE"><view catch:tap="noop" class="{{'fmp-ui-dialog fmp-ui-dialog--zoom' + ' ' + (bordered ? 'fmp-ui-dialog--bordered' : '')}} fmp-scope-SCOPE"><view class="{{'fmp-ui-dialog__head' + ' ' + (fmpBindings.classes([0, ('fmp-ui-dialog__head--' + (iconPlacement || 'left'))], true))}} fmp-scope-SCOPE"><view wx:if="{{mergedType !== 'default'}}" class="{{'fmp-ui-dialog__badge' + ' ' + (fmpBindings.classes([0, ('fmp-ui-dialog__badge--' + mergedType)], true))}} fmp-scope-SCOPE"><text class="fmp-ui-dialog__glyph fmp-scope-SCOPE">{{statusGlyph}}</text></view><view class="fmp-ui-dialog__title-row fmp-scope-SCOPE"><text wx:if="{{title}}" class="fmp-ui-dialog__title fmp-scope-SCOPE">{{title}}</text><slot name="header"></slot></view><button wx:if="{{closable}}" hover-class="fmp-ui-dialog__close--pressed" catch:tap="handleClose" class="fmp-ui-dialog__close fmp-scope-SCOPE">×</button></view><view class="fmp-ui-dialog__body fmp-scope-SCOPE"><text wx:if="{{content}}" class="fmp-ui-dialog__content fmp-scope-SCOPE">{{content}}</text><slot></slot></view><view wx:if="{{negativeText || positiveText}}" class="fmp-ui-dialog__actions fmp-scope-SCOPE"><button wx:if="{{negativeText}}" hover-class="fmp-ui-dialog__btn--pressed" catch:tap="handleNegative" class="fmp-ui-dialog__btn fmp-ui-dialog__btn--ghost fmp-scope-SCOPE">{{negativeText}}</button><button wx:if="{{positiveText}}" disabled="{{loading}}" hover-class="fmp-ui-dialog__btn--pressed" catch:tap="handlePositive" class="{{'fmp-ui-dialog__btn fmp-ui-dialog__btn--primary' + ' ' + (fmpBindings.classes([0, ('fmp-ui-dialog__btn--tone-' + mergedType)], true))}} fmp-scope-SCOPE"><view wx:if="{{loading}}" class="fmp-ui-dialog__spinner fmp-scope-SCOPE"><view class="fmp-ui-dialog__spinner-track fmp-scope-SCOPE"></view><view class="fmp-ui-dialog__spinner-clip fmp-scope-SCOPE"><view class="fmp-ui-dialog__spinner-arc fmp-scope-SCOPE"></view></view></view><text class="fmp-scope-SCOPE">{{positiveText}}</text></button></view><slot name="action"></slot></view></view></page-container>
+
+--- WXSS ---
+:host {
+  display: block;
+}
+.fmp-ui-dialog-shell.fmp-scope-SCOPE {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 24px;
+}
+.fmp-ui-dialog.fmp-scope-SCOPE {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 320px;
+  padding: 18px 20px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--fmp-ui-surface, #ffffff);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+}
+.fmp-ui-dialog--inline.fmp-scope-SCOPE {
+  max-width: none;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+}
+.fmp-ui-dialog--bordered.fmp-scope-SCOPE {
+  border-color: var(--fmp-ui-border-color, rgb(239, 239, 245));
+}
+.fmp-ui-dialog--zoom.fmp-scope-SCOPE {
+  animation: fmp-ui-dialog-zoom 0.22s var(--fmp-ui-bezier-ease-out, cubic-bezier(0, 0, 0.2, 1)) both;
+}
+.fmp-ui-dialog__head.fmp-scope-SCOPE {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  -moz-column-gap: 10px;
+       column-gap: 10px;
+  margin-bottom: 10px;
+}
+.fmp-ui-dialog__head--top.fmp-scope-SCOPE {
+  flex-direction: column;
+  align-items: center;
+  row-gap: 8px;
+  text-align: center;
+}
+.fmp-ui-dialog__badge.fmp-scope-SCOPE {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+.fmp-ui-dialog__badge--info.fmp-scope-SCOPE { background: var(--fmp-ui-info-color, #2080f0); }
+.fmp-ui-dialog__badge--success.fmp-scope-SCOPE { background: var(--fmp-ui-primary-color, #18a058); }
+.fmp-ui-dialog__badge--warning.fmp-scope-SCOPE { background: var(--fmp-ui-warning-color, #f0a020); }
+.fmp-ui-dialog__badge--error.fmp-scope-SCOPE { background: var(--fmp-ui-error-color, #d03050); }
+.fmp-ui-dialog__glyph.fmp-scope-SCOPE {
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 24px;
+}
+.fmp-ui-dialog__title-row.fmp-scope-SCOPE {
+  flex: 1;
+}
+.fmp-ui-dialog__title.fmp-scope-SCOPE {
+  color: var(--fmp-ui-text-color, rgb(31, 34, 37));
+  font-size: 16px;
+  font-weight: 600;
+}
+.fmp-ui-dialog__close.fmp-scope-SCOPE {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: rgb(118, 124, 130);
+  font-size: 17px;
+  line-height: 1;
+}
+.fmp-ui-dialog__close.fmp-scope-SCOPE::after {
+  border: 0;
+}
+.fmp-ui-dialog__close--pressed.fmp-scope-SCOPE {
+  background: rgba(46, 51, 56, 0.08);
+}
+.fmp-ui-dialog__body.fmp-scope-SCOPE {
+  font-size: 14px;
+  line-height: 1.55;
+}
+.fmp-ui-dialog__content.fmp-scope-SCOPE {
+  color: rgb(82, 88, 96);
+}
+.fmp-ui-dialog__actions.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  -moz-column-gap: 8px;
+       column-gap: 8px;
+  margin-top: 16px;
+}
+.fmp-ui-dialog__btn.fmp-scope-SCOPE {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  -moz-column-gap: 6px;
+       column-gap: 6px;
+  height: 30px;
+  margin: 0;
+  padding: 0 14px;
+  border-radius: 4px;
+  font-size: 13px;
+  line-height: 1;
+}
+.fmp-ui-dialog__btn.fmp-scope-SCOPE::after {
+  border: 0;
+}
+.fmp-ui-dialog__btn--ghost.fmp-scope-SCOPE {
+  border: 1px solid var(--fmp-ui-border-color, rgb(224, 224, 230));
+  background: #ffffff;
+  color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+}
+.fmp-ui-dialog__btn--primary.fmp-scope-SCOPE {
+  background: var(--fmp-ui-primary-color, #18a058);
+  color: #ffffff;
+}
+.fmp-ui-dialog__btn--tone-info.fmp-scope-SCOPE { background: var(--fmp-ui-info-color, #2080f0); }
+.fmp-ui-dialog__btn--tone-warning.fmp-scope-SCOPE { background: var(--fmp-ui-warning-color, #f0a020); }
+.fmp-ui-dialog__btn--tone-error.fmp-scope-SCOPE { background: var(--fmp-ui-error-color, #d03050); }
+.fmp-ui-dialog__btn--pressed.fmp-scope-SCOPE {
+  opacity: 0.84;
+  transform: scale(0.97);
+}
+.fmp-ui-dialog__spinner.fmp-scope-SCOPE {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  animation: fmp-ui-dialog-spin 0.8s linear infinite;
+}
+.fmp-ui-dialog__spinner-track.fmp-scope-SCOPE {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid #ffffff;
+  border-radius: 50%;
+  opacity: 0.25;
+}
+.fmp-ui-dialog__spinner-clip.fmp-scope-SCOPE {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 6px;
+  height: 12px;
+  overflow: hidden;
+}
+.fmp-ui-dialog__spinner-arc.fmp-scope-SCOPE {
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid #ffffff;
+  border-radius: 50%;
+}
+@keyframes fmp-ui-dialog-zoom {
+  0% { opacity: 0; transform: scale(0.9); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes fmp-ui-dialog-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "apply-shared"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: function() {
+            return {};
+          },
+    properties: {
+      type: {
+        type: String,
+        value: "default"
+      },
+      title: {
+        type: String,
+        value: ""
+      },
+      content: {
+        type: String,
+        value: ""
+      },
+      positiveText: {
+        type: String,
+        value: ""
+      },
+      negativeText: {
+        type: String,
+        value: ""
+      },
+      iconPlacement: {
+        type: String,
+        value: "left"
+      },
+      closable: {
+        type: Boolean,
+        value: true
+      },
+      maskClosable: {
+        type: Boolean,
+        value: true
+      },
+      bordered: {
+        type: Boolean,
+        value: false
+      },
+      loading: {
+        type: Boolean,
+        value: false
+      },
+      inline: {
+        type: Boolean,
+        value: false
+      },
+      show: {
+        type: null,
+        value: false
+      }
+    },
+    methods: {
+      handleClose: function() {
+  {
+    const _modelValue = false;
+    this.setData({
+      'show': _modelValue
+    });
+    this._updateComputed();
+    this.triggerEvent('update:show', _modelValue);
+  }
+  this.triggerEvent('close');
+},
+      onMaskClick: function() {
+  this.triggerEvent('maskClick');
+  if (this.properties.maskClosable) {
+    {
+      const _modelValue2 = false;
+      this.setData({
+        'show': _modelValue2
+      });
+      this._updateComputed();
+      this.triggerEvent('update:show', _modelValue2);
+    }
+  }
+},
+      handlePositive: function() {
+  if (this.properties.loading) return;
+  this.triggerEvent('positiveClick');
+  {
+    const _modelValue3 = false;
+    this.setData({
+      'show': _modelValue3
+    });
+    this._updateComputed();
+    this.triggerEvent('update:show', _modelValue3);
+  }
+},
+      handleNegative: function() {
+  this.triggerEvent('negativeClick');
+  {
+    const _modelValue4 = false;
+    this.setData({
+      'show': _modelValue4
+    });
+    this._updateComputed();
+    this.triggerEvent('update:show', _modelValue4);
+  }
+},
+      onAfterLeave: function() {
+  this.triggerEvent('afterLeave');
+},
+      noop: function() {},
+      _emitPositiveClick: function(detail) { this.triggerEvent('positiveClick', detail) },
+      _emitNegativeClick: function(detail) { this.triggerEvent('negativeClick', detail) },
+      _emitClose: function(detail) { this.triggerEvent('close', detail) },
+      _emitMaskClick: function(detail) { this.triggerEvent('maskClick', detail) },
+      _emitAfterLeave: function(detail) { this.triggerEvent('afterLeave', detail) },
+      _emitUpdateShow: function(detail) { this.triggerEvent('update:show', detail) },
+      _computed_mergedType: function() {
+    return this.properties.type || 'default'
+  },
+      _computed_statusGlyph: function() {
+    const cur = this.mergedType.value;
+  if (cur === 'success') return '✓';
+  if (cur === 'warning') return '!';
+  if (cur === 'error') return '×';
+  return 'i';
+  },
+      _updateComputed: function(changes) {
+    const table = [["mergedType",["type"]],["statusGlyph",["type"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  }
+    },
+    observers: {
+      type: function() {
+    if (this.__computedReady) this._updateComputed(["type"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    options: {
+      multipleSlots: true
+    },
+    _reactiveVariables: [{
+        name: "mergedType",
+        type: "computed",
+        initialValue: function() { return this.properties.type || 'default' }
+      }, {
+        name: "statusGlyph",
+        type: "computed",
+        initialValue: function() {
+  const cur = this.mergedType.value;
+  if (cur === 'success') return '✓';
+  if (cur === 'warning') return '!';
+  if (cur === 'error') return '×';
+  return 'i';
+}
+      }]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

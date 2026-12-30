@@ -3,7 +3,8 @@
 ## 目录
 
 - [表单校验标准配方（NForm + useTemplateRef）](#表单校验标准配方nform--usetemplateref)
-- [命令式顶部提示（NMessage + useMessage）](#命令式顶部提示nmessage--usemessage)
+- [四大命令式静态反馈（useMessage / useDialog / useNotification / useLoadingBar）](#四大命令式静态反馈usemessage--usedialog--usenotification--useloadingbar)
+- [千行虚拟列表、矢量二维码与零弹跳验证码](#千行虚拟列表矢量二维码与零弹跳验证码)
 - [零实例栅格与主题定制（NConfigProvider + NGrid + NGi）](#零实例栅格与主题定制nconfigprovider--ngrid--ngi)
 - [树形、表格与月历组合配方](#树形表格与月历组合配方)
 - [Naive UI 同款小程序动效设计准则](#naive-ui-同款小程序动效设计准则)
@@ -55,30 +56,71 @@ async function submit() {
 </script>
 ```
 
-## 命令式顶部提示（NMessage + useMessage）
+## 四大命令式静态反馈（useMessage / useDialog / useNotification / useLoadingBar）
 
-小程序无全局 `document.body` 动态挂载，通过在页面模板放置一个受控 `<NMessage>` 并绑定编译期静态展开的 `useMessage()` 获得与 Naive UI 一致的调用体验：
+小程序无全局 `document.body` 动态挂载，通过在页面模板放置受控反馈宿主并解构绑定编译期静态展开的组合式函数，获得与 Naive UI 一致的零运行时实例开销调用体验：
 
 ```vue
 <template>
   <view class="page">
-    <NMessage
-      v-model:show="msg.state.show"
-      :type="msg.state.type"
-      :content="msg.state.content"
+    <NLoadingBar :active="loadingBarActive" :status="loadingBarStatus" :progress="loadingBarProgress" />
+    <NMessage v-model:show="messageShow" :type="messageType" :content="messageContent" closable />
+    <NNotification
+      v-model:show="notificationShow"
+      :type="notificationType"
+      :title="notificationTitle"
+      :content="notificationContent"
     />
-    <NButton type="success" @click="msg.success('保存成功')">保存</NButton>
+    <NDialog
+      v-model:show="dialogShow"
+      :type="dialogType"
+      :title="dialogTitle"
+      :content="dialogContent"
+      :positive-text="dialogPositiveText"
+      :negative-text="dialogNegativeText"
+      @positive-click="confirmPublish"
+    />
+    <NButton type="primary" @click="askPublish">发布版本</NButton>
   </view>
 </template>
 
 <script setup lang="ts">
 import NButton from 'fuckmp-ui/button'
+import NDialog from 'fuckmp-ui/dialog'
+import { useDialog } from 'fuckmp-ui/dialog/composable'
+import NLoadingBar from 'fuckmp-ui/loading-bar'
+import { useLoadingBar } from 'fuckmp-ui/loading-bar/composable'
 import NMessage from 'fuckmp-ui/message'
 import { useMessage } from 'fuckmp-ui/message/composable'
+import NNotification from 'fuckmp-ui/notification'
+import { useNotification } from 'fuckmp-ui/notification/composable'
 
-const msg = useMessage(2200)
+const { loadingBarActive, loadingBarStatus, loadingBarProgress, start, finish } = useLoadingBar()
+const { messageShow, messageType, messageContent, success } = useMessage(2200)
+const { notificationShow, notificationType, notificationTitle, notificationContent, info } = useNotification(3000)
+const { dialogShow, dialogType, dialogTitle, dialogContent, dialogPositiveText, dialogNegativeText, warning } =
+  useDialog()
+
+function askPublish() {
+  warning({ title: '确认发布', content: '即将推送至体验版通道', positiveText: '发布', negativeText: '取消' })
+}
+
+function confirmPublish() {
+  start()
+  setTimeout(() => {
+    finish()
+    success('发布成功')
+    info({ title: '版本归档', content: '构建快照已同步至云端仓库' })
+  }, 400)
+}
 </script>
 ```
+
+## 千行虚拟列表、矢量二维码与零弹跳验证码
+
+- **`NVirtualList`**：超过 200 条数据的列表请使用 `<NVirtualList :items="rows" :item-size="48" :height="320" />`，内部按跨行阈值节流 `setData`，无论几千行仅渲染可视区十余个节点。
+- **`NQrCode`**：`<NQrCode value="fuckmp-ui:v0.1.0-beta.1" error-correction-level="H" :icon-src="logo" />` 纯 TS 输出单 `<image>` 矢量 SVG Data URI，避免 `<canvas>` 穿透与异步初始化白屏。
+- **`NInputOtp`**：`<NInputOtp v-model:value="code" :length="6" block @finish="verifyCode" />` 采用单透明 `<input>` 覆盖多格视觉单元，真机输入不反复收放软键盘且支持剪贴板粘贴。
 
 ## 零实例栅格与主题定制（NConfigProvider + NGrid + NGi）
 
@@ -118,7 +160,7 @@ const isDark = ref(false)
 ## 树形、表格与月历组合配方
 
 - **`NDataTable`**：注意 `@row-click` 事件载荷是单对象 `{ row, rowIndex }`（遵循微信自定义事件单 `detail` 契约）。
-- **`NTree`**：支持 `v-model:expanded-keys`、`v-model:selected-keys`、`v-model:checked-keys` 与 `pattern` 实时过滤；内部已采用单层拍平渲染，切勿在外层自行做递归组件包装。
+- **`NTree` / `NTreeSelect` / `NMenu`**：均采用单层拍平渲染（内置防环与节点预算守卫），切勿在外层自行做递归组件包装。
 - **`NCalendar`**：`v-model:value`、`minDate`、`maxDate` 均使用无时区偏移的 `'YYYY-MM-DD'` 字符串格式。
 
 ## Naive UI 同款小程序动效设计准则
@@ -128,5 +170,5 @@ const isDark = ref(false)
 1. **统一贝塞尔令牌**：`var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1))`。
 2. **零 `setData` 视图线程波纹**：使用 `hover-class` + `:hover-stay-time="180"` + 伪元素边框扩散动画（见 `NButton`）。
 3. **常驻指示器缩放**：勾选框、单选圆点、徽标与悬浮回顶球保持节点常驻，用 `transform: scale(...)` + `opacity` 过渡替代 `v-if` 销毁重建。
-4. **实测几何滑动**：Tab 下划线与手风琴面板高度通过 `useTemplateRef` 在挂载及更新后测量真实尺寸，驱动 GPU `translate3d` 或 `max-height`。
-5. **两阶段 `closing` 离场**：可关闭提示（`NAlert`、`NCard`、`NMessage`、`NPopover`）先设 `closing = true` 播放 `150~180ms` 退场 `@keyframes`，再卸载节点，并在 `onUnmounted` 递增单调序号（`leaveSeq`）失效未完成回调，避免将循环引用 `Timeout` 句柄存入响应式 `data`。
+4. **实测几何滑动**：Tab 下划线与手风琴面板（`NCollapseItem`、`NCollapseTransition`）高度通过 `useTemplateRef` 测量真实尺寸，驱动 GPU `translate3d` 或 `max-height`。
+5. **两阶段 `closing` 离场**：可关闭提示（`NAlert`、`NCard`、`NMessage`、`NNotification`、`NPopover`、`NTooltip`、`NPopconfirm`、`NPopselect`、`NDropdown`）先设 `closing = true` 播放退场 `@keyframes`，再卸载节点，并在 `onUnmounted` 递增单调序号（`leaveSeq`）失效未完成回调。

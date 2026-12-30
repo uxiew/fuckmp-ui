@@ -1,0 +1,42 @@
+--- WXML ---
+<view class="demo-page"><text class="demo-eyebrow">布局 · 编译期内联</text><text class="demo-heading">Layout 页面布局</text><view class="demo-card"><text class="demo-section-title">主副分栏与上下骨架</text><view class="fmp-ui-layout fmp-sfc-SCOPE fmp-ui-layout--embedded" style="flex-direction: row; background: rgb(244, 244, 248);"><view style="width: 84px; padding: 14px 10px; background: #e8f5ee;"><text>侧边栏</text></view><view style="flex: 1; padding: 14px 12px;"><text>主内容工作区</text></view></view></view><view class="demo-card"><text user-select="{{true}}" class="demo-code">{{snippet}}</text></view></view>
+
+--- WXSS ---
+.fmp-ui-layout.fmp-sfc-SCOPE {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+--- JSON ---
+{
+  "usingComponents": {},
+  "navigationBarTitleText": "Layout 页面布局",
+  "enablePullDownRefresh": false,
+  "onReachBottomDistance": 50
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createPage, __fmpComposition } = require('../runtime-injection.js');
+
+// 页面选项
+const pageOptions = {
+    data: {
+    snippet: "<NLayout :has-sider=\"true\" embedded>\n  <view style=\"width: 84px; padding: 14px 10px; background: #e8f5ee;\"><text>侧边栏</text></view>\n  <view style=\"flex: 1; padding: 14px 12px;\"><text>主内容工作区</text></view>\n</NLayout>"
+  },
+    _updateComputed: function() {
+    // 没有计算属性需要更新
+  }
+  };
+
+// 创建页面
+Page(createPage(pageOptions));

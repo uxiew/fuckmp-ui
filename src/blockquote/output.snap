@@ -1,0 +1,46 @@
+--- WXML ---
+<view class="demo-page"><text class="demo-eyebrow">基础 · 编译期内联</text><text class="demo-heading">Blockquote 引用块</text><view class="demo-card"><text class="demo-section-title">左侧装饰竖条引用排版</text><view class="fmp-ui-blockquote fmp-sfc-SCOPE" style="margin-left: 0px;"><text>在保持 Vue 3 Composition API 开发体验的同时，编译产物直接运行于微信原生 Page 与 Component，零虚拟 DOM 开销。</text></view></view><view class="demo-card"><text user-select="{{true}}" class="demo-code">{{snippet}}</text></view></view>
+
+--- WXSS ---
+.fmp-ui-blockquote.fmp-sfc-SCOPE {
+  display: block;
+  box-sizing: border-box;
+  margin-top: 8px;
+  margin-bottom: 8px;
+  padding-left: 12px;
+  border-left: 4px solid rgb(224, 224, 230);
+  color: rgb(82, 88, 96);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+--- JSON ---
+{
+  "usingComponents": {},
+  "navigationBarTitleText": "Blockquote 引用块",
+  "enablePullDownRefresh": false,
+  "onReachBottomDistance": 50
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createPage, __fmpComposition } = require('../runtime-injection.js');
+
+// 页面选项
+const pageOptions = {
+    data: {
+    snippet: "<NBlockquote>\n  <text>在保持 Vue 3 Composition API 开发体验的同时，编译产物直接运行于微信原生 Page 与 Component，零虚拟 DOM 开销。</text>\n</NBlockquote>"
+  },
+    _updateComputed: function() {
+    // 没有计算属性需要更新
+  }
+  };
+
+// 创建页面
+Page(createPage(pageOptions));
