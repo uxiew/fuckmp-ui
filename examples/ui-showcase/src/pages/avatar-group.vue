@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--native">Native 组件</text>
-        <text class="showcase-badge">8 / 114</text>
+        <text class="showcase-badge">9 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">数据展示 · 叠层头像与点击平铺动效</text>

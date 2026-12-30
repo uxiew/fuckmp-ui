@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--inline">Inline 零实例</text>
-        <text class="showcase-badge">46 / 114</text>
+        <text class="showcase-badge">49 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">布局 · 编译期静态列宽折叠</text>
@@ -45,9 +45,9 @@
       <text class="demo-code" user-select>{{ snippet }}</text>
     </view>
     <view class="showcase-pager">
-      <navigator class="showcase-pager__btn" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/form-item" open-type="redirectTo">
+      <navigator class="showcase-pager__btn" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/form-item-gi" open-type="redirectTo">
         <text class="showcase-pager__hint">‹ 上一组件</text>
-        <text class="showcase-pager__name">FormItem 表单项</text>
+        <text class="showcase-pager__name">FormItemGi 栅格表单项</text>
       </navigator>
       <navigator class="showcase-pager__btn showcase-pager__btn--next" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/gradient-text" open-type="redirectTo">
         <text class="showcase-pager__hint">下一组件 ›</text>

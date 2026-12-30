@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--inline">Inline 零实例</text>
-        <text class="showcase-badge">61 / 114</text>
+        <text class="showcase-badge">71 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">布局 · 编译期内联</text>

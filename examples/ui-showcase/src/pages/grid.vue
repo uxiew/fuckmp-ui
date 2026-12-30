@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--inline">Inline 零实例</text>
-        <text class="showcase-badge">48 / 114</text>
+        <text class="showcase-badge">51 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">布局 · 编译期内联双引擎</text>
@@ -49,9 +49,9 @@
         <text class="showcase-pager__hint">‹ 上一组件</text>
         <text class="showcase-pager__name">GradientText 渐变文字</text>
       </navigator>
-      <navigator class="showcase-pager__btn showcase-pager__btn--next" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/heatmap" open-type="redirectTo">
+      <navigator class="showcase-pager__btn showcase-pager__btn--next" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/h1" open-type="redirectTo">
         <text class="showcase-pager__hint">下一组件 ›</text>
-        <text class="showcase-pager__name">Heatmap 热力图</text>
+        <text class="showcase-pager__name">H1 一级标题</text>
       </navigator>
     </view>
   </view>

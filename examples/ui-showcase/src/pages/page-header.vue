@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--native">Native 组件</text>
-        <text class="showcase-badge">77 / 114</text>
+        <text class="showcase-badge">90 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">导航 · 业务详情头部聚合栏</text>
@@ -36,9 +36,9 @@
       <text class="demo-code" user-select>{{ snippet }}</text>
     </view>
     <view class="showcase-pager">
-      <navigator class="showcase-pager__btn" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/number-animation" open-type="redirectTo">
+      <navigator class="showcase-pager__btn" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/p" open-type="redirectTo">
         <text class="showcase-pager__hint">‹ 上一组件</text>
-        <text class="showcase-pager__name">NumberAnimation 数值动画</text>
+        <text class="showcase-pager__name">P 段落排版</text>
       </navigator>
       <navigator class="showcase-pager__btn showcase-pager__btn--next" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/pagination" open-type="redirectTo">
         <text class="showcase-pager__hint">下一组件 ›</text>

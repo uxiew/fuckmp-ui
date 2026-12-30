@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--comp">Native · Composable</text>
-        <text class="showcase-badge">68 / 114</text>
+        <text class="showcase-badge">79 / 129</text>
       </view>
     </view>
     <NLoadingBar :active="loadingBarActive" :status="loadingBarStatus" :progress="loadingBarProgress" />

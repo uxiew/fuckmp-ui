@@ -6,24 +6,35 @@
     <view v-if="shouldShowLabel" class="fmp-ui-form-item__label"
       :class="'fmp-ui-form-item__label--' + mergedLabelAlign"
       :style="labelStyle">
-      <text class="fmp-ui-form-item__label-text">{{ props.label }}</text>
+      <text v-if="props.label" class="fmp-ui-form-item__label-text">{{ props.label }}</text>
+      <slot v-else name="label" />
       <text v-if="shouldShowRequireMark" class="fmp-ui-form-item__asterisk">*</text>
     </view>
     <view class="fmp-ui-form-item__main">
       <view class="fmp-ui-form-item__blank">
         <slot />
       </view>
-      <view v-if="props.showFeedback && mergedFeedback" class="fmp-ui-form-item__feedback"
+      <view v-if="props.showFeedback && (mergedFeedback || slots.feedback)" class="fmp-ui-form-item__feedback"
         :class="mergedStatus ? 'fmp-ui-form-item__feedback--' + mergedStatus : ''">
-        <text>{{ mergedFeedback }}</text>
+        <text v-if="mergedFeedback">{{ mergedFeedback }}</text>
+        <slot v-else name="feedback" />
       </view>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
-import { computed, inject, onMounted, onUnmounted, provide, ref } from 'vue'
-import type { FormContext, FormItemRule, FormLabelAlign, FormLabelPlacement, FormSize, FormValidationStatus } from '../form/types'
+import { computed, inject, onMounted, onUnmounted, provide, ref, useSlots, watch } from 'vue'
+import type {
+  FormContext,
+  FormFieldCheckOutcome,
+  FormItemRule,
+  FormLabelAlign,
+  FormLabelPlacement,
+  FormRuleLevel,
+  FormSize,
+  FormValidationStatus
+} from '../form/types'
 import type { FormItemProps } from './types'
 
 defineOptions({ name: 'NFormItem' })
@@ -40,7 +51,9 @@ const props = withDefaults(defineProps<FormItemProps>(), {
 })
 
 const form = inject<FormContext | null>('fmp-ui-form', null)
+const slots = useSlots()
 const innerError = ref('')
+const innerLevel = ref<FormRuleLevel>('error')
 
 const mergedDisabled = computed(() => Boolean(props.disabled) || (form ? form.disabled.value : false))
 const mergedSize = computed<FormSize>(() => props.size || (form ? form.size.value : 'medium') || 'medium')
@@ -72,7 +85,7 @@ const activeRules = computed<FormItemRule[]>(() => {
   return list
 })
 
-const shouldShowLabel = computed(() => props.showLabel && Boolean(props.label))
+const shouldShowLabel = computed(() => props.showLabel && Boolean(props.label || slots.label))
 
 const shouldShowRequireMark = computed(() => {
   if (!props.showRequireMark) return false
@@ -81,30 +94,55 @@ const shouldShowRequireMark = computed(() => {
 })
 
 const mergedStatus = computed<FormValidationStatus | ''>(() =>
-  props.validationStatus || (innerError.value ? 'error' : '')
+  props.validationStatus || (innerError.value ? innerLevel.value : '')
 )
 
 const mergedFeedback = computed(() => props.feedback || innerError.value)
 
-function isEmptyValue(val: unknown): boolean {
+function isEmptyRuleValue(val: unknown, checkWhitespace: boolean): boolean {
   if (val === undefined || val === null) return true
-  if (typeof val === 'string') return val.trim() === ''
+  if (typeof val === 'string') return checkWhitespace ? val.trim() === '' : val === ''
   if (Array.isArray(val)) return val.length === 0
   return false
 }
 
-function matchesTrigger(rule: FormItemRule, trigger?: string): boolean {
+function matchesRuleTrigger(rule: FormItemRule, trigger?: string): boolean {
   if (!trigger || trigger === 'submit' || !rule.trigger) return true
   if (Array.isArray(rule.trigger)) return rule.trigger.includes(trigger)
   return rule.trigger === trigger
 }
 
-function checkSingleRule(rule: FormItemRule, val: unknown): string {
-  const fallbackMsg = rule.message || (props.label || props.path || '当前字段') + '不符合校验规则'
-  if (rule.required && isEmptyValue(val)) {
-    return rule.message || (props.label || props.path || '当前字段') + '不能为空'
+function evaluateFormRule(rule: FormItemRule, val: unknown, fieldName: string): string {
+  const fallbackMsg = rule.message || fieldName + '不符合校验规则'
+  if (typeof rule.validator === 'function') {
+    const custom = rule.validator(rule, val)
+    if (custom === false) return fallbackMsg
+    if (typeof custom === 'string' && custom) return custom
+    if (custom instanceof Error) return custom.message || fallbackMsg
+    return ''
   }
-  if (isEmptyValue(val)) return ''
+  if (rule.required && isEmptyRuleValue(val, true)) {
+    return rule.message || fieldName + '不能为空'
+  }
+  if (rule.whitespace && typeof val === 'string' && val.length > 0 && val.trim() === '') {
+    return fallbackMsg
+  }
+  if (isEmptyRuleValue(val, false)) return ''
+
+  if (rule.type) {
+    if (rule.type === 'number' && (typeof val !== 'number' || Number.isNaN(val))) return fallbackMsg
+    if (rule.type === 'boolean' && typeof val !== 'boolean') return fallbackMsg
+    if (rule.type === 'string' && typeof val !== 'string') return fallbackMsg
+    if (rule.type === 'array' && !Array.isArray(val)) return fallbackMsg
+    if (rule.type === 'object' && (typeof val !== 'object' || val === null || Array.isArray(val))) return fallbackMsg
+    if (rule.type === 'email' && (typeof val !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val))) return fallbackMsg
+    if (rule.type === 'url' && (typeof val !== 'string' || !/^https?:\/\/[^\s]+$/i.test(val))) return fallbackMsg
+  }
+  if (typeof rule.len === 'number') {
+    if (typeof val === 'string' && val.length !== rule.len) return fallbackMsg
+    if (Array.isArray(val) && val.length !== rule.len) return fallbackMsg
+    if (typeof val === 'number' && val !== rule.len) return fallbackMsg
+  }
   if (typeof rule.min === 'number') {
     if (typeof val === 'number' && val < rule.min) return fallbackMsg
     if (typeof val === 'string' && val.length < rule.min) return fallbackMsg
@@ -122,27 +160,45 @@ function checkSingleRule(rule: FormItemRule, val: unknown): string {
   return ''
 }
 
-function runValidate(trigger?: string): string {
-  const rulesToRun = activeRules.value.filter(rule => matchesTrigger(rule, trigger))
+function runFormRuleList(rules: FormItemRule[], val: unknown, fieldName: string): FormFieldCheckOutcome {
+  let firstWarning = ''
+  for (const rule of rules) {
+    const level: FormRuleLevel = rule.level === 'warning' ? 'warning' : 'error'
+    const msg = evaluateFormRule(rule, val, fieldName)
+    if (msg) {
+      if (level === 'error') return { message: msg, level: 'error' }
+      if (!firstWarning) firstWarning = msg
+    }
+  }
+  if (firstWarning) return { message: firstWarning, level: 'warning' }
+  return { message: '', level: 'error' }
+}
+
+function runValidate(trigger?: string): FormFieldCheckOutcome {
+  const rulesToRun = activeRules.value.filter(rule => matchesRuleTrigger(rule, trigger))
   if (rulesToRun.length === 0) {
     if (!trigger || trigger === 'submit') innerError.value = ''
-    return ''
+    return { message: '', level: 'error' }
   }
   const model = form?.model.value
   const currentValue = props.path && model ? model[props.path] : undefined
-  for (const rule of rulesToRun) {
-    const err = checkSingleRule(rule, currentValue)
-    if (err) {
-      innerError.value = err
-      return err
-    }
-  }
-  innerError.value = ''
-  return ''
+  const outcome = runFormRuleList(rulesToRun, currentValue, props.label || props.path || '当前字段')
+  innerError.value = outcome.message
+  innerLevel.value = outcome.level
+  return outcome
+}
+
+async function validate(trigger?: string): Promise<FormFieldCheckOutcome> {
+  return runValidate(trigger)
 }
 
 function clearValidate() {
   innerError.value = ''
+  innerLevel.value = 'error'
+}
+
+function restoreValidation() {
+  clearValidate()
 }
 
 function notifyBlur() {
@@ -157,7 +213,7 @@ function notifyChange() {
   }
 }
 
-onMounted(() => {
+function syncRegistration() {
   if (props.path && form) {
     form.registerField({
       path: props.path,
@@ -165,7 +221,19 @@ onMounted(() => {
       clearValidate
     })
   }
+}
+
+onMounted(() => {
+  syncRegistration()
 })
+
+watch(
+  () => [Boolean(form), props.path],
+  () => {
+    syncRegistration()
+  },
+  { immediate: true }
+)
 
 onUnmounted(() => {
   if (props.path && form) {
@@ -179,6 +247,11 @@ provide('fmp-ui-form-item', {
   status: mergedStatus,
   notifyBlur,
   notifyChange
+})
+
+defineExpose({
+  validate,
+  restoreValidation
 })
 </script>
 

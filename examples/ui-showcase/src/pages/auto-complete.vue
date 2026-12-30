@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--native">Native 组件</text>
-        <text class="showcase-badge">6 / 114</text>
+        <text class="showcase-badge">7 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">表单 · 联想建议与双阶段退场</text>

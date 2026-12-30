@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--native">Native 组件</text>
-        <text class="showcase-badge">16 / 114</text>
+        <text class="showcase-badge">17 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">数据展示 · 交互式月历网格</text>

@@ -99,6 +99,19 @@
   2. **4 大命令式反馈 Composable 体系收齐**：在 `useMessage()` 基础上新增 `useDialog()`（`fuckmp-ui/dialog/composable`）、`useNotification()`（`fuckmp-ui/notification/composable`）与 `useLoadingBar()`（`fuckmp-ui/loading-bar/composable`），全部走编译期静态内联与单调递增序号（`notifySeq` / `barSeq`）防竞态定时器回收。
   3. **真机零痛点高阶控件**：`NQrCode` 纯 TS 实现标准 ISO/IEC 18004 Byte 模式（Version 1–6 `GF(256)` Reed-Solomon 纠错）游程压缩单 `<image>` 矢量 SVG（零 `<canvas type="2d">` 异步竞态与层级穿透）；`NInputOtp` 采用单透明 `<input>` 驱动多格视觉单元（真机零软键盘反复弹跳）；`NVirtualList` 跨行节流视口切片（2,000 行仅挂载 ~11 个真实节点）；`NGradientText` 自动检测 Skyline 优雅降级实色（规避 Skyline 不支持 `background-clip: text` 导致透明隐形）。
 
+### Wave 7：对照官方 Naive UI `llms.txt` 全量多导出补齐、反向驱动编译器升级与本库 `llms.txt` 生成（已完成 · 新增 15 个子组件 + 第 5 个静态 Composable → 共 129 个组件）
+
+- **反向驱动 `fuckmp` 编译器与薄运行时增强**：
+  1. **组件级静态 `const slots = useSlots()` 原生插槽存在性降级**：在 `<script setup>`（`computed` 与方法体）及 `<template>` 条件中将静态 `slots.header`、`slots['header-extra']` 统一编译为 `fmpSlotPresence` 属性与 `observers.fmpSlotPresence` 自动重算，在零虚拟 DOM 前提下彻底消除 `NCard`、`NModal`、`NDrawer`、`NInput`、`NFormItem` 未传插槽时的空包裹 `<view>` 幽灵留白；对 VNode 调用 `slots.x()`、动态下标与页面级误用给出明确行号编译期诊断。
+  2. **`fmp-mode="inline"` 动态 `:class` 数组叠加合并、编译期 `$slots.<name>` 静态折叠与完整排版标签支持**：修复调用方与内联组件同时声明动态 `:class` 时的覆盖丢失问题（自动合并为 `[ownExpr, callerExpr]`），支持在内联模板中直接书写 `v-if="$slots.prefix"` 编译期折叠，并补齐 `h4..h6`、`ul`、`ol`、`li`、`hr`、`a`、`navigator` 标签白名单。
+  3. **`useId()` 跨目录确定性哈希**：剥离宿主机或临时构建目录绝对路径前缀，确保不同构建根目录产出完全一致的稳定 ID 前缀且零宿主机路径耦合。
+- **新增 15 个官方多导出子组件、第 5 个静态 Composable 与核心控件升级（总计 129 个组件 / 131 个展示路由 / 24 个零实例内联容器 / 5 个静态 Composable）**：
+  1. **五大命令式反馈收官**：新增 `fuckmp-ui/modal/composable` 静态 `useModal()`（`create`、`closeModal`、`destroyAll`），收齐 Naive UI Discrete / Composable 全部 5 条反馈通道。
+  2. **有状态声明式子组件（3）**：`NTabPane`（`tab-pane`，支持 `<NTabs><NTabPane>` 声明式注册与 `displayDirective: 'if' | 'show' | 'show:lazy'`）、`NDrawerContent`（`drawer-content`，标准三段式抽屉容器并联动 `closeDrawer`）、`NFormItemGi`（`form-item-gi`，`fmp-host-style-expr` 24 列栅格占宽 + 单实例表单项校验）。
+  3. **零实例 `Typography` 排版套件（12 个 `fmp-mode="inline"`）**：`NH1`..`NH6`（`prefix="bar"` 语义竖条与 `px` 绝对字号）、`NP`、`NA`（映射原生 `<navigator>`）、`NHr`、`NUl`、`NOl`、`NLi`。
+  4. **核心高频组件对齐升级**：`NConfigProvider` 支持 `themeOverrides.common` 与 `theme: null | { name: 'dark' }`；`NProgress` 新增纯 CSS `conic-gradient` 双引擎 `type="circle" | "dashboard"`；`NForm` + `NFormItem` 支持 `validator`、`type: 'email' | 'url'`、`len`、`whitespace`、`level: 'warning'` 与 `formItemRef.validate()`；`NInput` 支持 `showPasswordOn`、`rows`、`autosize`、`defaultValue`、`loading` 与 `defineExpose({ focus, blur, clear })`；`NSelect` 支持 `filterable` 即时搜索与 `maxTagCount` 多选折叠；`NCard` 支持 `segmented`、`hoverable` 与 `useSlots()` 空槽零留白。
+  5. **自动生成 `llms.txt` 与 `llms-full.txt`**：由 `scripts/generate.mjs` 从真实组件 AST 与五节 `README.md` 生成并纳入 `pnpm check:generated` 与 `tests/docs-completeness.test.ts` 反漂移门禁。
+
 ## 4. 每波次统一验收门禁
 
 每次合入新组件或编译器改动前，双仓必须全部通过以下检查：

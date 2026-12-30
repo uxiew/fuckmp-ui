@@ -13,16 +13,16 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--native">Native 组件</text>
-        <text class="showcase-badge">90 / 114</text>
+        <text class="showcase-badge">103 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">数据录入</text>
     <text class="demo-heading">Select 选择器</text>
     <view class="demo-card">
-      <text class="demo-section-title">单选、可清空与多选底部面板</text>
+      <text class="demo-section-title">单选、搜索过滤与多选折叠计数</text>
       <NSpace :vertical="true" :size="10">
         <NSelect v-model:value="engine" :options="engineOptions" placeholder="选择渲染引擎" clearable />
-        <NSelect v-model:value="modules" :options="moduleOptions" multiple clearable placeholder="选择启用的编译模块" />
+        <NSelect v-model:value="modules" :options="moduleOptions" multiple filterable :max-tag-count="2" clearable placeholder="搜索并选择编译模块" />
         <NSelect v-model:value="locked" :options="engineOptions" disabled />
       </NSpace>
       <text class="demo-result">引擎：{{ engine || '未选' }} · 模块：{{ modulesSummary }}</text>

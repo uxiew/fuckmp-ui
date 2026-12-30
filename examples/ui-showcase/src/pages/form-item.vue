@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--native">Native 组件</text>
-        <text class="showcase-badge">45 / 114</text>
+        <text class="showcase-badge">47 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">数据录入</text>
@@ -47,9 +47,9 @@
         <text class="showcase-pager__hint">‹ 上一组件</text>
         <text class="showcase-pager__name">Form 表单</text>
       </navigator>
-      <navigator class="showcase-pager__btn showcase-pager__btn--next" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/gi" open-type="redirectTo">
+      <navigator class="showcase-pager__btn showcase-pager__btn--next" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/form-item-gi" open-type="redirectTo">
         <text class="showcase-pager__hint">下一组件 ›</text>
-        <text class="showcase-pager__name">Gi 栅格项</text>
+        <text class="showcase-pager__name">FormItemGi 栅格表单项</text>
       </navigator>
     </view>
   </view>

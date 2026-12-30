@@ -13,26 +13,31 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--native">Native 组件</text>
-        <text class="showcase-badge">100 / 114</text>
+        <text class="showcase-badge">114 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">导航</text>
     <text class="demo-heading">Tabs 标签页</text>
     <view class="demo-card">
-      <text class="demo-section-title">平滑滑动指示条（line）</text>
-      <NTabs v-model:value="tab" :options="options">
-        <text v-if="tab === 'park'">PARKLIFE 内容</text>
-        <text v-else>ROCKLIFE 内容</text>
+      <text class="demo-section-title">声明式 NTabPane 与平滑滑动指示条（line）</text>
+      <NTabs v-model:value="tab">
+        <NTabPane name="park" tab="PARKLIFE">
+          <text>PARKLIFE 内容</text>
+        </NTabPane>
+        <NTabPane name="rock" tab="ROCKLIFE">
+          <text>ROCKLIFE 内容</text>
+        </NTabPane>
       </NTabs>
       <text class="demo-result">当前：{{ tab }}</text>
     </view>
     <view class="demo-card">
-      <text class="demo-section-title">胶囊分段滑块（segment）与卡片页签（card）</text>
+      <text class="demo-section-title">胶囊分段滑块（segment）与可增删卡片页签（card）</text>
       <NTabs v-model:value="segmentTab" type="segment" :options="segmentOptions">
         <text>当前环境：{{ segmentTab }}</text>
       </NTabs>
       <view style="margin-top: 14px">
-        <NTabs v-model:value="cardTab" type="card" size="small" :options="options">
+        <NTabs v-model:value="cardTab" type="card" size="small" closable addable :options="options"
+          @close="onCloseCardTab" @add="onAddCardTab">
           <text>卡片视图：{{ cardTab }}</text>
         </NTabs>
       </view>
@@ -61,18 +66,37 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import NTabPane from 'fuckmp-ui/tab-pane'
 import NTabs from 'fuckmp-ui/tabs'
 
 const tab = ref('park')
 const segmentTab = ref('webview')
 const cardTab = ref('park')
-const options = [{ name: 'park', tab: 'PARKLIFE' }, { name: 'rock', tab: 'ROCKLIFE' }]
+const options = ref([
+  { name: 'park', tab: 'PARKLIFE' },
+  { name: 'rock', tab: 'ROCKLIFE' }
+])
 const segmentOptions = [
   { name: 'webview', tab: 'WebView' },
   { name: 'skyline', tab: 'Skyline' },
   { name: 'wxs', tab: 'WXS' }
 ]
-const snippet = "<NTabs v-model:value=\"tab\" :options=\"options\">\n  <text v-if=\"tab === 'park'\">PARKLIFE 内容</text>\n  <text v-else>ROCKLIFE 内容</text>\n</NTabs>"
+
+function onCloseCardTab(target: string) {
+  if (options.value.length <= 1) return
+  options.value = options.value.filter(item => item.name !== target)
+  if (cardTab.value === target) {
+    cardTab.value = options.value[0]?.name ?? ''
+  }
+}
+
+function onAddCardTab() {
+  const idx = options.value.length + 1
+  const name = 'tab-' + idx
+  options.value = [...options.value, { name, tab: 'TAB ' + idx }]
+  cardTab.value = name
+}
+const snippet = "<NTabs v-model:value=\"tab\">\n  <NTabPane name=\"park\" tab=\"PARKLIFE\">\n    <text>PARKLIFE 内容</text>\n  </NTabPane>\n  <NTabPane name=\"rock\" tab=\"ROCKLIFE\">\n    <text>ROCKLIFE 内容</text>\n  </NTabPane>\n</NTabs>"
 function _fmpShowcaseBack() {
   const g = globalThis as unknown as {
     getCurrentPages?: () => unknown[]

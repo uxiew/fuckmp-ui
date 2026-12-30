@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--native">Native 组件</text>
-        <text class="showcase-badge">111 / 114</text>
+        <text class="showcase-badge">125 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">表单 · 底部抽屉与零递归扁平树检索</text>
@@ -36,9 +36,9 @@
         <text class="showcase-pager__hint">‹ 上一组件</text>
         <text class="showcase-pager__name">Tree 树形控件</text>
       </navigator>
-      <navigator class="showcase-pager__btn showcase-pager__btn--next" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/upload" open-type="redirectTo">
+      <navigator class="showcase-pager__btn showcase-pager__btn--next" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/ul" open-type="redirectTo">
         <text class="showcase-pager__hint">下一组件 ›</text>
-        <text class="showcase-pager__name">Upload 文件上传</text>
+        <text class="showcase-pager__name">Ul 无序列表</text>
       </navigator>
     </view>
   </view>

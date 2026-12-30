@@ -1,33 +1,34 @@
 # NModal
 
-基于微信原生 `<page-container>` 构建的受控模态框组件，无需浏览器 `Teleport` 即可原生获得层级置顶、物理返回手势拦截与双引擎弹层渲染，覆盖 Naive UI `dialog` 与 `card` 两大预设。
+基于微信原生 `<page-container>` 构建的受控模态框组件与 `useModal()` 编译期静态组合式函数，覆盖 Naive UI `dialog` 与 `card` 两大预设。
 
 ## 导入
 
 ```ts
 import NModal from 'fuckmp-ui/modal'
-import type { ModalPosition, ModalPreset, ModalProps, ModalType } from 'fuckmp-ui/modal/types'
+import { useModal } from 'fuckmp-ui/modal/composable'
+import type { ModalOpenOptions, ModalPosition, ModalPreset, ModalProps, ModalType } from 'fuckmp-ui/modal/types'
 ```
 
 ## 说明与视觉动效
 
-- 支持 `preset="dialog"`（带语义状态圆章图标与确认/取消操作按钮的对话框）和 `preset="card"`（内容卡片弹窗），语义配色、边框与按钮主色对齐 Naive UI。
-- **`fadeInScaleUp` 缩放淡入动效**：外层 `<page-container :duration="240">` 驱动半透明遮罩渐变（底部/顶部/右侧模式同步驱动原生抽屉滑入）；当 `position="center"` 时，中心面板执行 `@keyframes fmp-ui-modal-zoom-in`（`scale(0.92) -> scale(1)`，`opacity 0 -> 1`，`.22s var(--fmp-ui-bezier-ease-out)`），还原 Naive UI 模态框标志性的轻盈弹性入场。
-- **异步防重加载态**：开启 `loading` 时确认按钮内置 Skyline 安全双圆裁剪白环旋转动画，并自动阻断重复点击。
+- 支持 `preset="dialog"`（带语义状态圆章图标与确认/取消按钮）与 `preset="card"`（内容卡片弹窗），并通过 `useSlots()` 编译期静态插槽检测自动消除未传 `#footer` / `#action` / `positiveText` 时的空余边距。
+- **`useModal()` 编译期静态展开**：对标 Naive UI `useModal().create(options)` 与 `destroyAll()`，在页面或组件 `<script setup>` 顶层调用后由 `fuckmp` 静态展开并绑定页面 `<NModal>` 宿主，零额外运行时实例。
+- **`fadeInScaleUp` 缩放淡入与加载态**：`position="center"` 时面板执行 `@keyframes fmp-ui-modal-zoom-in` 弹性入场；`loading` 开启时主按钮内置 Skyline 安全双圆裁剪旋转环。
 
 ## Props 与 v-model
 
 - `v-model:show`（`boolean`，默认 `false`）：受控控制模态框显隐。
 - `preset?: 'dialog' | 'card'`（默认 `'dialog'`）：模态框预设布局形态。
-- `type?: 'default' | 'info' | 'success' | 'warning' | 'error'`（默认 `'default'`）：对话框标题左侧的状态圆章语义（`'default'` 不渲染状态图标，其余四类渲染对应色彩圆章）。
+- `type?: 'default' | 'info' | 'success' | 'warning' | 'error'`（默认 `'default'`）：状态圆章与主按钮色调。
 - `title?: string`（默认 `''`）：模态框标题。
-- `content?: string`（默认 `''`）：模态框纯文本正文（也可使用默认插槽传入富布局）。
-- `closable?: boolean`（默认 `true`）：是否展示头部右上角关闭按钮。
+- `content?: string`（默认 `''`）：模态框纯文本正文。
+- `closable?: boolean`（默认 `true`）：是否展示右上角关闭按钮。
 - `maskClosable?: boolean`（默认 `true`）：点击遮罩区域是否关闭模态框。
-- `bordered?: boolean`（默认 `false`）：是否为面板、头部分割线与操作栏显示 `1px` 边框线。
-- `loading?: boolean`（默认 `false`）：确认按钮加载中状态（展示旋转环并拦截确认点击）。
-- `positiveText?: string`（默认 `''`）：主确认按钮文本（传非空字符串时自动渲染主色确认按钮）。
-- `negativeText?: string`（默认 `''`）：次取消按钮文本（传非空字符串时自动渲染描边取消按钮）。
+- `bordered?: boolean`（默认 `false`）：是否显示 `1px` 边框线。
+- `loading?: boolean`（默认 `false`）：确认按钮加载中状态。
+- `positiveText?: string`（默认 `''`）：主确认按钮文本。
+- `negativeText?: string`（默认 `''`）：次取消按钮文本。
 - `position?: 'center' | 'bottom' | 'top' | 'right'`（默认 `'center'`）：弹层停靠位置。
 - `round?: boolean`（默认 `true`）：边缘停靠模式下是否启用原生圆角面板。
 
@@ -41,7 +42,7 @@ import type { ModalPosition, ModalPreset, ModalProps, ModalType } from 'fuckmp-u
 - 默认插槽：自定义弹窗主体内容。
 - 插槽 `#header`：自定义头部标题区内容。
 - 插槽 `#footer`：位于正文下方、操作按钮区上方的页脚附加区。
-- 插槽 `#action`：自定义底部按钮操作区（覆盖默认 `positiveText` / `negativeText` 按钮组）。
+- 插槽 `#action`：自定义底部按钮操作区。
 
 ## 小程序适配与未支持 Web 属性
 

@@ -13,21 +13,21 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--native">Native 组件</text>
-        <text class="showcase-badge">17 / 114</text>
+        <text class="showcase-badge">18 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">数据展示</text>
     <text class="demo-heading">Card 卡片</text>
     <view class="demo-card">
-      <text class="demo-section-title">基础与插槽</text>
-      <NCard title="Card">
+      <text class="demo-section-title">分段边线（segmented）与具名插槽按需挂载</text>
+      <NCard title="Card" segmented hoverable>
         <template #header-extra><text>更多</text></template>
         Card Content
         <template #footer><text>页脚</text></template>
       </NCard>
     </view>
     <view class="demo-card">
-      <text class="demo-section-title">无边框与嵌入</text>
+      <text class="demo-section-title">无边框与嵌入（未传 footer/action 零幽灵留白）</text>
       <NCard title="Borderless" :bordered="false">Card Content</NCard>
       <NCard title="Embedded" embedded :bordered="false">Tonight I am a rock n roll star</NCard>
     </view>
@@ -55,7 +55,7 @@
 
 <script setup lang="ts">
 import NCard from 'fuckmp-ui/card'
-const snippet = "<NCard title=\"Card\">\n  <template #header-extra><text>更多</text></template>\n  Card Content\n  <template #footer><text>页脚</text></template>\n</NCard>"
+const snippet = "<NCard title=\"Card\" segmented hoverable>\n  <template #header-extra><text>更多</text></template>\n  Card Content\n  <template #footer><text>页脚</text></template>\n</NCard>"
 function _fmpShowcaseBack() {
   const g = globalThis as unknown as {
     getCurrentPages?: () => unknown[]

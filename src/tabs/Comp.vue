@@ -4,8 +4,9 @@
     'fmp-ui-tabs--' + mergedSize
   ]">
     <view ref="nav" class="fmp-ui-tabs__nav" :style="navStyle">
+      <view v-if="slots.prefix" class="fmp-ui-tabs__prefix"><slot name="prefix" /></view>
       <view v-if="trackReady && mergedType === 'segment'" class="fmp-ui-tabs__capsule" :style="trackStyle" />
-      <view v-for="item in props.options" :key="item.name" ref="tabs" class="fmp-ui-tabs__tab"
+      <view v-for="item in mergedTabs" :key="item.name" ref="tabs" class="fmp-ui-tabs__tab"
         :class="{
           'fmp-ui-tabs__tab--active': value === item.name,
           'fmp-ui-tabs__tab--disabled': !!item.disabled,
@@ -13,9 +14,18 @@
         }"
         @tap="select(item.name)">
         <text class="fmp-ui-tabs__label">{{ item.tab }}</text>
+        <view v-if="item.closable && mergedType === 'card'" class="fmp-ui-tabs__close"
+          hover-class="fmp-ui-tabs__close--pressed" @tap.stop="closeTab(item.name)">
+          <text class="fmp-ui-tabs__close-text">×</text>
+        </view>
         <view v-if="!trackReady && (mergedType === 'line' || mergedType === 'bar') && value === item.name"
           class="fmp-ui-tabs__bar" />
       </view>
+      <view v-if="props.addable && mergedType === 'card'" class="fmp-ui-tabs__tab fmp-ui-tabs__add"
+        hover-class="fmp-ui-tabs__close--pressed" @tap="addTab">
+        <text class="fmp-ui-tabs__add-text">＋</text>
+      </view>
+      <view v-if="slots.suffix" class="fmp-ui-tabs__suffix"><slot name="suffix" /></view>
       <view v-if="trackReady && (mergedType === 'line' || mergedType === 'bar')"
         class="fmp-ui-tabs__bar-track" :style="trackStyle" />
     </view>
@@ -29,8 +39,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
-import type { TabsProps, TabsSize, TabsType } from './types'
+import { computed, nextTick, onMounted, provide, ref, toRef, useSlots, useTemplateRef, watch } from 'vue'
+import type { RegisteredTabPane, TabsProps, TabsSize, TabsType } from './types'
 
 interface NativeNodeQuery {
   boundingClientRect: (cb: (rect: { left?: number; width?: number } | null) => void) => {
@@ -46,16 +56,25 @@ defineOptions({ name: 'NTabs' })
 
 const props = withDefaults(defineProps<TabsProps>(), {
   options: () => [],
+  defaultValue: '',
   type: 'line',
   size: 'medium',
-  animated: true
+  animated: true,
+  closable: false,
+  addable: false
 })
 const value = defineModel<string>('value', { default: '' })
-const emit = defineEmits<{ change: [name: string] }>()
+const emit = defineEmits<{
+  change: [name: string]
+  close: [name: string]
+  add: []
+}>()
+const slots = useSlots()
 
 const navRef = useTemplateRef<NativeElementHandle>('nav')
 const tabRefs = useTemplateRef<NativeElementHandle[]>('tabs')
 
+const registeredPanes = ref<RegisteredTabPane[]>([])
 const trackLeft = ref(0)
 const trackWidth = ref(0)
 const trackReady = ref(false)
@@ -63,6 +82,23 @@ const panePhase = ref(0)
 
 const mergedType = computed<TabsType>(() => props.type || 'line')
 const mergedSize = computed<TabsSize>(() => props.size || 'medium')
+
+const mergedTabs = computed(() => {
+  if (registeredPanes.value.length > 0) {
+    return registeredPanes.value.map(pane => ({
+      name: pane.name,
+      tab: pane.tab || pane.name,
+      disabled: Boolean(pane.disabled),
+      closable: Boolean(pane.closable || props.closable)
+    }))
+  }
+  return (props.options ?? []).map(opt => ({
+    name: opt.name,
+    tab: opt.tab,
+    disabled: Boolean(opt.disabled),
+    closable: Boolean(opt.closable || props.closable)
+  }))
+})
 
 const navStyle = computed(() =>
   props.justifyContent && mergedType.value !== 'segment'
@@ -74,8 +110,32 @@ const trackStyle = computed(() =>
   `width: ${trackWidth.value}px; transform: translateX(${trackLeft.value}px);`
 )
 
+function registerPane(pane: RegisteredTabPane) {
+  const next = registeredPanes.value.slice()
+  const idx = next.findIndex(item => item.id === pane.id)
+  if (idx >= 0) next.splice(idx, 1, pane)
+  else next.push(pane)
+  registeredPanes.value = next
+  if (!value.value) {
+    value.value = props.defaultValue || next[0]?.name || ''
+  }
+}
+
+function updatePane(pane: RegisteredTabPane) {
+  const next = registeredPanes.value.slice()
+  const idx = next.findIndex(item => item.id === pane.id)
+  if (idx >= 0) {
+    next.splice(idx, 1, pane)
+    registeredPanes.value = next
+  }
+}
+
+function unregisterPane(id: string) {
+  registeredPanes.value = registeredPanes.value.filter(item => item.id !== id)
+}
+
 function measureActiveTrack() {
-  const list = props.options ?? []
+  const list = mergedTabs.value
   const idx = list.findIndex(item => item.name === value.value)
   if (idx < 0) return
   const navHandle = navRef.value
@@ -105,12 +165,25 @@ function measureActiveTrack() {
     .exec()
 }
 
+watch(
+  () => props.defaultValue,
+  nextDefault => {
+    if (!value.value && nextDefault) {
+      value.value = nextDefault
+    }
+  },
+  { immediate: true }
+)
+
 onMounted(() => {
+  if (!value.value && mergedTabs.value.length > 0) {
+    value.value = props.defaultValue || mergedTabs.value[0]!.name
+  }
   measureActiveTrack()
 })
 
 watch(
-  () => [value.value, props.type, props.size, (props.options ?? []).length],
+  () => [value.value, props.type, props.size, mergedTabs.value.length],
   () => {
     nextTick(() => {
       measureActiveTrack()
@@ -119,7 +192,7 @@ watch(
 )
 
 function select(name: string) {
-  const matched = (props.options ?? []).find(item => item.name === name)
+  const matched = mergedTabs.value.find(item => item.name === name)
   if (matched?.disabled) return
   if (value.value === name) return
   value.value = name
@@ -128,6 +201,23 @@ function select(name: string) {
   }
   emit('change', name)
 }
+
+function closeTab(name: string) {
+  emit('close', name)
+}
+
+function addTab() {
+  emit('add')
+}
+
+provide('fmp-ui-tabs', {
+  activeValue: value,
+  animated: toRef(props, 'animated', true),
+  panePhase,
+  registerPane,
+  updatePane,
+  unregisterPane
+})
 </script>
 
 <style scoped fmp-css-vars="preserve">
@@ -140,17 +230,21 @@ function select(name: string) {
   align-items: center;
   box-sizing: border-box;
   column-gap: 28px;
-  border-bottom: 1px solid rgb(239, 239, 245);
+  border-bottom: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
 }
 .fmp-ui-tabs--small .fmp-ui-tabs__nav { column-gap: 20px; }
 .fmp-ui-tabs--large .fmp-ui-tabs__nav { column-gap: 36px; }
+.fmp-ui-tabs__prefix { margin-right: 4px; font-size: 13px; }
+.fmp-ui-tabs__suffix { margin-left: auto; font-size: 13px; }
 
 .fmp-ui-tabs__tab {
   position: relative;
   z-index: 1;
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
+  column-gap: 6px;
   box-sizing: border-box;
   padding: 10px 0;
   transition:
@@ -163,7 +257,7 @@ function select(name: string) {
 
 .fmp-ui-tabs__label {
   font-size: 14px;
-  color: rgb(31, 34, 37);
+  color: var(--fmp-ui-text-color, rgb(31, 34, 37));
   transition: color 0.22s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-tabs--small .fmp-ui-tabs__label { font-size: 13px; }
@@ -175,7 +269,20 @@ function select(name: string) {
 }
 .fmp-ui-tabs__tab--disabled { opacity: 0.4; }
 
-/* line / bar 静态回退指示条与实测平滑滑动指示条 */
+.fmp-ui-tabs__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  color: rgb(118, 124, 130);
+}
+.fmp-ui-tabs__close--pressed { background: rgba(46, 51, 56, 0.08); }
+.fmp-ui-tabs__close-text { font-size: 13px; line-height: 1; }
+.fmp-ui-tabs__add { padding: 8px 12px; }
+.fmp-ui-tabs__add-text { font-size: 14px; color: rgb(118, 124, 130); line-height: 1; }
+
 .fmp-ui-tabs__bar {
   position: absolute;
   left: 0;
@@ -197,7 +304,6 @@ function select(name: string) {
     width 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 
-/* segment 胶囊分段器样式与白色滑块 */
 .fmp-ui-tabs--segment .fmp-ui-tabs__nav {
   column-gap: 0;
   padding: 3px;
@@ -232,14 +338,13 @@ function select(name: string) {
     width 0.28s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 
-/* card 卡片页签样式 */
 .fmp-ui-tabs--card .fmp-ui-tabs__nav {
   column-gap: 4px;
 }
 .fmp-ui-tabs--card .fmp-ui-tabs__tab {
-  padding: 8px 16px;
+  padding: 8px 14px;
   margin-bottom: -1px;
-  border: 1px solid rgb(239, 239, 245);
+  border: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
   border-radius: 3px 3px 0 0;
   background: rgb(250, 250, 252);
 }

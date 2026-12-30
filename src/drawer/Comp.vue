@@ -1,24 +1,29 @@
 <template fmp-mode="native">
-  <page-container :show="show" :duration="260" :position="containerPosition" :round="props.round" :overlay="true"
+  <page-container :show="show" :duration="260" :position="containerPosition" :round="props.round" :overlay="props.showMask"
     :close-on-slide-down="false" custom-style="background: transparent;"
     @clickoverlay="onMaskTap" @afterleave="onAfterLeave">
     <view class="fmp-ui-drawer-shell" :class="'fmp-ui-drawer-shell--' + props.placement" @tap="onMaskTap">
       <view class="fmp-ui-drawer" :class="'fmp-ui-drawer--' + props.placement" :style="panelStyle" @tap.stop="noop">
-        <view class="fmp-ui-drawer__header">
-          <view class="fmp-ui-drawer__title-wrap">
-            <text v-if="props.title" class="fmp-ui-drawer__title">{{ props.title }}</text>
-            <slot v-else name="header" />
+        <template v-if="hasBuiltinChrome">
+          <view v-if="hasOwnHeader" class="fmp-ui-drawer__header">
+            <view class="fmp-ui-drawer__title-wrap">
+              <text v-if="props.title" class="fmp-ui-drawer__title">{{ props.title }}</text>
+              <slot v-else name="header" />
+            </view>
+            <button v-if="props.closable" class="fmp-ui-drawer__close" hover-class="fmp-ui-drawer__close--pressed"
+              aria-label="关闭抽屉" @tap.stop="closeDrawer">
+              <text class="fmp-ui-drawer__close-icon">×</text>
+            </button>
           </view>
-          <button v-if="props.closable" class="fmp-ui-drawer__close" hover-class="fmp-ui-drawer__close--pressed"
-            aria-label="关闭抽屉" @tap.stop="closeDrawer">
-            <text class="fmp-ui-drawer__close-icon">×</text>
-          </button>
-        </view>
-        <scroll-view scroll-y class="fmp-ui-drawer__body">
+          <scroll-view scroll-y class="fmp-ui-drawer__body">
+            <slot />
+          </scroll-view>
+          <view v-if="slots.footer" class="fmp-ui-drawer__footer">
+            <slot name="footer" />
+          </view>
+        </template>
+        <view v-else class="fmp-ui-drawer__raw">
           <slot />
-        </scroll-view>
-        <view class="fmp-ui-drawer__footer">
-          <slot name="footer" />
         </view>
       </view>
     </view>
@@ -26,23 +31,30 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import type { DrawerProps } from './types'
+import { computed, provide, useSlots } from 'vue'
+import type { DrawerContext, DrawerProps } from './types'
 
 defineOptions({ name: 'NDrawer' })
 
 const props = withDefaults(defineProps<DrawerProps>(), {
   placement: 'right',
   title: '',
-  width: 280,
-  height: 280,
+  width: 0,
+  defaultWidth: 280,
+  height: 0,
+  defaultHeight: 280,
   closable: true,
   maskClosable: true,
+  showMask: true,
   round: false
 })
 
 const show = defineModel<boolean>('show', { default: false })
 const emit = defineEmits<{ close: []; maskClick: []; afterLeave: [] }>()
+const slots = useSlots()
+
+const hasOwnHeader = computed(() => Boolean(props.title || slots.header))
+const hasBuiltinChrome = computed(() => Boolean(props.title || slots.header || slots.footer))
 
 const containerPosition = computed(() =>
   props.placement === 'left' ? 'center' : props.placement
@@ -50,10 +62,12 @@ const containerPosition = computed(() =>
 
 const panelStyle = computed(() => {
   if (props.placement === 'left' || props.placement === 'right') {
-    const w = typeof props.width === 'number' ? props.width + 'px' : props.width
+    const rawW = props.width !== 0 && props.width !== '' ? props.width : props.defaultWidth
+    const w = typeof rawW === 'number' ? rawW + 'px' : rawW
     return 'width: ' + w + '; height: 100vh;'
   }
-  const h = typeof props.height === 'number' ? props.height + 'px' : props.height
+  const rawH = props.height !== 0 && props.height !== '' ? props.height : props.defaultHeight
+  const h = typeof rawH === 'number' ? rawH + 'px' : rawH
   return 'width: 100%; height: ' + h + ';'
 })
 
@@ -74,6 +88,10 @@ function onMaskTap() {
 function onAfterLeave() {
   emit('afterLeave')
 }
+
+provide<DrawerContext>('fmp-ui-drawer', {
+  closeDrawer
+})
 </script>
 
 <style scoped fmp-css-vars="preserve">
@@ -121,6 +139,14 @@ function onAfterLeave() {
   from { transform: translateX(-100%); }
   to { transform: translateX(0); }
 }
+.fmp-ui-drawer__raw {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
 .fmp-ui-drawer__header {
   display: flex;
   flex-direction: row;
@@ -135,7 +161,7 @@ function onAfterLeave() {
 .fmp-ui-drawer__title {
   font-size: 16px;
   font-weight: 600;
-  color: rgb(31, 34, 37);
+  color: var(--fmp-ui-text-color, rgb(31, 34, 37));
 }
 .fmp-ui-drawer__close {
   display: flex;
@@ -164,6 +190,7 @@ function onAfterLeave() {
   line-height: 1.6;
 }
 .fmp-ui-drawer__footer {
-  padding: 0 16px 16px;
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
 }
 </style>

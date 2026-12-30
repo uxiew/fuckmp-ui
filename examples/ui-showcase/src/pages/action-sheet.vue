@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--native">Native 组件</text>
-        <text class="showcase-badge">1 / 114</text>
+        <text class="showcase-badge">2 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">反馈</text>
@@ -37,10 +37,10 @@
       <text class="demo-code" user-select>{{ snippet }}</text>
     </view>
     <view class="showcase-pager">
-      <view class="showcase-pager__btn showcase-pager__btn--disabled">
+      <navigator class="showcase-pager__btn" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/a" open-type="redirectTo">
         <text class="showcase-pager__hint">‹ 上一组件</text>
-        <text class="showcase-pager__name showcase-pager__name--muted">已是首项</text>
-      </view>
+        <text class="showcase-pager__name">A 路由链接</text>
+      </navigator>
       <navigator class="showcase-pager__btn showcase-pager__btn--next" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/affix" open-type="redirectTo">
         <text class="showcase-pager__hint">下一组件 ›</text>
         <text class="showcase-pager__name">Affix 固钉</text>

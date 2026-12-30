@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--comp">Native · Composable</text>
-        <text class="showcase-badge">72 / 114</text>
+        <text class="showcase-badge">83 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">反馈</text>

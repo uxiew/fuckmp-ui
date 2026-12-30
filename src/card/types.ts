@@ -6,4 +6,6 @@ export interface CardProps {
   bordered?: boolean
   embedded?: boolean
   closable?: boolean
+  segmented?: boolean
+  hoverable?: boolean
 }

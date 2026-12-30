@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--native">Native 组件</text>
-        <text class="showcase-badge">36 / 114</text>
+        <text class="showcase-badge">38 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">导航 · 分组与危险操作浮层菜单</text>
@@ -34,9 +34,9 @@
       <text class="demo-code" user-select>{{ snippet }}</text>
     </view>
     <view class="showcase-pager">
-      <navigator class="showcase-pager__btn" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/drawer" open-type="redirectTo">
+      <navigator class="showcase-pager__btn" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/drawer-content" open-type="redirectTo">
         <text class="showcase-pager__hint">‹ 上一组件</text>
-        <text class="showcase-pager__name">Drawer 抽屉</text>
+        <text class="showcase-pager__name">DrawerContent 抽屉内容</text>
       </navigator>
       <navigator class="showcase-pager__btn showcase-pager__btn--next" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/dynamic-input" open-type="redirectTo">
         <text class="showcase-pager__hint">下一组件 ›</text>

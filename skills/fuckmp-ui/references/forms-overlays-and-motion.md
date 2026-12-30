@@ -3,7 +3,7 @@
 ## 目录
 
 - [表单校验标准配方（NForm + useTemplateRef）](#表单校验标准配方nform--usetemplateref)
-- [四大命令式静态反馈（useMessage / useDialog / useNotification / useLoadingBar）](#四大命令式静态反馈usemessage--usedialog--usenotification--useloadingbar)
+- [五大命令式静态反馈（useMessage / useDialog / useNotification / useLoadingBar / useModal）](#五大命令式静态反馈usemessage--usedialog--usenotification--useloadingbar--usemodal)
 - [千行虚拟列表、矢量二维码与零弹跳验证码](#千行虚拟列表矢量二维码与零弹跳验证码)
 - [零实例栅格与主题定制（NConfigProvider + NGrid + NGi）](#零实例栅格与主题定制nconfigprovider--ngrid--ngi)
 - [树形、表格与月历组合配方](#树形表格与月历组合配方)
@@ -56,7 +56,7 @@ async function submit() {
 </script>
 ```
 
-## 四大命令式静态反馈（useMessage / useDialog / useNotification / useLoadingBar）
+## 五大命令式静态反馈（useMessage / useDialog / useNotification / useLoadingBar / useModal）
 
 小程序无全局 `document.body` 动态挂载，通过在页面模板放置受控反馈宿主并解构绑定编译期静态展开的组合式函数，获得与 Naive UI 一致的零运行时实例开销调用体验：
 

@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--native">Native 组件</text>
-        <text class="showcase-badge">32 / 114</text>
+        <text class="showcase-badge">33 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">数据展示 · 键值单元格跨列</text>

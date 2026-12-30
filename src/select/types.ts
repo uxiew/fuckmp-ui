@@ -11,10 +11,14 @@ export interface SelectOption {
 
 export interface SelectProps {
   options?: SelectOption[]
+  defaultValue?: SelectModelValue
   placeholder?: string
   disabled?: boolean
   clearable?: boolean
   multiple?: boolean
+  filterable?: boolean
+  maxTagCount?: number
+  emptyText?: string
   size?: SelectSize
   status?: SelectStatus
   title?: string

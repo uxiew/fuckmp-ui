@@ -1,10 +1,16 @@
 import type {
+  FormFieldCheckOutcome,
   FormItemRule,
   FormLabelAlign,
   FormLabelPlacement,
   FormSize,
   FormValidationStatus
 } from '../form/types'
+
+export interface FormItemInst {
+  validate: (trigger?: string) => Promise<FormFieldCheckOutcome>
+  restoreValidation: () => void
+}
 
 export interface FormItemContext {
   disabled: { value: boolean }

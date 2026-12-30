@@ -14,7 +14,7 @@
 - `Demo.vue` 和 `demo.json`：可运行示例、标题和分类（`basic`、`layout`、`form`、`display`、`feedback` 或 `navigation`）。在真实示例元素上标记一次 `data-demo-source`，生成器从该元素提取代码片段，不另写字符串。示例通过公开包名导入组件；组件标签采用 `N` 加目录名的 PascalCase（如 `checkbox-group` 对应 `NCheckboxGroup`）。
 - `output.snap`：原生 WXML、WXSS、JSON 和相关 JS 契约，由 `tests/native-output.test.ts` 验证。使用 `pnpm test -- --update` 更新并审查快照。
 
-新增或修改组件示例后运行 `pnpm generate` 自动同步 `package.json` 的 `exports` 表以及 `examples/ui-showcase/` 页面与标题；提交前通过 `pnpm check:generated` 检查生成物一致性。
+新增或修改组件示例后运行 `pnpm generate` 自动同步 `package.json` 的 `exports` 表、`llms.txt` / `llms-full.txt` 以及 `examples/ui-showcase/` 页面与标题；提交前通过 `pnpm check:generated` 检查生成物一致性。
 
 以 `fmp-ui-<name>` 命名根类，使用 `--` 和 `__` 区分状态和内部节点。用 `<style scoped fmp-css-vars="preserve">` 保留运行时 CSS 变量及其默认值，例如 `var(--fmp-ui-primary-color, #18a058)`。默认浅色对齐 Naive UI：主色 `#18a058`、信息 `#2080f0`、警告 `#f0a020`、错误 `#d03050`、圆角 `3px`、中号控件高度 `34px`、正文字号 `14px`。自定义属性须对使用处可见；不能假定页面样式自动穿透隔离组件。
 
@@ -22,7 +22,7 @@ CSS 中的 `px` 默认原样保留，表示逻辑像素，不是单个物理像�
 
 ## 原生优先
 
-- **内联：** 例如 `NSpace`、`NFlex`、`NGrid`/`NGi`、`NLayout` 系列、`NButtonGroup`、`NInputGroup` 系列与 `NBlockquote`（共 12 个无状态容器）。仅依赖 props、可编译的模板和 scoped WXSS 时使用 `fmp-mode="inline"`。不产生原生组件注册或额外 JS；不能内联的调用会在编译期报错，而不是偷偷引入运行时。
+- **内联：** 例如 `NSpace`、`NFlex`、`NGrid`/`NGi`、`NLayout` 系列、`NButtonGroup`、`NInputGroup` 系列与 `NBlockquote`与 `NH1`..`NH6`、`NP`、`NA`、`NHr`、`NUl`、`NOl`、`NLi`（共 24 个无状态容器）。仅依赖 props、可编译的模板和 scoped WXSS 时使用 `fmp-mode="inline"`。不产生原生组件注册或额外 JS；不能内联的调用会在编译期报错，而不是偷偷引入运行时。
 - **原生组件：** 有事件、自有状态、`defineModel` 或 `provide/inject` 时使用 `fmp-mode="native"`。用 `v-model:value` 等命名模型；组件本身不引入 Vue 渲染器。声明为 Boolean 的小程序组件属性（如 `disabled`）可使用简写。
 - **WXSS：** 不写 `*` 选择器；使用类定位直接子项。包内字体和背景图应通过相对 `url()` 引用，编译器会内联成 data URI；超过 64 KiB 会告警。WXML 图片及 WXS 模块继续复制到产物。避免在多个页面重复内联大资源。
 - **WXML / WXS：** 不在 WXML 插值中生成 `&quot;` 或反斜杠转义，不依赖 WXS 字符串中的反斜杠转义。让编译器处理含引号或实体的静态值；不要手写不受支持的表达式或 `for…in`。
@@ -40,9 +40,9 @@ pnpm test
 pnpm build:showcase
 ```
 
-展示页（`examples/ui-showcase`，共 116 个路由）提供品牌概览卡片、WXS 实时关键字搜索与 8 大分类筛选胶囊、感知页面栈深度的子页统一顶栏（`‹ 返回` / `目录` / 编译模式徽标 / 序号）、代码片段一键复制以及底部 `redirectTo` `上一组件 / 下一组件` 快速切换（避免突破微信 10 层页面栈上限并完整保留首页筛选与滚动位置），所有页面只从公开的 `fuckmp-ui/*` 子路径导入组件。`pnpm build:showcase` 使用游客 AppID 构建 `examples/ui-showcase/dist`。
+展示页（`examples/ui-showcase`，共 131 个路由）提供品牌概览卡片、WXS 实时关键字搜索与 8 大分类筛选胶囊、感知页面栈深度的子页统一顶栏（`‹ 返回` / `目录` / 编译模式徽标 / 序号）、代码片段一键复制以及底部 `redirectTo` `上一组件 / 下一组件` 快速切换（避免突破微信 10 层页面栈上限并完整保留首页筛选与滚动位置），所有页面只从公开的 `fuckmp-ui/*` 子路径导入组件。`pnpm build:showcase` 使用游客 AppID 构建 `examples/ui-showcase/dist`。
 
-联调与验收优先使用微信开发者工具 2.x 官方内置 `wechatide` CLI（配合 `wechatide-skill` 与 `miniprogram-dev` 技能），也可通过环境变量注入测试号一键执行端到端回归套件（覆盖 `wcc`/`wcsc` 静态检查、WebView 全量 116 路由与搜索／分类／进退栈交互以及 Skyline + `glass-easel` 引擎验证）：
+联调与验收优先使用微信开发者工具 2.x 官方内置 `wechatide` CLI（配合 `wechatide-skill` 与 `miniprogram-dev` 技能），也可通过环境变量注入测试号一键执行端到端回归套件（覆盖 `wcc`/`wcsc` 静态检查、WebView 全量 131 路由与搜索／分类／进退栈交互以及 Skyline + `glass-easel` 引擎验证）：
 
 ```sh
 FUCKMP_UI_DEVTOOLS_E2E=1 FUCKMP_UI_DEVTOOLS_APPID=<测试号AppID> pnpm test:devtools

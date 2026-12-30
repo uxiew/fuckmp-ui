@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--native">Native 组件</text>
-        <text class="showcase-badge">99 / 114</text>
+        <text class="showcase-badge">113 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">数据展示 · 轻量斑马纹与全网格线静态表</text>
@@ -38,9 +38,9 @@
       <text class="demo-code" user-select>{{ snippet }}</text>
     </view>
     <view class="showcase-pager">
-      <navigator class="showcase-pager__btn" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/switch" open-type="redirectTo">
+      <navigator class="showcase-pager__btn" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/tab-pane" open-type="redirectTo">
         <text class="showcase-pager__hint">‹ 上一组件</text>
-        <text class="showcase-pager__name">Switch 开关</text>
+        <text class="showcase-pager__name">TabPane 标签面板</text>
       </navigator>
       <navigator class="showcase-pager__btn showcase-pager__btn--next" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/tabs" open-type="redirectTo">
         <text class="showcase-pager__hint">下一组件 ›</text>

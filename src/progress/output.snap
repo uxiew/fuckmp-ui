@@ -101,12 +101,11 @@ function styles(value, encoded) {
   for (var i = 0; i < names.length; i++) out += declaration(names[i], values[i]);
   return out;
 }
-module.exports = { classes: classes, styles: styles };
+module.exports = { styles: styles, classes: classes };
 </wxs>
-<view class="{{'fmp-ui-progress' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-progress--' + status)], [2, [['fmp-ui-progress--processing', processing]]]]], true))}} fmp-scope-SCOPE"><view class="fmp-ui-progress__rail fmp-scope-SCOPE" style="{{fmpBindings.styles([2, [['height', effectiveHeight + 'px'], ['borderRadius', effectiveHeight / 2 + 'px']]], true)}}"><view class="fmp-ui-progress__fill fmp-scope-SCOPE" style="{{fmpBindings.styles([2, [['width', clamped + '%'], ['borderRadius', effectiveHeight / 2 + 'px']]], true)}}"><view wx:if="{{processing && clamped > 0}}" class="fmp-ui-progress__sweep fmp-scope-SCOPE"></view><text wx:if="{{showIndicator && indicatorPlacement === 'inside'}}" class="fmp-ui-progress__inside-text fmp-scope-SCOPE">{{clamped}}% </text></view></view><text wx:if="{{showIndicator && indicatorPlacement !== 'inside'}}" class="fmp-ui-progress__text fmp-scope-SCOPE">{{clamped}}% </text></view>
+<view wx:if="{{type === 'circle' || type === 'dashboard'}}" class="fmp-ui-progress-ring fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (ringOuterStyle)], true)}}"><view class="fmp-ui-progress-ring__inner fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (ringInnerStyle)], true)}}"><slot wx:if="{{fmpSlotPresence.s_64656661756c74}}"></slot><text wx:elif="{{showIndicator}}" class="fmp-ui-progress-ring__text fmp-scope-SCOPE">{{clamped}}{{unit}}</text></view></view><view wx:else class="{{'fmp-ui-progress' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-progress--' + status)], [2, [['fmp-ui-progress--processing', processing]]]]], true))}} fmp-scope-SCOPE"><view class="fmp-ui-progress__rail fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (lineRailStyle)], true)}}"><view class="fmp-ui-progress__fill fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (lineFillStyle)], true)}}"><view wx:if="{{processing && clamped > 0}}" class="fmp-ui-progress__sweep fmp-scope-SCOPE"></view><text wx:if="{{showIndicator && indicatorPlacement === 'inside'}}" class="fmp-ui-progress__inside-text fmp-scope-SCOPE">{{clamped}}{{unit}}</text></view></view><view wx:if="{{fmpSlotPresence.s_64656661756c74}}" class="fmp-ui-progress__custom fmp-scope-SCOPE"><slot></slot></view><text wx:elif="{{showIndicator && indicatorPlacement !== 'inside'}}" class="fmp-ui-progress__text fmp-scope-SCOPE">{{clamped}}{{unit}}</text></view>
 
 --- WXSS ---
-/* 自定义组件默认按内容收缩。竖向 Space 又是 flex-start，不写满宽的话轨道会被挤成 0，只剩百分比文字。 */
 :host { display: block; width: 100%; }
 .fmp-ui-progress.fmp-scope-SCOPE { display: flex; align-items: center; -moz-column-gap: 8px; column-gap: 8px; width: 100%; }
 .fmp-ui-progress__rail.fmp-scope-SCOPE {
@@ -128,10 +127,6 @@ module.exports = { classes: classes, styles: styles };
     width 0.3s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
     background-color 0.3s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
-.fmp-ui-progress--info .fmp-ui-progress__fill.fmp-scope-SCOPE { background: var(--fmp-ui-info-color, #2080f0); }
-.fmp-ui-progress--success .fmp-ui-progress__fill.fmp-scope-SCOPE { background: var(--fmp-ui-success-color, #18a058); }
-.fmp-ui-progress--warning .fmp-ui-progress__fill.fmp-scope-SCOPE { background: var(--fmp-ui-warning-color, #f0a020); }
-.fmp-ui-progress--error .fmp-ui-progress__fill.fmp-scope-SCOPE { background: var(--fmp-ui-error-color, #d03050); }
 .fmp-ui-progress__sweep.fmp-scope-SCOPE {
   position: absolute;
   top: 0;
@@ -155,13 +150,42 @@ module.exports = { classes: classes, styles: styles };
   font-weight: 600;
   line-height: 1;
 }
-.fmp-ui-progress__text.fmp-scope-SCOPE { min-width: 36px; color: rgb(51, 54, 57); font-size: 14px; }
+.fmp-ui-progress__text.fmp-scope-SCOPE {
+  min-width: 36px;
+  color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+  font-size: 14px;
+}
+.fmp-ui-progress__custom.fmp-scope-SCOPE {
+  flex-shrink: 0;
+  font-size: 13px;
+}
+.fmp-ui-progress-ring.fmp-scope-SCOPE {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+}
+.fmp-ui-progress-ring__inner.fmp-scope-SCOPE {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--fmp-ui-surface, #fff);
+}
+.fmp-ui-progress-ring__text.fmp-scope-SCOPE {
+  color: var(--fmp-ui-text-color, rgb(31, 34, 37));
+  font-size: 18px;
+  font-weight: 600;
+}
 
 --- JSON ---
 {
   "component": true,
   "usingComponents": {},
-  "styleIsolation": "isolated"
+  "styleIsolation": "apply-shared"
 }
 
 --- JS ---
@@ -180,6 +204,10 @@ const componentOptions = {
             return {};
           },
     properties: {
+      type: {
+        type: String,
+        value: "line"
+      },
       percentage: {
         type: Number,
         value: 0
@@ -203,17 +231,76 @@ const componentOptions = {
       height: {
         type: Number,
         value: 8
+      },
+      strokeWidth: {
+        type: Number,
+        value: 7
+      },
+      color: {
+        type: String,
+        value: ""
+      },
+      railColor: {
+        type: String,
+        value: ""
+      },
+      unit: {
+        type: String,
+        value: "%"
+      },
+      gapDegree: {
+        type: Number,
+        value: 75
+      },
+      fmpSlotPresence: {
+        type: Object,
+        value: {}
       }
     },
     methods: {
       _computed_clamped: function() {
-    return Math.max(0, Math.min(100, Number(this.properties.percentage) || 0))
+    const raw = this.properties.percentage ?? 0;
+  return Math.max(0, Math.min(100, raw));
   },
       _computed_effectiveHeight: function() {
     return this.properties.indicatorPlacement === 'inside' && this.properties.height <= 8 ? 16 : this.properties.height
   },
+      _computed_resolvedFillColor: function() {
+    if (this.properties.color) return this.properties.color;
+  if (this.properties.status === 'success') return 'var(--fmp-ui-success-color, #18a058)';
+  if (this.properties.status === 'warning') return 'var(--fmp-ui-warning-color, #f0a020)';
+  if (this.properties.status === 'error') return 'var(--fmp-ui-error-color, #d03050)';
+  return 'var(--fmp-ui-info-color, #2080f0)';
+  },
+      _computed_resolvedRailColor: function() {
+    return this.properties.railColor || 'rgb(235, 235, 235)'
+  },
+      _computed_lineRailStyle: function() {
+    return `height: ${this.effectiveHeight.value}px; border-radius: ${this.effectiveHeight.value / 2}px; background: ${this.resolvedRailColor.value};`
+  },
+      _computed_lineFillStyle: function() {
+    return `width: ${this.clamped.value}%; border-radius: ${this.effectiveHeight.value / 2}px; background: ${this.resolvedFillColor.value};`
+  },
+      _computed_ringOuterStyle: function() {
+    const fill = this.resolvedFillColor.value;
+  const track = this.resolvedRailColor.value;
+  if (this.properties.type === 'dashboard') {
+    const gap = Math.max(0, Math.min(180, this.properties.gapDegree || 75));
+    const startDeg = 180 + gap / 2;
+    const totalArc = 360 - gap;
+    const activeArc = Math.round(this.clamped.value / 100 * totalArc * 100) / 100;
+    return `background: conic-gradient(from ${startDeg}deg, ${fill} 0deg ${activeArc}deg, ${track} ${activeArc}deg ${totalArc}deg, transparent ${totalArc}deg 360deg);`;
+  }
+  const sweepDeg = Math.round(this.clamped.value / 100 * 360 * 100) / 100;
+  return `background: conic-gradient(from 0deg, ${fill} 0deg ${sweepDeg}deg, ${track} ${sweepDeg}deg 360deg);`;
+  },
+      _computed_ringInnerStyle: function() {
+    const thickness = Math.max(4, Math.min(24, Math.round((this.properties.strokeWidth || 7) * 1.15)));
+  const innerDiameter = 104 - thickness * 2;
+  return `width: ${innerDiameter}px; height: ${innerDiameter}px;`;
+  },
       _updateComputed: function(changes) {
-    const table = [["clamped",["percentage"]],["effectiveHeight",["indicatorPlacement","height"]]];
+    const table = [["clamped",["percentage"]],["effectiveHeight",["indicatorPlacement","height"]],["resolvedFillColor",["color","status"]],["resolvedRailColor",["railColor"]],["lineRailStyle",["indicatorPlacement","height","railColor"]],["lineFillStyle",["percentage","indicatorPlacement","height","color","status"]],["ringOuterStyle",["type","gapDegree","color","status","railColor","percentage"]],["ringInnerStyle",["strokeWidth"]]];
     const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
     const affected = deps => !deps || writes.some(write => deps.some(dep =>
       dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
@@ -248,16 +335,92 @@ const componentOptions = {
       height: function() {
     if (this.__computedReady) this._updateComputed(["height"]);
     if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      status: function() {
+    if (this.__computedReady) this._updateComputed(["status"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      color: function() {
+    if (this.__computedReady) this._updateComputed(["color"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      railColor: function() {
+    if (this.__computedReady) this._updateComputed(["railColor"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      type: function() {
+    if (this.__computedReady) this._updateComputed(["type"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      gapDegree: function() {
+    if (this.__computedReady) this._updateComputed(["gapDegree"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      strokeWidth: function() {
+    if (this.__computedReady) this._updateComputed(["strokeWidth"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
   }
+    },
+    options: {
+      multipleSlots: true
     },
     _reactiveVariables: [{
         name: "clamped",
         type: "computed",
-        initialValue: function() { return Math.max(0, Math.min(100, Number(this.properties.percentage) || 0)) }
+        initialValue: function() {
+  const raw = this.properties.percentage ?? 0;
+  return Math.max(0, Math.min(100, raw));
+}
       }, {
         name: "effectiveHeight",
         type: "computed",
         initialValue: function() { return this.properties.indicatorPlacement === 'inside' && this.properties.height <= 8 ? 16 : this.properties.height }
+      }, {
+        name: "resolvedFillColor",
+        type: "computed",
+        initialValue: function() {
+  if (this.properties.color) return this.properties.color;
+  if (this.properties.status === 'success') return 'var(--fmp-ui-success-color, #18a058)';
+  if (this.properties.status === 'warning') return 'var(--fmp-ui-warning-color, #f0a020)';
+  if (this.properties.status === 'error') return 'var(--fmp-ui-error-color, #d03050)';
+  return 'var(--fmp-ui-info-color, #2080f0)';
+}
+      }, {
+        name: "resolvedRailColor",
+        type: "computed",
+        initialValue: function() { return this.properties.railColor || 'rgb(235, 235, 235)' }
+      }, {
+        name: "lineRailStyle",
+        type: "computed",
+        initialValue: function() { return `height: ${this.effectiveHeight.value}px; border-radius: ${this.effectiveHeight.value / 2}px; background: ${this.resolvedRailColor.value};` }
+      }, {
+        name: "lineFillStyle",
+        type: "computed",
+        initialValue: function() { return `width: ${this.clamped.value}%; border-radius: ${this.effectiveHeight.value / 2}px; background: ${this.resolvedFillColor.value};` }
+      }, {
+        name: "ringOuterStyle",
+        type: "computed",
+        initialValue: function() {
+  const fill = this.resolvedFillColor.value;
+  const track = this.resolvedRailColor.value;
+  if (this.properties.type === 'dashboard') {
+    const gap = Math.max(0, Math.min(180, this.properties.gapDegree || 75));
+    const startDeg = 180 + gap / 2;
+    const totalArc = 360 - gap;
+    const activeArc = Math.round(this.clamped.value / 100 * totalArc * 100) / 100;
+    return `background: conic-gradient(from ${startDeg}deg, ${fill} 0deg ${activeArc}deg, ${track} ${activeArc}deg ${totalArc}deg, transparent ${totalArc}deg 360deg);`;
+  }
+  const sweepDeg = Math.round(this.clamped.value / 100 * 360 * 100) / 100;
+  return `background: conic-gradient(from 0deg, ${fill} 0deg ${sweepDeg}deg, ${track} ${sweepDeg}deg 360deg);`;
+}
+      }, {
+        name: "ringInnerStyle",
+        type: "computed",
+        initialValue: function() {
+  const thickness = Math.max(4, Math.min(24, Math.round((this.properties.strokeWidth || 7) * 1.15)));
+  const innerDiameter = 104 - thickness * 2;
+  return `width: ${innerDiameter}px; height: ${innerDiameter}px;`;
+}
       }]
   };
 

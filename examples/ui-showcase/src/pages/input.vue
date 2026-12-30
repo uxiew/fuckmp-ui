@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--native">Native 组件</text>
-        <text class="showcase-badge">56 / 114</text>
+        <text class="showcase-badge">66 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">表单</text>
@@ -25,7 +25,7 @@
       <text class="demo-result">清除次数：{{ clearCount }}</text>
     </view>
     <view class="demo-card">
-      <text class="demo-section-title">尺寸、圆角与状态</text>
+      <text class="demo-section-title">尺寸、圆角、密码显隐与自适应多行</text>
       <NSpace :vertical="true" :size="8">
         <NInput size="tiny" placeholder="Tiny Input" />
         <NInput size="small" placeholder="Small Input" />
@@ -34,8 +34,8 @@
         <NInput round placeholder="Round Input" />
         <NInput status="warning" placeholder="Warning" />
         <NInput status="error" placeholder="Error" />
-        <NInput type="password" placeholder="Password" />
-        <NInput type="textarea" placeholder="Textarea" :maxlength="30" show-count />
+        <NInput type="password" show-password-on="click" placeholder="Password（可切换显隐）" />
+        <NInput type="textarea" :rows="3" placeholder="Textarea" :maxlength="30" show-count />
       </NSpace>
     </view>
     <view class="demo-card showcase-code-card">

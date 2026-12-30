@@ -41,10 +41,16 @@
     "docs/components.md",
     "docs/naive-ui-parity-and-motion.md",
     "docs/roadmap.md",
+    "llms.txt",
+    "llms-full.txt",
     "README.md",
     "LICENSE"
   ],
   "exports": {
+    "./a": "./src/a/Comp.vue",
+    "./a/types": {
+      "types": "./src/a/types.ts"
+    },
     "./action-sheet": "./src/action-sheet/Comp.vue",
     "./action-sheet/types": {
       "types": "./src/action-sheet/types.ts"
@@ -189,6 +195,10 @@
     "./drawer/types": {
       "types": "./src/drawer/types.ts"
     },
+    "./drawer-content": "./src/drawer-content/Comp.vue",
+    "./drawer-content/types": {
+      "types": "./src/drawer-content/types.ts"
+    },
     "./dropdown": "./src/dropdown/Comp.vue",
     "./dropdown/types": {
       "types": "./src/dropdown/types.ts"
@@ -229,6 +239,10 @@
     "./form-item/types": {
       "types": "./src/form-item/types.ts"
     },
+    "./form-item-gi": "./src/form-item-gi/Comp.vue",
+    "./form-item-gi/types": {
+      "types": "./src/form-item-gi/types.ts"
+    },
     "./gi": "./src/gi/Comp.vue",
     "./gi/types": {
       "types": "./src/gi/types.ts"
@@ -241,6 +255,30 @@
     "./grid/types": {
       "types": "./src/grid/types.ts"
     },
+    "./h1": "./src/h1/Comp.vue",
+    "./h1/types": {
+      "types": "./src/h1/types.ts"
+    },
+    "./h2": "./src/h2/Comp.vue",
+    "./h2/types": {
+      "types": "./src/h2/types.ts"
+    },
+    "./h3": "./src/h3/Comp.vue",
+    "./h3/types": {
+      "types": "./src/h3/types.ts"
+    },
+    "./h4": "./src/h4/Comp.vue",
+    "./h4/types": {
+      "types": "./src/h4/types.ts"
+    },
+    "./h5": "./src/h5/Comp.vue",
+    "./h5/types": {
+      "types": "./src/h5/types.ts"
+    },
+    "./h6": "./src/h6/Comp.vue",
+    "./h6/types": {
+      "types": "./src/h6/types.ts"
+    },
     "./heatmap": "./src/heatmap/Comp.vue",
     "./heatmap/types": {
       "types": "./src/heatmap/types.ts"
@@ -248,6 +286,10 @@
     "./highlight": "./src/highlight/Comp.vue",
     "./highlight/types": {
       "types": "./src/highlight/types.ts"
+    },
+    "./hr": "./src/hr/Comp.vue",
+    "./hr/types": {
+      "types": "./src/hr/types.ts"
     },
     "./icon": "./src/icon/Comp.vue",
     "./icon/types": {
@@ -309,6 +351,10 @@
     "./layout-sider/types": {
       "types": "./src/layout-sider/types.ts"
     },
+    "./li": "./src/li/Comp.vue",
+    "./li/types": {
+      "types": "./src/li/types.ts"
+    },
     "./list": "./src/list/Comp.vue",
     "./list/types": {
       "types": "./src/list/types.ts"
@@ -349,6 +395,10 @@
     "./modal/types": {
       "types": "./src/modal/types.ts"
     },
+    "./modal/composable": {
+      "types": "./src/modal/composable.ts",
+      "fuckmp": "./src/modal/composable.ts"
+    },
     "./nav-bar": "./src/nav-bar/Comp.vue",
     "./nav-bar/types": {
       "types": "./src/nav-bar/types.ts"
@@ -364,6 +414,14 @@
     "./number-animation": "./src/number-animation/Comp.vue",
     "./number-animation/types": {
       "types": "./src/number-animation/types.ts"
+    },
+    "./ol": "./src/ol/Comp.vue",
+    "./ol/types": {
+      "types": "./src/ol/types.ts"
+    },
+    "./p": "./src/p/Comp.vue",
+    "./p/types": {
+      "types": "./src/p/types.ts"
     },
     "./page-header": "./src/page-header/Comp.vue",
     "./page-header/types": {
@@ -453,6 +511,10 @@
     "./switch/types": {
       "types": "./src/switch/types.ts"
     },
+    "./tab-pane": "./src/tab-pane/Comp.vue",
+    "./tab-pane/types": {
+      "types": "./src/tab-pane/types.ts"
+    },
     "./table": "./src/table/Comp.vue",
     "./table/types": {
       "types": "./src/table/types.ts"
@@ -504,6 +566,10 @@
     "./tree-select": "./src/tree-select/Comp.vue",
     "./tree-select/types": {
       "types": "./src/tree-select/types.ts"
+    },
+    "./ul": "./src/ul/Comp.vue",
+    "./ul/types": {
+      "types": "./src/ul/types.ts"
     },
     "./upload": "./src/upload/Comp.vue",
     "./upload/types": {

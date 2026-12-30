@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--native">Native 组件</text>
-        <text class="showcase-badge">25 / 114</text>
+        <text class="showcase-badge">26 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">数据展示 · 实测高度与透明度平滑手风琴容器</text>

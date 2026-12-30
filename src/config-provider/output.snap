@@ -120,7 +120,7 @@ module.exports = { classes: classes, styles: styles };
     color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-config-provider--dark.fmp-scope-SCOPE {
-  background: #101014;
+  background: var(--fmp-ui-surface-embedded, #101014);
   border-radius: var(--fmp-ui-radius, 8px);
 }
 
@@ -148,8 +148,12 @@ const componentOptions = {
   },
     properties: {
       theme: {
-        type: String,
+        type: null,
         value: "light"
+      },
+      themeOverrides: {
+        type: Object,
+        value: {}
       },
       size: {
         type: String,
@@ -192,13 +196,29 @@ const componentOptions = {
   return undefined;
 },
       _computed_resolvedTheme: function() {
-    return this.properties.theme === 'dark' ? 'dark' : 'light'
+    const raw = this.properties.theme;
+  if (!raw) return 'light';
+  if (typeof raw === 'string') return raw === 'dark' ? 'dark' : 'light';
+  return raw.name === 'dark' ? 'dark' : 'light';
   },
       _computed_themeVarsStyle: function() {
     const isDark = this.resolvedTheme.value === 'dark';
-  const parts = [`--fmp-ui-primary-color: ${this.properties.primaryColor || (isDark ? '#63e2b7' : '#18a058')}`, `--fmp-ui-info-color: ${this.properties.infoColor || (isDark ? '#70c0e8' : '#2080f0')}`, `--fmp-ui-success-color: ${this.properties.successColor || (isDark ? '#63e2b7' : '#18a058')}`, `--fmp-ui-warning-color: ${this.properties.warningColor || (isDark ? '#f2c97d' : '#f0a020')}`, `--fmp-ui-error-color: ${this.properties.errorColor || (isDark ? '#e88080' : '#d03050')}`, `--fmp-ui-surface: ${isDark ? '#18181c' : '#ffffff'}`, `--fmp-ui-surface-embedded: ${isDark ? '#26262a' : '#fafafc'}`, `--fmp-ui-text-color: ${isDark ? 'rgba(255, 255, 255, 0.9)' : 'rgb(31, 34, 37)'}`, `--fmp-ui-text-muted: ${isDark ? 'rgba(255, 255, 255, 0.52)' : 'rgb(118, 124, 130)'}`, `--fmp-ui-border-color: ${isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgb(224, 224, 230)'}`];
-  if (this.properties.borderRadius) {
-    parts.push(`--fmp-ui-radius: ${this.properties.borderRadius}`);
+  const common = this.properties.themeOverrides?.common;
+  const primary = this.properties.primaryColor || common?.primaryColor || (isDark ? '#63e2b7' : '#18a058');
+  const info = this.properties.infoColor || common?.infoColor || (isDark ? '#70c0e8' : '#2080f0');
+  const success = this.properties.successColor || common?.successColor || (isDark ? '#63e2b7' : '#18a058');
+  const warning = this.properties.warningColor || common?.warningColor || (isDark ? '#f2c97d' : '#f0a020');
+  const error = this.properties.errorColor || common?.errorColor || (isDark ? '#e88080' : '#d03050');
+  const surface = common?.cardColor || (isDark ? '#18181c' : '#ffffff');
+  const embedded = common?.bodyColor || (isDark ? '#26262a' : '#fafafc');
+  const modalSurface = common?.modalColor || (isDark ? '#2c2c32' : '#ffffff');
+  const popoverSurface = common?.popoverColor || (isDark ? '#48484e' : '#ffffff');
+  const textColor = common?.textColorBase || (isDark ? 'rgba(255, 255, 255, 0.9)' : 'rgb(31, 34, 37)');
+  const borderColor = common?.borderColor || (isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgb(224, 224, 230)');
+  const radius = this.properties.borderRadius || common?.borderRadius || '';
+  const parts = [`--fmp-ui-primary-color: ${primary}`, `--fmp-ui-info-color: ${info}`, `--fmp-ui-success-color: ${success}`, `--fmp-ui-warning-color: ${warning}`, `--fmp-ui-error-color: ${error}`, `--fmp-ui-surface: ${surface}`, `--fmp-ui-surface-embedded: ${embedded}`, `--fmp-ui-modal-surface: ${modalSurface}`, `--fmp-ui-popover-surface: ${popoverSurface}`, `--fmp-ui-text-color: ${textColor}`, `--fmp-ui-text-muted: ${isDark ? 'rgba(255, 255, 255, 0.52)' : 'rgb(118, 124, 130)'}`, `--fmp-ui-border-color: ${borderColor}`];
+  if (radius) {
+    parts.push(`--fmp-ui-radius: ${radius}`);
   }
   return parts.join('; ') + ';';
   },
@@ -209,7 +229,7 @@ const componentOptions = {
     return this.properties['disabled'] ?? false
   },
       _updateComputed: function(changes) {
-    const table = [["resolvedTheme",["theme"]],["themeVarsStyle",["primaryColor","infoColor","successColor","warningColor","errorColor","borderRadius","theme"]],["_fmpProvide",["size"]],["_fmpProvide2",["disabled"]]];
+    const table = [["resolvedTheme",["theme"]],["themeVarsStyle",["themeOverrides","primaryColor","infoColor","successColor","warningColor","errorColor","borderRadius","theme"]],["_fmpProvide",["size"]],["_fmpProvide2",["disabled"]]];
     const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
     const affected = deps => !deps || writes.some(write => deps.some(dep =>
       dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
@@ -235,6 +255,10 @@ const componentOptions = {
     observers: {
       theme: function() {
     if (this.__computedReady) this._updateComputed(["theme"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      themeOverrides: function() {
+    if (this.__computedReady) this._updateComputed(["themeOverrides"]);
     if (typeof this._queueWatchers === 'function') this._queueWatchers();
   },
       primaryColor: function() {
@@ -284,15 +308,33 @@ const componentOptions = {
     _reactiveVariables: [{
         name: "resolvedTheme",
         type: "computed",
-        initialValue: function() { return this.properties.theme === 'dark' ? 'dark' : 'light' }
+        initialValue: function() {
+  const raw = this.properties.theme;
+  if (!raw) return 'light';
+  if (typeof raw === 'string') return raw === 'dark' ? 'dark' : 'light';
+  return raw.name === 'dark' ? 'dark' : 'light';
+}
       }, {
         name: "themeVarsStyle",
         type: "computed",
         initialValue: function() {
   const isDark = this.resolvedTheme.value === 'dark';
-  const parts = [`--fmp-ui-primary-color: ${this.properties.primaryColor || (isDark ? '#63e2b7' : '#18a058')}`, `--fmp-ui-info-color: ${this.properties.infoColor || (isDark ? '#70c0e8' : '#2080f0')}`, `--fmp-ui-success-color: ${this.properties.successColor || (isDark ? '#63e2b7' : '#18a058')}`, `--fmp-ui-warning-color: ${this.properties.warningColor || (isDark ? '#f2c97d' : '#f0a020')}`, `--fmp-ui-error-color: ${this.properties.errorColor || (isDark ? '#e88080' : '#d03050')}`, `--fmp-ui-surface: ${isDark ? '#18181c' : '#ffffff'}`, `--fmp-ui-surface-embedded: ${isDark ? '#26262a' : '#fafafc'}`, `--fmp-ui-text-color: ${isDark ? 'rgba(255, 255, 255, 0.9)' : 'rgb(31, 34, 37)'}`, `--fmp-ui-text-muted: ${isDark ? 'rgba(255, 255, 255, 0.52)' : 'rgb(118, 124, 130)'}`, `--fmp-ui-border-color: ${isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgb(224, 224, 230)'}`];
-  if (this.properties.borderRadius) {
-    parts.push(`--fmp-ui-radius: ${this.properties.borderRadius}`);
+  const common = this.properties.themeOverrides?.common;
+  const primary = this.properties.primaryColor || common?.primaryColor || (isDark ? '#63e2b7' : '#18a058');
+  const info = this.properties.infoColor || common?.infoColor || (isDark ? '#70c0e8' : '#2080f0');
+  const success = this.properties.successColor || common?.successColor || (isDark ? '#63e2b7' : '#18a058');
+  const warning = this.properties.warningColor || common?.warningColor || (isDark ? '#f2c97d' : '#f0a020');
+  const error = this.properties.errorColor || common?.errorColor || (isDark ? '#e88080' : '#d03050');
+  const surface = common?.cardColor || (isDark ? '#18181c' : '#ffffff');
+  const embedded = common?.bodyColor || (isDark ? '#26262a' : '#fafafc');
+  const modalSurface = common?.modalColor || (isDark ? '#2c2c32' : '#ffffff');
+  const popoverSurface = common?.popoverColor || (isDark ? '#48484e' : '#ffffff');
+  const textColor = common?.textColorBase || (isDark ? 'rgba(255, 255, 255, 0.9)' : 'rgb(31, 34, 37)');
+  const borderColor = common?.borderColor || (isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgb(224, 224, 230)');
+  const radius = this.properties.borderRadius || common?.borderRadius || '';
+  const parts = [`--fmp-ui-primary-color: ${primary}`, `--fmp-ui-info-color: ${info}`, `--fmp-ui-success-color: ${success}`, `--fmp-ui-warning-color: ${warning}`, `--fmp-ui-error-color: ${error}`, `--fmp-ui-surface: ${surface}`, `--fmp-ui-surface-embedded: ${embedded}`, `--fmp-ui-modal-surface: ${modalSurface}`, `--fmp-ui-popover-surface: ${popoverSurface}`, `--fmp-ui-text-color: ${textColor}`, `--fmp-ui-text-muted: ${isDark ? 'rgba(255, 255, 255, 0.52)' : 'rgb(118, 124, 130)'}`, `--fmp-ui-border-color: ${borderColor}`];
+  if (radius) {
+    parts.push(`--fmp-ui-radius: ${radius}`);
   }
   return parts.join('; ') + ';';
 }

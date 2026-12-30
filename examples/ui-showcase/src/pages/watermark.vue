@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--native">Native 组件</text>
-        <text class="showcase-badge">114 / 114</text>
+        <text class="showcase-badge">129 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">反馈 · 无点击遮挡防截屏水印</text>

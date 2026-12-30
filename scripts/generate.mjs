@@ -44,11 +44,13 @@ export async function readComponents() {
     const name = entry.name
     if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(name)) throw new Error('Invalid component directory: ' + name)
     const dir = join(ui, 'src', name)
-    const [demo, source, component] = await Promise.all([
+    const [demo, source, component, , readme, demoMd] = await Promise.all([
       readFile(join(dir, 'demo.json'), 'utf8').then(JSON.parse),
       readFile(join(dir, 'Demo.vue'), 'utf8'),
       readFile(join(dir, 'Comp.vue'), 'utf8'),
-      readFile(join(dir, 'types.ts'), 'utf8')
+      readFile(join(dir, 'types.ts'), 'utf8'),
+      readFile(join(dir, 'README.md'), 'utf8'),
+      readFile(join(dir, 'demo.md'), 'utf8')
     ])
     const { title, category } = demo
     if (!Object.hasOwn(categories, category) || typeof title !== 'string' || !title.trim() || /[<>&]/.test(title)) {
@@ -56,7 +58,7 @@ export async function readComponents() {
     }
     const inline = parse(component, { filename: join(dir, 'Comp.vue') }).descriptor.template?.attrs['fmp-mode'] === 'inline'
     const hasComposable = existsSync(join(dir, 'composable.ts'))
-    components.push({ name, dir, title, category, source, inline, hasComposable })
+    components.push({ name, dir, title, category, source, inline, hasComposable, readme, demoMd })
   }
   return components
 }
@@ -442,6 +444,89 @@ function renderIndex(components) {
   ].join('\n')
 }
 
+
+export function renderLlmsTxt(components) {
+  const inlineItems = components.filter(item => item.inline)
+  const composableItems = components.filter(item => item.hasComposable)
+  const lines = [
+    '# FuckMP UI',
+    '',
+    `> Native-first Vue 3.5+ SFC component library for WeChat Mini Programs (WebView + Skyline / glass-easel), modeled on Naive UI visuals and motion with zero virtual DOM (${components.length} components, ${inlineItems.length} zero-instance inline containers, ${composableItems.length} compile-time static composables).`,
+    '',
+    'Important authoring notes for AI coding assistants:',
+    '',
+    '- Import every component, type, and static composable by dedicated subpath (`fuckmp-ui/<name>`, `fuckmp-ui/<name>/types`, `fuckmp-ui/<name>/composable`); there is no barrel root export.',
+    '- Inline containers (`fmp-mode="inline"`) expand directly into native WXML nodes at compile time with zero custom component instances.',
+    '- Follow WeChat dual-engine Skyline + WebView rules: object-property `v-for` keys, single-payload emits, JSON-literal `ref()` initializers, self-contained `computed` getters, and zero `currentColor` / `display: grid` / `em` / `inset: 0`.',
+    '- Full single-file corpus: [llms-full.txt](./llms-full.txt)',
+    '',
+    '## Guides & Skills',
+    '',
+    '- [README](./README.md): Quick start, installation, and subpath import overview',
+    '- [Authoring Rules](./docs/authoring.md): Five zero-warning `<script setup>` rules and native boundary constraints',
+    '- [Component Index](./docs/components.md): Categorized 129-component table with mode and subpath reference',
+    '- [Naive UI Parity & Motion](./docs/naive-ui-parity-and-motion.md): Theme tokens, `--fmp-ui-bezier` curves, and Skyline WXSS guardrails',
+    '- [Built-in Agent Skill](./skills/fuckmp-ui/SKILL.md): Portable agentskills.io skill definition and recipes',
+    '',
+    `## Compile-Time Static Composables (${composableItems.length})`,
+    ''
+  ]
+
+  for (const item of composableItems) {
+    const hookName = 'use' + toPascalTag(item.name).slice(1)
+    lines.push(`- [${hookName}](./src/${item.name}/README.md): \`import { ${hookName} } from 'fuckmp-ui/${item.name}/composable'\` paired with \`<${toPascalTag(item.name)}>\` (${item.title})`)
+  }
+
+  for (const [catKey, catLabel] of Object.entries(categories)) {
+    const group = components.filter(item => item.category === catKey)
+    if (!group.length) continue
+    lines.push('', `## ${catLabel} (${catKey}, ${group.length})`, '')
+    for (const item of group) {
+      const tag = toPascalTag(item.name)
+      const modeTag = item.inline ? ' [inline]' : item.hasComposable ? ' [native + composable]' : ' [native]'
+      lines.push(`- [${tag} (${item.title})](./src/${item.name}/README.md): \`fuckmp-ui/${item.name}\`${modeTag}`)
+    }
+  }
+
+  return lines.join('\n') + '\n'
+}
+
+export function renderLlmsFullTxt(components) {
+  const inlineCount = components.filter(item => item.inline).length
+  const composableCount = components.filter(item => item.hasComposable).length
+  const sections = [
+    '# FuckMP UI — Full LLM Reference Corpus',
+    '',
+    `> Auto-generated from verified component SFCs, TypeScript prop contracts, and structured READMEs (${components.length} components, ${inlineCount} inline containers, ${composableCount} static composables).`,
+    '',
+    '## Core Rules Summary',
+    '',
+    "1. Pure ESM (`\"type\": \"module\"`) and strict subpath imports: `import NButton from 'fuckmp-ui/button'`, `import type { ButtonProps } from 'fuckmp-ui/button/types'`.",
+    '2. Static feedback composables (`fuckmp-ui/{message,dialog,notification,loading-bar,modal}/composable`) are inlined at compile time into page/component setup scope and bound to their corresponding `<NMessage>`, `<NDialog>`, `<NNotification>`, `<NLoadingBar>`, or `<NModal>` template instance.',
+    '3. Only one WeChat `<page-container>` overlay (`NModal`, non-inline `NDialog`, `NDrawer`, `NActionSheet`, `NSelect`, `NCascader`, `NTreeSelect`, `NColorPicker`, `NDatePicker`, `NTimePicker`) may be open (`show = true`) on a page at once; use inline anchored overlays (`NPopover`, `NTooltip`, `NPopconfirm`, `NPopselect`, `NDropdown`) alongside open sheets or keyboards.'
+  ]
+
+  for (const item of components) {
+    const tag = toPascalTag(item.name)
+    const mode = item.inline ? 'inline (zero-instance)' : item.hasComposable ? 'native + static composable' : 'native component'
+    sections.push(
+      '',
+      `## Component: ${tag} (\`fuckmp-ui/${item.name}\`)`,
+      '',
+      `- Category: ${categories[item.category]} (\`${item.category}\`)`,
+      `- Compilation Mode: ${mode}`,
+      '',
+      item.readme.trim(),
+      '',
+      '### Minimal Example',
+      '',
+      item.demoMd.trim()
+    )
+  }
+
+  return sections.join('\n') + '\n'
+}
+
 export function showcaseFiles(components) {
   const pages = Object.fromEntries(
     components.map((component, index) => [
@@ -495,7 +580,11 @@ async function generate() {
     ])),
     './package.json': './package.json'
   }
-  const expected = new Map([[packagePath, JSON.stringify(manifest, null, 2) + '\n']])
+  const expected = new Map([
+    [packagePath, JSON.stringify(manifest, null, 2) + '\n'],
+    [join(ui, 'llms.txt'), renderLlmsTxt(components)],
+    [join(ui, 'llms-full.txt'), renderLlmsFullTxt(components)]
+  ])
   if (showcase) for (const [name, source] of Object.entries(showcaseFiles(components))) {
     expected.set(join(showcase, 'src', name), source)
   }

@@ -103,7 +103,7 @@ function styles(value, encoded) {
 }
 module.exports = { classes: classes, styles: styles };
 </wxs>
-<page-container show="{{show}}" duration="{{260}}" position="{{containerPosition}}" round="{{round}}" overlay="{{true}}" close-on-slide-down="{{false}}" custom-style="background: transparent;" bind:clickoverlay="onMaskTap" bind:afterleave="onAfterLeave" class="fmp-scope-SCOPE"><view bind:tap="onMaskTap" class="{{'fmp-ui-drawer-shell' + ' ' + (fmpBindings.classes([0, ('fmp-ui-drawer-shell--' + placement)], true))}} fmp-scope-SCOPE"><view catch:tap="noop" class="{{'fmp-ui-drawer' + ' ' + (fmpBindings.classes([0, ('fmp-ui-drawer--' + placement)], true))}} fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (panelStyle)], true)}}"><view class="fmp-ui-drawer__header fmp-scope-SCOPE"><view class="fmp-ui-drawer__title-wrap fmp-scope-SCOPE"><text wx:if="{{title}}" class="fmp-ui-drawer__title fmp-scope-SCOPE">{{title}}</text><slot wx:else name="header"></slot></view><button wx:if="{{closable}}" hover-class="fmp-ui-drawer__close--pressed" aria-label="关闭抽屉" catch:tap="closeDrawer" class="fmp-ui-drawer__close fmp-scope-SCOPE"><text class="fmp-ui-drawer__close-icon fmp-scope-SCOPE">×</text></button></view><scroll-view scroll-y="" class="fmp-ui-drawer__body fmp-scope-SCOPE"><slot></slot></scroll-view><view class="fmp-ui-drawer__footer fmp-scope-SCOPE"><slot name="footer"></slot></view></view></view></page-container>
+<page-container show="{{show}}" duration="{{260}}" position="{{containerPosition}}" round="{{round}}" overlay="{{showMask}}" close-on-slide-down="{{false}}" custom-style="background: transparent;" bind:clickoverlay="onMaskTap" bind:afterleave="onAfterLeave" class="fmp-scope-SCOPE"><view bind:tap="onMaskTap" class="{{'fmp-ui-drawer-shell' + ' ' + (fmpBindings.classes([0, ('fmp-ui-drawer-shell--' + placement)], true))}} fmp-scope-SCOPE"><view catch:tap="noop" class="{{'fmp-ui-drawer' + ' ' + (fmpBindings.classes([0, ('fmp-ui-drawer--' + placement)], true))}} fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (panelStyle)], true)}}"><block wx:if="{{hasBuiltinChrome}}"><view wx:if="{{hasOwnHeader}}" class="fmp-ui-drawer__header fmp-scope-SCOPE"><view class="fmp-ui-drawer__title-wrap fmp-scope-SCOPE"><text wx:if="{{title}}" class="fmp-ui-drawer__title fmp-scope-SCOPE">{{title}}</text><slot wx:else name="header"></slot></view><button wx:if="{{closable}}" hover-class="fmp-ui-drawer__close--pressed" aria-label="关闭抽屉" catch:tap="closeDrawer" class="fmp-ui-drawer__close fmp-scope-SCOPE"><text class="fmp-ui-drawer__close-icon fmp-scope-SCOPE">×</text></button></view><scroll-view scroll-y="" class="fmp-ui-drawer__body fmp-scope-SCOPE"><slot></slot></scroll-view><view wx:if="{{fmpSlotPresence.s_666f6f746572}}" class="fmp-ui-drawer__footer fmp-scope-SCOPE"><slot name="footer"></slot></view></block><view wx:else class="fmp-ui-drawer__raw fmp-scope-SCOPE"><slot></slot></view></view></view></page-container>
 
 --- WXSS ---
 .fmp-ui-drawer-shell.fmp-scope-SCOPE {
@@ -150,6 +150,14 @@ module.exports = { classes: classes, styles: styles };
   from { transform: translateX(-100%); }
   to { transform: translateX(0); }
 }
+.fmp-ui-drawer__raw.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
 .fmp-ui-drawer__header.fmp-scope-SCOPE {
   display: flex;
   flex-direction: row;
@@ -164,7 +172,7 @@ module.exports = { classes: classes, styles: styles };
 .fmp-ui-drawer__title.fmp-scope-SCOPE {
   font-size: 16px;
   font-weight: 600;
-  color: rgb(31, 34, 37);
+  color: var(--fmp-ui-text-color, rgb(31, 34, 37));
 }
 .fmp-ui-drawer__close.fmp-scope-SCOPE {
   display: flex;
@@ -193,7 +201,8 @@ module.exports = { classes: classes, styles: styles };
   line-height: 1.6;
 }
 .fmp-ui-drawer__footer.fmp-scope-SCOPE {
-  padding: 0 16px 16px;
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
 }
 
 --- JSON ---
@@ -215,9 +224,9 @@ const { createComponent, __fmpComposition } = require('../runtime-injection.js')
 
 // 组件选项
 const componentOptions = {
-    data: function() {
-            return {};
-          },
+    data: {
+    fmpProvide_k_fmp_2d_ui_2d_drawer: null
+  },
     properties: {
       placement: {
         type: String,
@@ -229,9 +238,17 @@ const componentOptions = {
       },
       width: {
         type: null,
+        value: 0
+      },
+      defaultWidth: {
+        type: null,
         value: 280
       },
       height: {
+        type: null,
+        value: 0
+      },
+      defaultHeight: {
         type: null,
         value: 280
       },
@@ -243,6 +260,10 @@ const componentOptions = {
         type: Boolean,
         value: true
       },
+      showMask: {
+        type: Boolean,
+        value: true
+      },
       round: {
         type: Boolean,
         value: false
@@ -250,6 +271,10 @@ const componentOptions = {
       show: {
         type: null,
         value: false
+      },
+      fmpSlotPresence: {
+        type: Object,
+        value: {}
       }
     },
     methods: {
@@ -281,23 +306,37 @@ const componentOptions = {
       onAfterLeave: function() {
   this.triggerEvent('afterLeave');
 },
+      _fmpReadProvide: function(key) {
+  switch (key) {
+    case "k_fmp_2d_ui_2d_drawer": return __fmpComposition.providedObject({ "closeDrawer": this["closeDrawer"].bind(this) });
+  }
+  return undefined;
+},
       _emitClose: function(detail) { this.triggerEvent('close', detail) },
       _emitMaskClick: function(detail) { this.triggerEvent('maskClick', detail) },
       _emitAfterLeave: function(detail) { this.triggerEvent('afterLeave', detail) },
       _emitUpdateShow: function(detail) { this.triggerEvent('update:show', detail) },
+      _computed_hasOwnHeader: function() {
+    return Boolean(this.properties.title || Boolean(this.data.fmpSlotPresence && this.data.fmpSlotPresence.s_686561646572))
+  },
+      _computed_hasBuiltinChrome: function() {
+    return Boolean(this.properties.title || Boolean(this.data.fmpSlotPresence && this.data.fmpSlotPresence.s_686561646572) || Boolean(this.data.fmpSlotPresence && this.data.fmpSlotPresence.s_666f6f746572))
+  },
       _computed_containerPosition: function() {
     return this.properties.placement === 'left' ? 'center' : this.properties.placement
   },
       _computed_panelStyle: function() {
     if (this.properties.placement === 'left' || this.properties.placement === 'right') {
-    const w = typeof this.properties.width === 'number' ? this.properties.width + 'px' : this.properties.width;
+    const rawW = this.properties.width !== 0 && this.properties.width !== '' ? this.properties.width : this.properties.defaultWidth;
+    const w = typeof rawW === 'number' ? rawW + 'px' : rawW;
     return 'width: ' + w + '; height: 100vh;';
   }
-  const h = typeof this.properties.height === 'number' ? this.properties.height + 'px' : this.properties.height;
+  const rawH = this.properties.height !== 0 && this.properties.height !== '' ? this.properties.height : this.properties.defaultHeight;
+  const h = typeof rawH === 'number' ? rawH + 'px' : rawH;
   return 'width: 100%; height: ' + h + ';';
   },
       _updateComputed: function(changes) {
-    const table = [["containerPosition",["placement"]],["panelStyle",["placement","width","height"]]];
+    const table = [["hasOwnHeader",["title","fmpSlotPresence"]],["hasBuiltinChrome",["title","fmpSlotPresence"]],["containerPosition",["placement"]],["panelStyle",["placement","width","defaultWidth","height","defaultHeight"]]];
     const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
     const affected = deps => !deps || writes.some(write => deps.some(dep =>
       dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
@@ -321,6 +360,14 @@ const componentOptions = {
   }
     },
     observers: {
+      title: function() {
+    if (this.__computedReady) this._updateComputed(["title"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      fmpSlotPresence: function() {
+    if (this.__computedReady) this._updateComputed(["fmpSlotPresence"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
       placement: function() {
     if (this.__computedReady) this._updateComputed(["placement"]);
     if (typeof this._queueWatchers === 'function') this._queueWatchers();
@@ -329,15 +376,39 @@ const componentOptions = {
     if (this.__computedReady) this._updateComputed(["width"]);
     if (typeof this._queueWatchers === 'function') this._queueWatchers();
   },
+      defaultWidth: function() {
+    if (this.__computedReady) this._updateComputed(["defaultWidth"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
       height: function() {
     if (this.__computedReady) this._updateComputed(["height"]);
     if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      defaultHeight: function() {
+    if (this.__computedReady) this._updateComputed(["defaultHeight"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    lifetimes: {
+      attached: function() {
+    __fmpComposition.registerProviderTokens(this, ["fmpProvide_k_fmp_2d_ui_2d_drawer"]);
+  },
+      detached: function() {
+    __fmpComposition.unregisterProvides(this, ["fmpProvide_k_fmp_2d_ui_2d_drawer"]);
   }
     },
     options: {
       multipleSlots: true
     },
     _reactiveVariables: [{
+        name: "hasOwnHeader",
+        type: "computed",
+        initialValue: function() { return Boolean(this.properties.title || Boolean(this.data.fmpSlotPresence && this.data.fmpSlotPresence.s_686561646572)) }
+      }, {
+        name: "hasBuiltinChrome",
+        type: "computed",
+        initialValue: function() { return Boolean(this.properties.title || Boolean(this.data.fmpSlotPresence && this.data.fmpSlotPresence.s_686561646572) || Boolean(this.data.fmpSlotPresence && this.data.fmpSlotPresence.s_666f6f746572)) }
+      }, {
         name: "containerPosition",
         type: "computed",
         initialValue: function() { return this.properties.placement === 'left' ? 'center' : this.properties.placement }
@@ -346,13 +417,16 @@ const componentOptions = {
         type: "computed",
         initialValue: function() {
   if (this.properties.placement === 'left' || this.properties.placement === 'right') {
-    const w = typeof this.properties.width === 'number' ? this.properties.width + 'px' : this.properties.width;
+    const rawW = this.properties.width !== 0 && this.properties.width !== '' ? this.properties.width : this.properties.defaultWidth;
+    const w = typeof rawW === 'number' ? rawW + 'px' : rawW;
     return 'width: ' + w + '; height: 100vh;';
   }
-  const h = typeof this.properties.height === 'number' ? this.properties.height + 'px' : this.properties.height;
+  const rawH = this.properties.height !== 0 && this.properties.height !== '' ? this.properties.height : this.properties.defaultHeight;
+  const h = typeof rawH === 'number' ? rawH + 'px' : rawH;
   return 'width: 100%; height: ' + h + ';';
 }
-      }]
+      }],
+    _fmpProvideKeys: ["k_fmp_2d_ui_2d_drawer"]
   };
 
 // 创建组件

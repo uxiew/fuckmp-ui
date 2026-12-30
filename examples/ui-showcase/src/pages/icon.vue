@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--native">Native 组件</text>
-        <text class="showcase-badge">51 / 114</text>
+        <text class="showcase-badge">61 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">基础</text>
@@ -38,9 +38,9 @@
       <text class="demo-code" user-select>{{ snippet }}</text>
     </view>
     <view class="showcase-pager">
-      <navigator class="showcase-pager__btn" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/highlight" open-type="redirectTo">
+      <navigator class="showcase-pager__btn" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/hr" open-type="redirectTo">
         <text class="showcase-pager__hint">‹ 上一组件</text>
-        <text class="showcase-pager__name">Highlight 高亮文本</text>
+        <text class="showcase-pager__name">Hr 水平分隔线</text>
       </navigator>
       <navigator class="showcase-pager__btn showcase-pager__btn--next" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/icon-wrapper" open-type="redirectTo">
         <text class="showcase-pager__hint">下一组件 ›</text>

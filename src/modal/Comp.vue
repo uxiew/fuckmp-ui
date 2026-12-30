@@ -11,7 +11,7 @@
           'fmp-ui-modal--zoom': props.position === 'center' && show
         }
       ]" @tap.stop="noop">
-        <view class="fmp-ui-modal__header">
+        <view v-if="hasHeader" class="fmp-ui-modal__header">
           <view class="fmp-ui-modal__title-wrap">
             <view v-if="mergedType !== 'default'" class="fmp-ui-modal__badge" :class="'fmp-ui-modal__badge--' + mergedType">
               <text class="fmp-ui-modal__badge-glyph">{{ statusGlyph }}</text>
@@ -28,7 +28,7 @@
           <text v-if="props.content" class="fmp-ui-modal__content">{{ props.content }}</text>
           <slot />
         </view>
-        <view class="fmp-ui-modal__footer">
+        <view v-if="hasFooter" class="fmp-ui-modal__footer">
           <slot name="footer" />
           <slot name="action" />
           <view v-if="props.negativeText || props.positiveText" class="fmp-ui-modal__actions">
@@ -60,7 +60,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useSlots } from 'vue'
 import type { ModalProps, ModalType } from './types'
 
 defineOptions({ name: 'NModal' })
@@ -81,6 +81,7 @@ const props = withDefaults(defineProps<ModalProps>(), {
 })
 
 const show = defineModel<boolean>('show', { default: false })
+const slots = useSlots()
 
 const emit = defineEmits<{
   positiveClick: []
@@ -91,6 +92,12 @@ const emit = defineEmits<{
 }>()
 
 const mergedType = computed<ModalType>(() => props.type || 'default')
+const hasHeader = computed(() =>
+  Boolean(props.title || props.closable || mergedType.value !== 'default' || slots.header)
+)
+const hasFooter = computed(() =>
+  Boolean(props.negativeText || props.positiveText || slots.footer || slots.action)
+)
 
 const statusGlyph = computed(() => {
   const current = mergedType.value
@@ -222,7 +229,7 @@ function onAfterLeave() {
 .fmp-ui-modal__title {
   font-size: 16px;
   font-weight: 600;
-  color: rgb(31, 34, 37);
+  color: var(--fmp-ui-text-color, rgb(31, 34, 37));
 }
 .fmp-ui-modal__close {
   display: flex;
@@ -260,7 +267,8 @@ function onAfterLeave() {
   column-gap: 8px;
 }
 .fmp-ui-modal__btn {
-  display: inline-flex;
+  display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
   column-gap: 6px;

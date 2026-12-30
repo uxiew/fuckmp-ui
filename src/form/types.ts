@@ -2,14 +2,21 @@ export type FormSize = 'small' | 'medium' | 'large'
 export type FormLabelPlacement = 'top' | 'left'
 export type FormLabelAlign = 'left' | 'right'
 export type FormValidationStatus = 'success' | 'warning' | 'error'
+export type FormRuleType = 'string' | 'number' | 'boolean' | 'array' | 'object' | 'email' | 'url'
+export type FormRuleLevel = 'error' | 'warning'
 
 export interface FormItemRule {
   required?: boolean
   message?: string
+  type?: FormRuleType
+  len?: number
   min?: number
   max?: number
+  whitespace?: boolean
   pattern?: string
+  level?: FormRuleLevel
   trigger?: string | string[]
+  validator?: (rule: FormItemRule, value: unknown) => boolean | Error | string
 }
 
 export type FormRules = Record<string, FormItemRule | FormItemRule[]>
@@ -22,6 +29,7 @@ export interface FormValidationError {
 export interface FormValidateResult {
   valid: boolean
   errors: FormValidationError[]
+  warnings?: FormValidationError[]
 }
 
 export interface FormInst {
@@ -29,9 +37,14 @@ export interface FormInst {
   restoreValidation: () => void
 }
 
+export interface FormFieldCheckOutcome {
+  message: string
+  level: FormRuleLevel
+}
+
 export interface FormRegisteredField {
   path: string
-  runValidate: (trigger?: string) => string
+  runValidate: (trigger?: string) => string | FormFieldCheckOutcome
   clearValidate: () => void
 }
 

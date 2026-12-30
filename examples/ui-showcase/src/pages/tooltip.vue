@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--native">Native 组件</text>
-        <text class="showcase-badge">108 / 114</text>
+        <text class="showcase-badge">122 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">反馈 · 深色高对比度提示气泡</text>

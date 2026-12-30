@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--native">Native 组件</text>
-        <text class="showcase-badge">50 / 114</text>
+        <text class="showcase-badge">59 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">数据展示 · 嵌套 text 跨行无缝折行</text>
@@ -40,9 +40,9 @@
         <text class="showcase-pager__hint">‹ 上一组件</text>
         <text class="showcase-pager__name">Heatmap 热力图</text>
       </navigator>
-      <navigator class="showcase-pager__btn showcase-pager__btn--next" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/icon" open-type="redirectTo">
+      <navigator class="showcase-pager__btn showcase-pager__btn--next" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/hr" open-type="redirectTo">
         <text class="showcase-pager__hint">下一组件 ›</text>
-        <text class="showcase-pager__name">Icon 图标</text>
+        <text class="showcase-pager__name">Hr 水平分隔线</text>
       </navigator>
     </view>
   </view>

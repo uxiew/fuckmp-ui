@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--native">Native 组件</text>
-        <text class="showcase-badge">76 / 114</text>
+        <text class="showcase-badge">87 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">数据展示 · 五次缓出数字滚动</text>
@@ -47,9 +47,9 @@
         <text class="showcase-pager__hint">‹ 上一组件</text>
         <text class="showcase-pager__name">Notification 通知</text>
       </navigator>
-      <navigator class="showcase-pager__btn showcase-pager__btn--next" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/page-header" open-type="redirectTo">
+      <navigator class="showcase-pager__btn showcase-pager__btn--next" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/ol" open-type="redirectTo">
         <text class="showcase-pager__hint">下一组件 ›</text>
-        <text class="showcase-pager__name">PageHeader 页头</text>
+        <text class="showcase-pager__name">Ol 有序列表</text>
       </navigator>
     </view>
   </view>

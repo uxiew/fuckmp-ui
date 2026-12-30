@@ -1,0 +1,201 @@
+--- WXML ---
+<view class="{{'fmp-ui-drawer-content' + ' ' + (bordered ? 'fmp-ui-drawer-content--bordered' : '')}} fmp-scope-SCOPE"><view wx:if="{{hasHeader}}" class="fmp-ui-drawer-content__header fmp-scope-SCOPE"><view class="fmp-ui-drawer-content__title-wrap fmp-scope-SCOPE"><text wx:if="{{title}}" class="fmp-ui-drawer-content__title fmp-scope-SCOPE">{{title}}</text><slot wx:else name="header"></slot></view><button wx:if="{{closable}}" hover-class="fmp-ui-drawer-content__close--pressed" aria-label="关闭抽屉" catch:tap="onClose" class="fmp-ui-drawer-content__close fmp-scope-SCOPE"><text class="fmp-ui-drawer-content__close-icon fmp-scope-SCOPE">×</text></button></view><scroll-view wx:if="{{nativeScrollbar}}" scroll-y="" class="fmp-ui-drawer-content__body fmp-scope-SCOPE"><slot></slot></scroll-view><view wx:else class="fmp-ui-drawer-content__body fmp-ui-drawer-content__body--plain fmp-scope-SCOPE"><slot></slot></view><view wx:if="{{fmpSlotPresence.s_666f6f746572}}" class="fmp-ui-drawer-content__footer fmp-scope-SCOPE"><slot name="footer"></slot></view></view>
+
+--- WXSS ---
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.fmp-ui-drawer-content.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+}
+.fmp-ui-drawer-content__header.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+}
+.fmp-ui-drawer-content--bordered .fmp-ui-drawer-content__header.fmp-scope-SCOPE {
+  border-bottom: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
+}
+.fmp-ui-drawer-content__title-wrap.fmp-scope-SCOPE {
+  flex: 1;
+  min-width: 0;
+}
+.fmp-ui-drawer-content__title.fmp-scope-SCOPE {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--fmp-ui-text-color, rgb(31, 34, 37));
+}
+.fmp-ui-drawer-content__close.fmp-scope-SCOPE {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: rgb(118, 124, 130);
+  transition: background-color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-drawer-content__close.fmp-scope-SCOPE::after { border: 0; }
+.fmp-ui-drawer-content__close--pressed.fmp-scope-SCOPE { background: rgba(46, 51, 56, 0.08); }
+.fmp-ui-drawer-content__close-icon.fmp-scope-SCOPE { font-size: 18px; line-height: 1; }
+.fmp-ui-drawer-content__body.fmp-scope-SCOPE {
+  flex: 1;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 16px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.fmp-ui-drawer-content__footer.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  -moz-column-gap: 8px;
+       column-gap: 8px;
+  padding: 12px 16px 16px;
+}
+.fmp-ui-drawer-content--bordered .fmp-ui-drawer-content__footer.fmp-scope-SCOPE {
+  border-top: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "apply-shared"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: function() {
+            return {};
+          },
+    properties: {
+      title: {
+        type: String,
+        value: ""
+      },
+      closable: {
+        type: Boolean,
+        value: false
+      },
+      bordered: {
+        type: Boolean,
+        value: true
+      },
+      nativeScrollbar: {
+        type: Boolean,
+        value: true
+      },
+      fmpInject: {
+        type: Object,
+        value: {}
+      },
+      fmpSlotPresence: {
+        type: Object,
+        value: {}
+      }
+    },
+    methods: {
+      onClose: function() {
+  this.triggerEvent('close');
+  if (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_drawer', 'drawer', null, false)) __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_drawer', 'drawer', null, false).closeDrawer();
+},
+      _emitClose: function(detail) { this.triggerEvent('close', detail) },
+      _computed_hasHeader: function() {
+    return Boolean(this.properties.title || this.properties.closable || Boolean(this.data.fmpSlotPresence && this.data.fmpSlotPresence.s_686561646572))
+  },
+      _computed_drawer: function() {
+    return __fmpComposition.readInject(this, this.properties.fmpInject, "k_fmp_2d_ui_2d_drawer", "drawer", null, true)
+  },
+      _updateComputed: function(changes) {
+    const table = [["hasHeader",["title","closable","fmpSlotPresence"]],["drawer",["fmpInject"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  }
+    },
+    observers: {
+      title: function() {
+    if (this.__computedReady) this._updateComputed(["title"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      closable: function() {
+    if (this.__computedReady) this._updateComputed(["closable"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      fmpSlotPresence: function() {
+    if (this.__computedReady) this._updateComputed(["fmpSlotPresence"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      fmpInject: function() {
+    if (this.__computedReady) this._updateComputed(["fmpInject"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    lifetimes: {
+      attached: function() {
+    this.__fmpInjectDetached = false; if (typeof this._updateComputed === 'function') { this._updateComputed(); }
+  }
+    },
+    options: {
+      multipleSlots: true
+    },
+    _reactiveVariables: [{
+        name: "hasHeader",
+        type: "computed",
+        initialValue: function() { return Boolean(this.properties.title || this.properties.closable || Boolean(this.data.fmpSlotPresence && this.data.fmpSlotPresence.s_686561646572)) }
+      }, {
+        name: "drawer",
+        type: "computed",
+        initialValue: function() { return __fmpComposition.readInject(this, this.properties.fmpInject, "k_fmp_2d_ui_2d_drawer", "drawer", null, true) }
+      }],
+    _fmpInjectKeys: ["k_fmp_2d_ui_2d_drawer"]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

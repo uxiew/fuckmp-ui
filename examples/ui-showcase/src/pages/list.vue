@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--native">Native 组件</text>
-        <text class="showcase-badge">66 / 114</text>
+        <text class="showcase-badge">77 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">数据展示</text>
@@ -51,9 +51,9 @@
       <text class="demo-code" user-select>{{ snippet }}</text>
     </view>
     <view class="showcase-pager">
-      <navigator class="showcase-pager__btn" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/layout-sider" open-type="redirectTo">
+      <navigator class="showcase-pager__btn" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/li" open-type="redirectTo">
         <text class="showcase-pager__hint">‹ 上一组件</text>
-        <text class="showcase-pager__name">LayoutSider 布局侧边栏</text>
+        <text class="showcase-pager__name">Li 列表项</text>
       </navigator>
       <navigator class="showcase-pager__btn showcase-pager__btn--next" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/list-item" open-type="redirectTo">
         <text class="showcase-pager__hint">下一组件 ›</text>

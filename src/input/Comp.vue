@@ -3,7 +3,7 @@
     'fmp-ui-input-frame--' + mergedSize,
     {
       'fmp-ui-input-frame--focused': focused && !isDisabled,
-      'fmp-ui-input-frame--with-clear': showClear,
+      'fmp-ui-input-frame--with-clear': showClear || showPasswordToggle || props.loading,
       'fmp-ui-input-frame--round': props.round,
       'fmp-ui-input-frame--disabled': isDisabled,
       'fmp-ui-input-frame--textarea': props.type === 'textarea',
@@ -12,16 +12,28 @@
       'fmp-ui-input-frame--success': mergedStatus === 'success'
     }
   ]">
-    <view class="fmp-ui-input__prefix"><slot name="prefix" /></view>
+    <view v-if="slots.prefix" class="fmp-ui-input__prefix"><slot name="prefix" /></view>
     <textarea v-if="props.type === 'textarea'" class="fmp-ui-input fmp-ui-input--textarea"
+      :style="textareaStyle" :auto-height="props.autosize"
       :value="value" :placeholder="props.placeholder" :disabled="isDisabled || props.readonly"
       :maxlength="props.maxlength" :focus="focusRequested && !props.disabled"
       @input="onInput" @focus="onFocus" @blur="onBlur" />
     <input v-else class="fmp-ui-input" :value="value" :placeholder="props.placeholder"
-      :disabled="isDisabled || props.readonly" :password="props.type === 'password'"
+      :disabled="isDisabled || props.readonly" :password="isPasswordMasked"
       :maxlength="props.maxlength" :focus="focusRequested && !props.disabled"
       @input="onInput" @focus="onFocus" @blur="onBlur" />
-    <view class="fmp-ui-input__suffix"><slot name="suffix" /></view>
+    <view v-if="slots.suffix" class="fmp-ui-input__suffix"><slot name="suffix" /></view>
+    <view v-if="props.loading" class="fmp-ui-input__spinner">
+      <view class="fmp-ui-input__spinner-track" />
+      <view class="fmp-ui-input__spinner-clip">
+        <view class="fmp-ui-input__spinner-arc" />
+      </view>
+    </view>
+    <button v-if="showPasswordToggle && !showClear" class="fmp-ui-input-eye"
+      hover-class="fmp-ui-input-clear--pressed" aria-label="切换密码显示"
+      @tap.stop="togglePassword">
+      <text class="fmp-ui-input-eye__text">{{ passwordRevealed ? '隐' : '显' }}</text>
+    </button>
     <button v-if="showClear" class="fmp-ui-input-clear" hover-class="fmp-ui-input-clear--pressed" aria-label="清空输入"
       @touchstart.stop="onClearStart" @touchend.stop="clear" @touchcancel.stop="onClearCancel" @tap.stop="clear">
       <text class="fmp-ui-input-clear-icon">×</text>
@@ -31,30 +43,96 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject, nextTick, ref } from 'vue'
+import { computed, inject, nextTick, ref, useSlots, watch } from 'vue'
 import type { FormItemContext } from '../form-item/types'
 import type { InputProps, InputSize } from './types'
 
+defineOptions({ name: 'NInput' })
+
 const props = withDefaults(defineProps<InputProps>(), {
-  placeholder: '', disabled: false, readonly: false, clearable: false, round: false,
-  type: 'text', maxlength: 140, showCount: false
+  defaultValue: '',
+  placeholder: '',
+  disabled: false,
+  readonly: false,
+  clearable: false,
+  round: false,
+  type: 'text',
+  maxlength: 140,
+  showCount: false,
+  showPasswordOn: '',
+  rows: 3,
+  autosize: false,
+  loading: false
 })
+
 const value = defineModel<string>('value', { default: '' })
-const emit = defineEmits<{ clear: [] }>()
+const emit = defineEmits<{
+  clear: []
+  change: [value: string]
+}>()
+
+const slots = useSlots()
 const formItem = inject<FormItemContext | null>('fmp-ui-form-item', null)
 const focused = ref(false)
 const focusRequested = ref(false)
 const clearing = ref(false)
+const dirtySinceFocus = ref(false)
+const passwordRevealed = ref(false)
+const defaultApplied = ref(false)
+
+watch(
+  () => props.defaultValue,
+  nextDefault => {
+    if (!defaultApplied.value && !value.value && nextDefault) {
+      defaultApplied.value = true
+      value.value = nextDefault
+    }
+  },
+  { immediate: true }
+)
+
 const isDisabled = computed(() => Boolean(props.disabled) || (formItem ? formItem.disabled.value : false))
 const mergedSize = computed<InputSize>(() => props.size || (formItem ? formItem.size.value : 'medium') || 'medium')
 const mergedStatus = computed(() => props.status || (formItem ? formItem.status.value : ''))
-const showClear = computed(() => props.clearable && !isDisabled.value && !props.readonly && value.value !== '' && (focused.value || clearing.value))
-const countText = computed(() => props.maxlength > 0 ? value.value.length + ' / ' + props.maxlength : String(value.value.length))
+const showPasswordToggle = computed(() =>
+  props.type === 'password' && Boolean(props.showPasswordOn) && !isDisabled.value
+)
+const isPasswordMasked = computed(() => props.type === 'password' && !passwordRevealed.value)
+const showClear = computed(() =>
+  props.clearable && !isDisabled.value && !props.readonly && value.value !== '' && (focused.value || clearing.value)
+)
+const countText = computed(() =>
+  props.maxlength > 0 ? `${value.value.length} / ${props.maxlength}` : `${value.value.length}`
+)
+const textareaStyle = computed(() => {
+  if (props.autosize) return 'min-height: 48px;'
+  const rowCount = props.rows && props.rows > 0 ? Math.floor(props.rows) : 3
+  return `height: ${rowCount * 22 + 6}px;`
+})
+
+function togglePassword() {
+  if (isDisabled.value) return
+  passwordRevealed.value = !passwordRevealed.value
+}
+
+function focus() {
+  if (isDisabled.value) return
+  focusRequested.value = false
+  nextTick(() => {
+    focusRequested.value = true
+  })
+}
+
+function blur() {
+  focusRequested.value = false
+  focused.value = false
+}
 
 function clear() {
   if (!showClear.value) return
   clearing.value = false
   value.value = ''
+  dirtySinceFocus.value = false
   emit('clear')
   if (formItem) formItem.notifyChange()
   focusRequested.value = false
@@ -72,28 +150,51 @@ function onClearCancel() {
 }
 
 function onFocus() {
-  if (!isDisabled.value) focused.value = true
+  if (!isDisabled.value) {
+    focused.value = true
+  }
 }
 
 function onBlur() {
   focused.value = false
   focusRequested.value = false
+  if (dirtySinceFocus.value) {
+    dirtySinceFocus.value = false
+    emit('change', value.value)
+  }
   if (formItem) formItem.notifyBlur()
 }
 
-function onInput(event: Event | { detail: { value: string } }) {
-  if ('detail' in event && typeof event.detail === 'object') {
-    value.value = event.detail.value
-  } else if ('target' in event) {
-    const field = event.target as HTMLInputElement | null
-    if (field) value.value = field.value
+function onInput(event: unknown) {
+  const e = event as {
+    detail?: { value?: string }
+    target?: { value?: string } | null
   }
+  if (e && e.detail && typeof e.detail.value === 'string') {
+    value.value = e.detail.value
+  } else if (e && e.target && typeof e.target.value === 'string') {
+    value.value = e.target.value
+  }
+  dirtySinceFocus.value = true
   if (formItem) formItem.notifyChange()
 }
+
+function clearValue() {
+  if (isDisabled.value || props.readonly) return
+  clearing.value = false
+  dirtySinceFocus.value = false
+  value.value = ''
+  if (formItem) formItem.notifyChange()
+}
+
+defineExpose({
+  focus,
+  blur,
+  clear: clearValue
+})
 </script>
 
 <style scoped fmp-css-vars="preserve">
-/* 自定义组件默认按内容收缩。竖向 Space 是 flex-start，输入框会缩成占位符那么宽，textarea 再叠上计数就会挤成一团。 */
 :host { display: block; width: 100%; }
 .fmp-ui-input-frame {
   position: relative;
@@ -147,10 +248,11 @@ function onInput(event: Event | { detail: { value: string } }) {
 .fmp-ui-input-frame--small .fmp-ui-input { height: 26px; }
 .fmp-ui-input-frame--large .fmp-ui-input { height: 38px; font-size: 15px; }
 .fmp-ui-input--textarea { height: 72px; width: 100%; }
-.fmp-ui-input-frame--with-clear { padding-right: 32px; }
-.fmp-ui-input__prefix,
-.fmp-ui-input__suffix { color: rgb(118, 124, 130); font-size: 14px; }
-.fmp-ui-input-clear {
+.fmp-ui-input-frame--with-clear { padding-right: 34px; }
+.fmp-ui-input__prefix { margin-right: 6px; color: rgb(118, 124, 130); font-size: 14px; }
+.fmp-ui-input__suffix { margin-left: 6px; color: rgb(118, 124, 130); font-size: 14px; }
+.fmp-ui-input-clear,
+.fmp-ui-input-eye {
   position: absolute;
   top: 50%;
   right: 4px;
@@ -165,7 +267,8 @@ function onInput(event: Event | { detail: { value: string } }) {
   background: transparent;
   transition: opacity 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
-.fmp-ui-input-clear::after { border: 0; }
+.fmp-ui-input-clear::after,
+.fmp-ui-input-eye::after { border: 0; }
 .fmp-ui-input-clear--pressed { opacity: 0.7; }
 .fmp-ui-input-clear-icon {
   width: 16px;
@@ -176,7 +279,51 @@ function onInput(event: Event | { detail: { value: string } }) {
   font-size: 12px;
   line-height: 16px;
   text-align: center;
-  transition: background-color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-input-eye__text {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(142, 148, 156, 0.14);
+  color: rgb(82, 88, 96);
+  font-size: 11px;
+  line-height: 1.3;
+}
+.fmp-ui-input__spinner {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  margin-left: 6px;
+  animation: fmp-ui-input-spin 0.8s linear infinite;
+}
+.fmp-ui-input__spinner-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--fmp-ui-primary-color, #18a058);
+  border-radius: 50%;
+  opacity: 0.24;
+}
+.fmp-ui-input__spinner-clip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 7px;
+  height: 14px;
+  overflow: hidden;
+}
+.fmp-ui-input__spinner-arc {
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--fmp-ui-primary-color, #18a058);
+  border-radius: 50%;
+}
+@keyframes fmp-ui-input-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 .fmp-ui-input__count {
   position: absolute;

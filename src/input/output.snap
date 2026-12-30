@@ -44,13 +44,68 @@ function classes(value, encoded) {
   }
   return out.join(' ').trim();
 }
-
-module.exports = { classes: classes };
+var unitless = ' animation-iteration-count aspect-ratio border-image-outset border-image-slice border-image-width box-flex box-flex-group box-ordinal-group column-count columns fill-opacity flex flex-grow flex-negative flex-order flex-positive flex-shrink flood-opacity font-weight grid-area grid-column grid-column-end grid-column-span grid-column-start grid-row grid-row-end grid-row-span grid-row-start line-clamp line-height opacity order orphans scale stop-opacity stroke-dasharray stroke-dashoffset stroke-miterlimit stroke-opacity stroke-width tab-size widows z-index zoom ';
+function declaration(name, value) {
+  if (isArray(value)) {
+    var out = '';
+    for (var i = 0; i < value.length; i++) out += declaration(name, value[i]);
+    return out;
+  }
+  if (typeof value !== 'string' && typeof value !== 'number') return '';
+  if (typeof value === 'number' && value !== 0 && name.slice(0, 2) !== '--') {
+    var property = name.replace(getRegExp('^-(webkit|moz|ms|o)-'), '');
+    if (unitless.indexOf(' ' + property + ' ') === -1) value += 'px';
+  }
+  return name + ': ' + value + ';';
+}
+function mergeStyles(value, names, values, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (!value) return;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (var i = 0; i < value.length; i++) mergeStyles(value[i], names, values, kind === 1);
+    return;
+  }
+  var entries = [];
+  if (typeof value === 'string') {
+    var list = value.split(getRegExp(';(?![^(]*[)])'));
+    for (var j = 0; j < list.length; j++) {
+      var colon = list[j].indexOf(':');
+      if (colon !== -1) entries.push([list[j].slice(0, colon).trim(), list[j].slice(colon + 1).trim()]);
+    }
+  } else if (typeof value === 'object') entries = kind === 2 ? value : pairs(value);
+  for (var k = 0; k < entries.length; k++) {
+    if (!entries[k]) continue;
+    var name = entries[k][0];
+    if (name.slice(0, 2) !== '--') {
+      var css = '';
+      for (var c = 0; c < name.length; c++) {
+        var ch = name.charAt(c);
+        css += ch.toLowerCase() === ch ? ch : '-' + ch.toLowerCase();
+      }
+      name = css.slice(0, 3) === 'ms-' ? '-' + css : css;
+    }
+    var index = names.indexOf(name);
+    if (index === -1) {
+      index = names.length;
+      names.push(name);
+    }
+    values[index] = entries[k][1];
+  }
+}
+function styles(value, encoded) {
+  if (encoded && value[0] === 0 && typeof value[1] === 'string') return value[1];
+  if (typeof value === 'string') return value;
+  var names = [], values = [], out = '';
+  mergeStyles(value, names, values, encoded);
+  for (var i = 0; i < names.length; i++) out += declaration(names[i], values[i]);
+  return out;
+}
+module.exports = { classes: classes, styles: styles };
 </wxs>
-<view class="{{'fmp-ui-input-frame' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-input-frame--' + mergedSize)], [2, [['fmp-ui-input-frame--focused', focused && !isDisabled], ['fmp-ui-input-frame--with-clear', showClear], ['fmp-ui-input-frame--round', round], ['fmp-ui-input-frame--disabled', isDisabled], ['fmp-ui-input-frame--textarea', type === 'textarea'], ['fmp-ui-input-frame--warning', mergedStatus === 'warning'], ['fmp-ui-input-frame--error', mergedStatus === 'error'], ['fmp-ui-input-frame--success', mergedStatus === 'success']]]]], true))}} fmp-scope-SCOPE"><view class="fmp-ui-input__prefix fmp-scope-SCOPE"><slot name="prefix"></slot></view><textarea wx:if="{{type === 'textarea'}}" value="{{value}}" placeholder="{{placeholder}}" disabled="{{isDisabled || readonly}}" maxlength="{{maxlength}}" focus="{{focusRequested && !disabled}}" bind:input="onInput" bind:focus="onFocus" bind:blur="onBlur" class="fmp-ui-input fmp-ui-input--textarea fmp-scope-SCOPE"></textarea><input wx:else value="{{value}}" placeholder="{{placeholder}}" disabled="{{isDisabled || readonly}}" password="{{type === 'password'}}" maxlength="{{maxlength}}" focus="{{focusRequested && !disabled}}" bind:input="onInput" bind:focus="onFocus" bind:blur="onBlur" class="fmp-ui-input fmp-scope-SCOPE" /><view class="fmp-ui-input__suffix fmp-scope-SCOPE"><slot name="suffix"></slot></view><button wx:if="{{showClear}}" hover-class="fmp-ui-input-clear--pressed" aria-label="清空输入" catch:touchstart="onClearStart" catch:touchend="clear" catch:touchcancel="onClearCancel" catch:tap="clear" class="fmp-ui-input-clear fmp-scope-SCOPE"><text class="fmp-ui-input-clear-icon fmp-scope-SCOPE">×</text></button><text wx:if="{{showCount}}" class="fmp-ui-input__count fmp-scope-SCOPE">{{countText}}</text></view>
+<view class="{{'fmp-ui-input-frame' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-input-frame--' + mergedSize)], [2, [['fmp-ui-input-frame--focused', focused && !isDisabled], ['fmp-ui-input-frame--with-clear', showClear || showPasswordToggle || loading], ['fmp-ui-input-frame--round', round], ['fmp-ui-input-frame--disabled', isDisabled], ['fmp-ui-input-frame--textarea', type === 'textarea'], ['fmp-ui-input-frame--warning', mergedStatus === 'warning'], ['fmp-ui-input-frame--error', mergedStatus === 'error'], ['fmp-ui-input-frame--success', mergedStatus === 'success']]]]], true))}} fmp-scope-SCOPE"><view wx:if="{{fmpSlotPresence.s_707265666978}}" class="fmp-ui-input__prefix fmp-scope-SCOPE"><slot name="prefix"></slot></view><textarea wx:if="{{type === 'textarea'}}" auto-height="{{autosize}}" value="{{value}}" placeholder="{{placeholder}}" disabled="{{isDisabled || readonly}}" maxlength="{{maxlength}}" focus="{{focusRequested && !disabled}}" bind:input="onInput" bind:focus="onFocus" bind:blur="onBlur" class="fmp-ui-input fmp-ui-input--textarea fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (textareaStyle)], true)}}"></textarea><input wx:else value="{{value}}" placeholder="{{placeholder}}" disabled="{{isDisabled || readonly}}" password="{{isPasswordMasked}}" maxlength="{{maxlength}}" focus="{{focusRequested && !disabled}}" bind:input="onInput" bind:focus="onFocus" bind:blur="onBlur" class="fmp-ui-input fmp-scope-SCOPE" /><view wx:if="{{fmpSlotPresence.s_737566666978}}" class="fmp-ui-input__suffix fmp-scope-SCOPE"><slot name="suffix"></slot></view><view wx:if="{{loading}}" class="fmp-ui-input__spinner fmp-scope-SCOPE"><view class="fmp-ui-input__spinner-track fmp-scope-SCOPE"></view><view class="fmp-ui-input__spinner-clip fmp-scope-SCOPE"><view class="fmp-ui-input__spinner-arc fmp-scope-SCOPE"></view></view></view><button wx:if="{{showPasswordToggle && !showClear}}" hover-class="fmp-ui-input-clear--pressed" aria-label="切换密码显示" catch:tap="togglePassword" class="fmp-ui-input-eye fmp-scope-SCOPE"><text class="fmp-ui-input-eye__text fmp-scope-SCOPE">{{passwordRevealed ? '隐' : '显'}}</text></button><button wx:if="{{showClear}}" hover-class="fmp-ui-input-clear--pressed" aria-label="清空输入" catch:touchstart="onClearStart" catch:touchend="clear" catch:touchcancel="onClearCancel" catch:tap="clear" class="fmp-ui-input-clear fmp-scope-SCOPE"><text class="fmp-ui-input-clear-icon fmp-scope-SCOPE">×</text></button><text wx:if="{{showCount}}" class="fmp-ui-input__count fmp-scope-SCOPE">{{countText}}</text></view>
 
 --- WXSS ---
-/* 自定义组件默认按内容收缩。竖向 Space 是 flex-start，输入框会缩成占位符那么宽，textarea 再叠上计数就会挤成一团。 */
 :host { display: block; width: 100%; }
 .fmp-ui-input-frame.fmp-scope-SCOPE {
   position: relative;
@@ -104,9 +159,10 @@ module.exports = { classes: classes };
 .fmp-ui-input-frame--small .fmp-ui-input.fmp-scope-SCOPE { height: 26px; }
 .fmp-ui-input-frame--large .fmp-ui-input.fmp-scope-SCOPE { height: 38px; font-size: 15px; }
 .fmp-ui-input--textarea.fmp-scope-SCOPE { height: 72px; width: 100%; }
-.fmp-ui-input-frame--with-clear.fmp-scope-SCOPE { padding-right: 32px; }
-.fmp-ui-input__prefix.fmp-scope-SCOPE, .fmp-ui-input__suffix.fmp-scope-SCOPE { color: rgb(118, 124, 130); font-size: 14px; }
-.fmp-ui-input-clear.fmp-scope-SCOPE {
+.fmp-ui-input-frame--with-clear.fmp-scope-SCOPE { padding-right: 34px; }
+.fmp-ui-input__prefix.fmp-scope-SCOPE { margin-right: 6px; color: rgb(118, 124, 130); font-size: 14px; }
+.fmp-ui-input__suffix.fmp-scope-SCOPE { margin-left: 6px; color: rgb(118, 124, 130); font-size: 14px; }
+.fmp-ui-input-clear.fmp-scope-SCOPE, .fmp-ui-input-eye.fmp-scope-SCOPE {
   position: absolute;
   top: 50%;
   right: 4px;
@@ -121,7 +177,7 @@ module.exports = { classes: classes };
   background: transparent;
   transition: opacity 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
-.fmp-ui-input-clear.fmp-scope-SCOPE::after { border: 0; }
+.fmp-ui-input-clear.fmp-scope-SCOPE::after, .fmp-ui-input-eye.fmp-scope-SCOPE::after { border: 0; }
 .fmp-ui-input-clear--pressed.fmp-scope-SCOPE { opacity: 0.7; }
 .fmp-ui-input-clear-icon.fmp-scope-SCOPE {
   width: 16px;
@@ -132,7 +188,51 @@ module.exports = { classes: classes };
   font-size: 12px;
   line-height: 16px;
   text-align: center;
-  transition: background-color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-input-eye__text.fmp-scope-SCOPE {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(142, 148, 156, 0.14);
+  color: rgb(82, 88, 96);
+  font-size: 11px;
+  line-height: 1.3;
+}
+.fmp-ui-input__spinner.fmp-scope-SCOPE {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  margin-left: 6px;
+  animation: fmp-ui-input-spin 0.8s linear infinite;
+}
+.fmp-ui-input__spinner-track.fmp-scope-SCOPE {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--fmp-ui-primary-color, #18a058);
+  border-radius: 50%;
+  opacity: 0.24;
+}
+.fmp-ui-input__spinner-clip.fmp-scope-SCOPE {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 7px;
+  height: 14px;
+  overflow: hidden;
+}
+.fmp-ui-input__spinner-arc.fmp-scope-SCOPE {
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--fmp-ui-primary-color, #18a058);
+  border-radius: 50%;
+}
+@keyframes fmp-ui-input-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 .fmp-ui-input__count.fmp-scope-SCOPE {
   position: absolute;
@@ -164,9 +264,16 @@ const componentOptions = {
     data: {
     focused: false,
     focusRequested: false,
-    clearing: false
+    clearing: false,
+    dirtySinceFocus: false,
+    passwordRevealed: false,
+    defaultApplied: false
   },
     properties: {
+      defaultValue: {
+        type: String,
+        value: ""
+      },
       placeholder: {
         type: String,
         value: ""
@@ -207,6 +314,22 @@ const componentOptions = {
         type: Boolean,
         value: false
       },
+      showPasswordOn: {
+        type: String,
+        value: ""
+      },
+      rows: {
+        type: Number,
+        value: 3
+      },
+      autosize: {
+        type: Boolean,
+        value: false
+      },
+      loading: {
+        type: Boolean,
+        value: false
+      },
       value: {
         type: null,
         value: ""
@@ -214,20 +337,40 @@ const componentOptions = {
       fmpInject: {
         type: Object,
         value: {}
+      },
+      fmpSlotPresence: {
+        type: Object,
+        value: {}
       }
     },
     methods: {
+      togglePassword: function() {
+  if (this.isDisabled.value) return;
+  this.passwordRevealed.value = !this.passwordRevealed.value;
+},
+      focus: function() {
+  if (this.isDisabled.value) return;
+  this.focusRequested.value = false;
+  this._nextTick(() => {
+    this.focusRequested.value = true;
+  });
+},
+      blur: function() {
+  this.focusRequested.value = false;
+  this.focused.value = false;
+},
       clear: function() {
   if (!this.showClear.value) return;
   this.clearing.value = false;
   {
-    const _modelValue = '';
+    const _modelValue2 = '';
     this.setData({
-      'value': _modelValue
+      'value': _modelValue2
     });
     this._updateComputed();
-    this.triggerEvent('update:value', _modelValue);
+    this.triggerEvent('update:value', _modelValue2);
   }
+  this.dirtySinceFocus.value = false;
   this.triggerEvent('clear');
   if (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false)) __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).notifyChange();
   this.focusRequested.value = false;
@@ -242,37 +385,59 @@ const componentOptions = {
   this.clearing.value = false;
 },
       onFocus: function() {
-  if (!this.isDisabled.value) this.focused.value = true;
+  if (!this.isDisabled.value) {
+    this.focused.value = true;
+  }
 },
       onBlur: function() {
   this.focused.value = false;
   this.focusRequested.value = false;
+  if (this.dirtySinceFocus.value) {
+    this.dirtySinceFocus.value = false;
+    this.triggerEvent('change', this.data.value);
+  }
   if (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false)) __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).notifyBlur();
 },
       onInput: function(event) {
-  if ('detail' in event && typeof event.detail === 'object') {
+  const e = event;
+  if (e && e.detail && typeof e.detail.value === 'string') {
     {
-      const _modelValue2 = event.detail.value;
-      this.setData({
-        'value': _modelValue2
-      });
-      this._updateComputed();
-      this.triggerEvent('update:value', _modelValue2);
-    }
-  } else if ('target' in event) {
-    const field = event.target;
-    if (field) {
-      const _modelValue3 = field.value;
+      const _modelValue3 = e.detail.value;
       this.setData({
         'value': _modelValue3
       });
       this._updateComputed();
       this.triggerEvent('update:value', _modelValue3);
     }
+  } else if (e && e.target && typeof e.target.value === 'string') {
+    {
+      const _modelValue4 = e.target.value;
+      this.setData({
+        'value': _modelValue4
+      });
+      this._updateComputed();
+      this.triggerEvent('update:value', _modelValue4);
+    }
+  }
+  this.dirtySinceFocus.value = true;
+  if (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false)) __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).notifyChange();
+},
+      clearValue: function() {
+  if (this.isDisabled.value || this.properties.readonly) return;
+  this.clearing.value = false;
+  this.dirtySinceFocus.value = false;
+  {
+    const _modelValue5 = '';
+    this.setData({
+      'value': _modelValue5
+    });
+    this._updateComputed();
+    this.triggerEvent('update:value', _modelValue5);
   }
   if (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false)) __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).notifyChange();
 },
       _emitClear: function(detail) { this.triggerEvent('clear', detail) },
+      _emitChange: function(detail) { this.triggerEvent('change', detail) },
       _emitUpdateValue: function(detail) { this.triggerEvent('update:value', detail) },
       _computed_isDisabled: function() {
     return Boolean(this.properties.disabled) || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).disabled.value : false)
@@ -283,17 +448,28 @@ const componentOptions = {
       _computed_mergedStatus: function() {
     return this.properties.status || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).status.value : '')
   },
+      _computed_showPasswordToggle: function() {
+    return this.properties.type === 'password' && Boolean(this.properties.showPasswordOn) && !this.isDisabled.value
+  },
+      _computed_isPasswordMasked: function() {
+    return this.properties.type === 'password' && !this.data.passwordRevealed
+  },
       _computed_showClear: function() {
     return this.properties.clearable && !this.isDisabled.value && !this.properties.readonly && this.data.value !== '' && (this.data.focused || this.data.clearing)
   },
       _computed_countText: function() {
-    return this.properties.maxlength > 0 ? this.data.value.length + ' / ' + this.properties.maxlength : String(this.data.value.length)
+    return this.properties.maxlength > 0 ? `${this.data.value.length} / ${this.properties.maxlength}` : `${this.data.value.length}`
+  },
+      _computed_textareaStyle: function() {
+    if (this.properties.autosize) return 'min-height: 48px;';
+  const rowCount = this.properties.rows && this.properties.rows > 0 ? Math.floor(this.properties.rows) : 3;
+  return `height: ${rowCount * 22 + 6}px;`;
   },
       _computed_formItem: function() {
     return __fmpComposition.readInject(this, this.properties.fmpInject, "k_fmp_2d_ui_2d_form_2d_item", "formItem", null, true)
   },
       _updateComputed: function(changes) {
-    const table = [["isDisabled",["disabled","fmpInject"]],["mergedSize",["size","fmpInject"]],["mergedStatus",["status","fmpInject"]],["showClear",["clearable","readonly","value","focused","clearing","disabled","fmpInject"]],["countText",["maxlength","value"]],["formItem",["fmpInject"]]];
+    const table = [["isDisabled",["disabled","fmpInject"]],["mergedSize",["size","fmpInject"]],["mergedStatus",["status","fmpInject"]],["showPasswordToggle",["type","showPasswordOn","disabled","fmpInject"]],["isPasswordMasked",["type","passwordRevealed"]],["showClear",["clearable","readonly","value","focused","clearing","disabled","fmpInject"]],["countText",["maxlength","value"]],["textareaStyle",["autosize","rows"]],["formItem",["fmpInject"]]];
     const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
     const affected = deps => !deps || writes.some(write => deps.some(dep =>
       dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
@@ -314,9 +490,48 @@ const componentOptions = {
       }
     }
     if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  },
+      _createWatcherEntries: function() { return [{
+      kind: "watch",
+      getter: function() { return (function() {
+  return this.properties.defaultValue;
+}).call(this); },
+      triggerRefs: [],
+      cb: function(__newVal, __oldVal, __onCleanup) { return (function(nextDefault) {
+  if (!this.defaultApplied.value && !this.data.value && nextDefault) {
+    this.defaultApplied.value = true;
+    {
+      const _modelValue = nextDefault;
+      this.setData({
+        'value': _modelValue
+      });
+      this._updateComputed();
+      this.triggerEvent('update:value', _modelValue);
+    }
   }
+}).call(this, __newVal, __oldVal, __onCleanup); },
+      immediate: true,
+      deep: false,
+      sourceDepths: undefined,
+      observedProps: ["defaultValue"],
+      once: false,
+      isMultiSource: false,
+      shallowResult: false,
+      
+      directProp: "defaultValue",
+      flush: "pre",
+      active: true,
+      cleanups: [],
+      prev: undefined,
+      prevKey: undefined
+    }]; }
     },
     observers: {
+      defaultValue: function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  },
       disabled: function() {
     if (this.__computedReady) this._updateComputed(["disabled"]);
     if (typeof this._queueWatchers === 'function') this._queueWatchers();
@@ -331,6 +546,14 @@ const componentOptions = {
   },
       status: function() {
     if (this.__computedReady) this._updateComputed(["status"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      type: function() {
+    if (this.__computedReady) this._updateComputed(["type"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      showPasswordOn: function() {
+    if (this.__computedReady) this._updateComputed(["showPasswordOn"]);
     if (typeof this._queueWatchers === 'function') this._queueWatchers();
   },
       readonly: function() {
@@ -348,11 +571,23 @@ const componentOptions = {
       maxlength: function() {
     if (this.__computedReady) this._updateComputed(["maxlength"]);
     if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      rows: function() {
+    if (this.__computedReady) this._updateComputed(["rows"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      autosize: function() {
+    if (this.__computedReady) this._updateComputed(["autosize"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
   }
     },
     lifetimes: {
       attached: function() {
-    this.__fmpInjectDetached = false; if (typeof this._updateComputed === 'function') { this._updateComputed(); }
+    this._initWatchers();
+this.__fmpInjectDetached = false; if (typeof this._updateComputed === 'function') { this._updateComputed(); }
+  },
+      detached: function() {
+    this._stopAllWatchers();
   }
     },
     options: {
@@ -371,6 +606,18 @@ const componentOptions = {
         type: "ref",
         initialValue: false
       }, {
+        name: "dirtySinceFocus",
+        type: "ref",
+        initialValue: false
+      }, {
+        name: "passwordRevealed",
+        type: "ref",
+        initialValue: false
+      }, {
+        name: "defaultApplied",
+        type: "ref",
+        initialValue: false
+      }, {
         name: "isDisabled",
         type: "computed",
         initialValue: function() { return Boolean(this.properties.disabled) || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).disabled.value : false) }
@@ -383,19 +630,37 @@ const componentOptions = {
         type: "computed",
         initialValue: function() { return this.properties.status || (__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false) ? __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form_2d_item', 'formItem', null, false).status.value : '') }
       }, {
+        name: "showPasswordToggle",
+        type: "computed",
+        initialValue: function() { return this.properties.type === 'password' && Boolean(this.properties.showPasswordOn) && !this.isDisabled.value }
+      }, {
+        name: "isPasswordMasked",
+        type: "computed",
+        initialValue: function() { return this.properties.type === 'password' && !this.passwordRevealed.value }
+      }, {
         name: "showClear",
         type: "computed",
         initialValue: function() { return this.properties.clearable && !this.isDisabled.value && !this.properties.readonly && this.data.value !== '' && (this.focused.value || this.clearing.value) }
       }, {
         name: "countText",
         type: "computed",
-        initialValue: function() { return this.properties.maxlength > 0 ? this.data.value.length + ' / ' + this.properties.maxlength : String(this.data.value.length) }
+        initialValue: function() { return this.properties.maxlength > 0 ? `${this.data.value.length} / ${this.properties.maxlength}` : `${this.data.value.length}` }
+      }, {
+        name: "textareaStyle",
+        type: "computed",
+        initialValue: function() {
+  if (this.properties.autosize) return 'min-height: 48px;';
+  const rowCount = this.properties.rows && this.properties.rows > 0 ? Math.floor(this.properties.rows) : 3;
+  return `height: ${rowCount * 22 + 6}px;`;
+}
       }, {
         name: "formItem",
         type: "computed",
         initialValue: function() { return __fmpComposition.readInject(this, this.properties.fmpInject, "k_fmp_2d_ui_2d_form_2d_item", "formItem", null, true) }
       }],
-    _fmpInjectKeys: ["k_fmp_2d_ui_2d_form_2d_item"]
+    _fmpInjectKeys: ["k_fmp_2d_ui_2d_form_2d_item"],
+    behaviors: ["wx://component-export"],
+    export: function() { return __fmpComposition.exportComponent(this, [["focus","focus"],["blur","blur"],["clear","clearValue"]], "__fmp_packages/PACKAGE-comp.vue"); }
   };
 
 // 创建组件

@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--native">Native 组件</text>
-        <text class="showcase-badge">98 / 114</text>
+        <text class="showcase-badge">111 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">表单</text>
@@ -54,9 +54,9 @@
         <text class="showcase-pager__hint">‹ 上一组件</text>
         <text class="showcase-pager__name">Steps 步骤条</text>
       </navigator>
-      <navigator class="showcase-pager__btn showcase-pager__btn--next" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/table" open-type="redirectTo">
+      <navigator class="showcase-pager__btn showcase-pager__btn--next" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/tab-pane" open-type="redirectTo">
         <text class="showcase-pager__hint">下一组件 ›</text>
-        <text class="showcase-pager__name">Table 表格</text>
+        <text class="showcase-pager__name">TabPane 标签面板</text>
       </navigator>
     </view>
   </view>

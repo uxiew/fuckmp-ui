@@ -53,10 +53,21 @@ function unregisterField(path: string) {
 
 async function validate(): Promise<FormValidateResult> {
   const errors: FormValidationError[] = []
+  const warnings: FormValidationError[] = []
   for (const field of fields) {
-    const message = field.runValidate('submit')
-    if (message) {
-      errors.push({ path: field.path, message })
+    const res = field.runValidate('submit')
+    if (typeof res === 'string') {
+      if (res) errors.push({ path: field.path, message: res })
+    } else if (res && res.message) {
+      if (res.level === 'warning') warnings.push({ path: field.path, message: res.message })
+      else errors.push({ path: field.path, message: res.message })
+    }
+  }
+  if (warnings.length > 0) {
+    return {
+      valid: errors.length === 0,
+      errors,
+      warnings
     }
   }
   return {

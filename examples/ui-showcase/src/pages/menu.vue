@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--native">Native 组件</text>
-        <text class="showcase-badge">71 / 114</text>
+        <text class="showcase-badge">82 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">导航 · 单层扁平化零递归菜单</text>

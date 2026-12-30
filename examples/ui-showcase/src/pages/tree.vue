@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--native">Native 组件</text>
-        <text class="showcase-badge">110 / 114</text>
+        <text class="showcase-badge">124 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">数据展示 · 扁平化零递归树形引擎</text>

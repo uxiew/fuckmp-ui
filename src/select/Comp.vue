@@ -31,11 +31,17 @@
             {{ props.multiple ? '完成' : '关闭' }}
           </button>
         </view>
+        <view v-if="props.filterable" class="fmp-ui-select-sheet__search">
+          <input class="fmp-ui-select-sheet__search-input"
+            :value="filterKeyword" placeholder="输入关键词筛选选项"
+            @input="onFilterInput" />
+          <text v-if="filterKeyword" class="fmp-ui-select-sheet__search-clear" @tap.stop="clearFilter">×</text>
+        </view>
         <scroll-view scroll-y class="fmp-ui-select-sheet__list">
-          <view v-if="optionItems.length === 0" class="fmp-ui-select-sheet__empty">
-            <text>暂无可选项</text>
+          <view v-if="filteredOptions.length === 0" class="fmp-ui-select-sheet__empty">
+            <text>{{ props.emptyText }}</text>
           </view>
-          <view v-for="item in optionItems" :key="item.value" class="fmp-ui-select-sheet__option"
+          <view v-for="item in filteredOptions" :key="item.value" class="fmp-ui-select-sheet__option"
             :class="{
               'fmp-ui-select-sheet__option--selected': item.selected,
               'fmp-ui-select-sheet__option--disabled': item.disabled
@@ -51,7 +57,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject } from 'vue'
+import { computed, inject, ref, watch } from 'vue'
 import type { FormItemContext } from '../form-item/types'
 import type { SelectModelValue, SelectOption, SelectProps, SelectSize, SelectValue } from './types'
 
@@ -59,18 +65,40 @@ defineOptions({ name: 'NSelect' })
 
 const props = withDefaults(defineProps<SelectProps>(), {
   options: () => [],
+  defaultValue: null,
   placeholder: '请选择',
   disabled: false,
   clearable: false,
   multiple: false,
+  filterable: false,
+  maxTagCount: 0,
+  emptyText: '暂无可选项',
   title: ''
 })
 
 const value = defineModel<SelectModelValue>('value', { default: null })
 const show = defineModel<boolean>('show', { default: false })
-const emit = defineEmits<{ clear: []; change: [val: SelectModelValue] }>()
+const emit = defineEmits<{
+  clear: []
+  change: [val: SelectModelValue]
+  search: [query: string]
+}>()
 
 const formItem = inject<FormItemContext | null>('fmp-ui-form-item', null)
+const filterKeyword = ref('')
+const defaultApplied = ref(false)
+
+watch(
+  () => props.defaultValue,
+  nextDefault => {
+    const empty = value.value === null || value.value === undefined || (Array.isArray(value.value) && value.value.length === 0)
+    if (!defaultApplied.value && empty && nextDefault !== null && nextDefault !== undefined) {
+      defaultApplied.value = true
+      value.value = nextDefault
+    }
+  },
+  { immediate: true }
+)
 
 const isDisabled = computed(() => Boolean(props.disabled) || (formItem ? formItem.disabled.value : false))
 const mergedSize = computed<SelectSize>(() => props.size || (formItem ? formItem.size.value : 'medium') || 'medium')
@@ -95,13 +123,25 @@ const optionItems = computed(() => {
   }))
 })
 
+const filteredOptions = computed(() => {
+  const q = filterKeyword.value.trim().toLowerCase()
+  if (!props.filterable || !q) return optionItems.value
+  return optionItems.value.filter(
+    item => item.label.toLowerCase().includes(q) || `${item.value}`.toLowerCase().includes(q)
+  )
+})
+
 const displayLabel = computed(() => {
   const selected = optionItems.value.filter(item => item.selected)
-  if (selected.length === 0) {
-    if (!hasSelection.value) return props.placeholder || '请选择'
-    return selectedValues.value.map(item => String(item)).join('、')
+  const labels = selected.length > 0
+    ? selected.map(item => item.label)
+    : selectedValues.value.map(item => `${item}`)
+  if (labels.length === 0) return props.placeholder || '请选择'
+  const cap = props.maxTagCount && props.maxTagCount > 0 ? Math.floor(props.maxTagCount) : 0
+  if (props.multiple && cap > 0 && labels.length > cap) {
+    return labels.slice(0, cap).join('、') + ` +${labels.length - cap}`
   }
-  return selected.map(item => item.label).join('、')
+  return labels.join('、')
 })
 
 const showClear = computed(() => props.clearable && !isDisabled.value && hasSelection.value)
@@ -111,6 +151,7 @@ function noop() {}
 
 function openDropdown() {
   if (isDisabled.value) return
+  filterKeyword.value = ''
   show.value = true
 }
 
@@ -119,7 +160,20 @@ function closeDropdown() {
 }
 
 function onSheetLeave() {
+  filterKeyword.value = ''
   if (formItem) formItem.notifyBlur()
+}
+
+function onFilterInput(event: unknown) {
+  const e = event as { detail?: { value?: string } }
+  const next = typeof e?.detail?.value === 'string' ? e.detail.value : ''
+  filterKeyword.value = next
+  emit('search', next)
+}
+
+function clearFilter() {
+  filterKeyword.value = ''
+  emit('search', '')
 }
 
 function chooseOption(targetValue: SelectValue) {
@@ -154,9 +208,7 @@ function clearSelection() {
 
 <style scoped fmp-css-vars="preserve">
 :host { display: block; width: 100%; }
-.fmp-ui-select-root {
-  width: 100%;
-}
+.fmp-ui-select-root { width: 100%; }
 .fmp-ui-select {
   display: flex;
   flex-direction: row;
@@ -183,10 +235,7 @@ function clearSelection() {
 .fmp-ui-select--success { border-color: var(--fmp-ui-success-color, #18a058); }
 .fmp-ui-select--warning { border-color: var(--fmp-ui-warning-color, #f0a020); }
 .fmp-ui-select--error { border-color: var(--fmp-ui-error-color, #d03050); }
-.fmp-ui-select--disabled {
-  background: rgb(250, 250, 252);
-  opacity: 0.7;
-}
+.fmp-ui-select--disabled { background: rgb(250, 250, 252); opacity: 0.7; }
 .fmp-ui-select__label {
   flex: 1;
   overflow: hidden;
@@ -198,9 +247,7 @@ function clearSelection() {
 }
 .fmp-ui-select--small .fmp-ui-select__label { font-size: 13px; }
 .fmp-ui-select--large .fmp-ui-select__label { font-size: 15px; }
-.fmp-ui-select__label--placeholder {
-  color: rgb(194, 194, 194);
-}
+.fmp-ui-select__label--placeholder { color: rgb(194, 194, 194); }
 .fmp-ui-select__suffix {
   display: flex;
   align-items: center;
@@ -216,9 +263,7 @@ function clearSelection() {
   transform: rotate(45deg);
   transition: transform 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
-.fmp-ui-select__arrow--open {
-  transform: rotate(225deg);
-}
+.fmp-ui-select__arrow--open { transform: rotate(225deg); }
 .fmp-ui-select__clear {
   display: flex;
   align-items: center;
@@ -259,7 +304,7 @@ function clearSelection() {
 .fmp-ui-select-sheet__title {
   font-size: 15px;
   font-weight: 600;
-  color: rgb(31, 34, 37);
+  color: var(--fmp-ui-text-color, rgb(31, 34, 37));
 }
 .fmp-ui-select-sheet__done {
   margin: 0;
@@ -271,9 +316,29 @@ function clearSelection() {
   line-height: 1.2;
 }
 .fmp-ui-select-sheet__done::after { border: 0; }
-.fmp-ui-select-sheet__list {
-  max-height: 260px;
+.fmp-ui-select-sheet__search {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  margin: 10px 16px 4px;
+  padding: 0 10px;
+  height: 32px;
+  border: 1px solid var(--fmp-ui-border-color, rgb(224, 224, 230));
+  border-radius: var(--fmp-ui-radius, 4px);
+  background: var(--fmp-ui-surface-embedded, rgb(247, 247, 250));
 }
+.fmp-ui-select-sheet__search-input {
+  flex: 1;
+  height: 30px;
+  font-size: 13px;
+  color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+}
+.fmp-ui-select-sheet__search-clear {
+  padding: 2px 4px;
+  color: rgb(142, 148, 156);
+  font-size: 15px;
+}
+.fmp-ui-select-sheet__list { max-height: 260px; }
 .fmp-ui-select-sheet__empty {
   padding: 24px 16px;
   text-align: center;
@@ -292,12 +357,8 @@ function clearSelection() {
   background: rgba(24, 160, 88, 0.08);
   color: var(--fmp-ui-primary-color, #18a058);
 }
-.fmp-ui-select-sheet__option--disabled {
-  opacity: 0.42;
-}
-.fmp-ui-select-sheet__option-label {
-  font-size: 14px;
-}
+.fmp-ui-select-sheet__option--disabled { opacity: 0.42; }
+.fmp-ui-select-sheet__option-label { font-size: 14px; }
 .fmp-ui-select-sheet__check {
   font-size: 15px;
   font-weight: 600;

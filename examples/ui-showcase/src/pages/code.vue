@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--native">Native 组件</text>
-        <text class="showcase-badge">22 / 114</text>
+        <text class="showcase-badge">23 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">数据展示 · 零 highlight.js 体积语法高亮与行号</text>

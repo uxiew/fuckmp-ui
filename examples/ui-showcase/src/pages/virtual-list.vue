@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--native">Native 组件</text>
-        <text class="showcase-badge">113 / 114</text>
+        <text class="showcase-badge">128 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">数据展示 · 2,000 行大数据仅挂载十余个真实节点</text>

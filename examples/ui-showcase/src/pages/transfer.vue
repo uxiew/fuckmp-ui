@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--native">Native 组件</text>
-        <text class="showcase-badge">109 / 114</text>
+        <text class="showcase-badge">123 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">表单 · 移动端宽幅分段页签穿梭面板</text>

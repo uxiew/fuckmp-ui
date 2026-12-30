@@ -3,19 +3,21 @@
     <text class="demo-eyebrow">反馈</text>
     <text class="demo-heading">Drawer 抽屉</text>
     <view class="demo-card">
-      <text class="demo-section-title">右侧与底部抽屉面板</text>
+      <text class="demo-section-title">标准 NDrawer + NDrawerContent 组合与底部抽屉</text>
       <NSpace :size="10">
         <NButton type="primary" @click="openRight">右侧抽屉</NButton>
         <NButton @click="openBottom">底部筛选抽屉</NButton>
       </NSpace>
-      <NDrawer v-model:show="rightOpen" placement="right" title="构建诊断详情" :width="260" data-demo-source>
-        <text>当前编译模式：Native-first（零虚拟 DOM）</text>
-        <template #footer>
-          <NButton block size="small" @click="closeRight">我知道了</NButton>
-        </template>
+      <NDrawer v-model:show="rightOpen" placement="right" :width="268" data-demo-source>
+        <NDrawerContent title="构建诊断详情" closable>
+          <text>当前编译模式：Native-first（零虚拟 DOM），支持 NDrawer + NDrawerContent 标准嵌套语法。</text>
+          <template #footer>
+            <NButton block size="small" type="primary" @click="closeRight">我知道了</NButton>
+          </template>
+        </NDrawerContent>
       </NDrawer>
       <NDrawer v-model:show="bottomOpen" placement="bottom" title="环境筛选" :height="220" round>
-        <text>支持 WebView 与 Skyline 双引擎实时切换验收。</text>
+        <text>亦支持直接在 NDrawer 上传 title 的简写模式。</text>
       </NDrawer>
       <text class="demo-result">状态：{{ statusText }}</text>
     </view>
@@ -27,6 +29,7 @@
 import { computed, ref } from 'vue'
 import NButton from 'fuckmp-ui/button'
 import NDrawer from 'fuckmp-ui/drawer'
+import NDrawerContent from 'fuckmp-ui/drawer-content'
 import NSpace from 'fuckmp-ui/space'
 
 const rightOpen = ref(false)

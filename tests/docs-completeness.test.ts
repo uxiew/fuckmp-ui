@@ -87,6 +87,8 @@ describe('fuckmp-ui 文档完整性与 API 一致性门禁', () => {
     expect(pkg.files).toContain('docs/components.md')
     expect(pkg.files).toContain('docs/naive-ui-parity-and-motion.md')
     expect(pkg.files).toContain('docs/roadmap.md')
+    expect(pkg.files).toContain('llms.txt')
+    expect(pkg.files).toContain('llms-full.txt')
 
     const [rootReadme, componentsDoc, motionDoc] = await Promise.all([
       readFile(join(uiRoot, 'README.md'), 'utf8'),
@@ -119,7 +121,7 @@ describe('fuckmp-ui 文档完整性与 API 一致性门禁', () => {
       .map(entry => entry.name)
       .sort()
 
-    expect(componentDirs.length).toBeGreaterThanOrEqual(114)
+    expect(componentDirs.length).toBeGreaterThanOrEqual(129)
 
     const requiredSections = [
       '## 导入',
@@ -305,13 +307,40 @@ describe('fuckmp-ui 文档完整性与 API 一致性门禁', () => {
       .filter(entry => entry.isDirectory())
       .map(entry => entry.name)
       .sort()
-    expect(componentDirs.length).toBeGreaterThanOrEqual(114)
+    expect(componentDirs.length).toBeGreaterThanOrEqual(129)
 
     for (const name of componentDirs) {
       expect(
         catalogContent,
         `skills/fuckmp-ui/references/component-catalog.md 遗漏了组件 fuckmp-ui/${name}`
       ).toContain(`fuckmp-ui/${name}`)
+    }
+  })
+
+  it('生成的 llms.txt 与 llms-full.txt 100% 覆盖全部组件子路径与 5 个静态 Composable 且零宿主机路径泄漏', async () => {
+    const [llmsTxt, llmsFullTxt] = await Promise.all([
+      readFile(join(uiRoot, 'llms.txt'), 'utf8'),
+      readFile(join(uiRoot, 'llms-full.txt'), 'utf8')
+    ])
+
+    expect(llmsTxt).not.toMatch(/\/Users\//)
+    expect(llmsFullTxt).not.toMatch(/\/Users\//)
+    expect(llmsTxt).toContain('./llms-full.txt')
+
+    for (const hook of ['useMessage', 'useDialog', 'useNotification', 'useLoadingBar', 'useModal']) {
+      expect(llmsTxt).toContain(hook)
+    }
+
+    const componentDirs = (await readdir(join(uiRoot, 'src'), { withFileTypes: true }))
+      .filter(entry => entry.isDirectory())
+      .map(entry => entry.name)
+      .sort()
+
+    expect(componentDirs.length).toBeGreaterThanOrEqual(129)
+    for (const name of componentDirs) {
+      expect(llmsTxt, `llms.txt 缺少 fuckmp-ui/${name}`).toContain(`fuckmp-ui/${name}`)
+      expect(llmsTxt, `llms.txt 缺少 ./src/${name}/README.md`).toContain(`./src/${name}/README.md`)
+      expect(llmsFullTxt, `llms-full.txt 缺少 fuckmp-ui/${name}`).toContain(`fuckmp-ui/${name}`)
     }
   })
 })

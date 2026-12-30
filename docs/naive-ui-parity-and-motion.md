@@ -42,7 +42,7 @@
 
 此外，连续反馈与表单微交互同样对齐 Naive UI：
 
-- **`NProgress`**：填充条 `width .3s` 平滑推进；开启 `processing` 时叠加纯白色渐变流光扫光 `@keyframes fmp-ui-progress-sweep`；支持 `indicatorPlacement="inside" | "outside"`。
+- **`NProgress`**：支持 `line` 线形（`width .3s` 平滑推进 + `processing` 流光扫光）与 `circle` / `dashboard`（纯 CSS `conic-gradient` 双引擎圆环与缺口仪表盘，零 `<canvas>` 依赖）。
 - **`NRate`**：支持 `allowHalf` 左右半星触控区，点击星级触发双相位缩放回弹 `@keyframes` 与颜色过渡。
 - **`NInputOtp`、`NQrCode`、`NMarquee` 与 `NLoadingBar`**：`NInputOtp` 采用单隐藏 `<input>` 叠加光标闪烁与字符弹入 `@keyframes`（彻底消除多输入框焦点切换导致的软键盘反复弹跳）；`NQrCode` 纯 TS 生成游程合并 SVG Data URI 单 `<image>`（零 `<canvas>` 层级穿透）；`NMarquee` 双轨无缝位移循环；`NLoadingBar` 顶部细进度条支持 `useLoadingBar()` 推进与淡出收敛。
 - **表单输入与选择器**（`NInput`、`NInputNumber`、`NSelect`、`NCascader`、`NDatePicker`、`NTimePicker`）：聚焦或弹层展开时呈现 `1px` 主色边框与单层 `2px` 半透明外发光环；选择器右侧箭头随弹层开合做 `180deg` 平滑旋转；`NFormItem` 错误反馈文案带 `fadeDown` 入场动画。
@@ -67,4 +67,4 @@ Skyline 渲染引擎采用独立的高性能 C++ 样式与布局管线，不支�
   - `NTabs`：`v-model:value`、`type`（`'line' | 'bar' | 'card' | 'segment'`）、`size`、`justifyContent`、`animated`、`options`（含单页签 `disabled`）。
   - `NCollapse` / `NCollapseItem`：`v-model:expanded-names`、`accordion`、`bordered`、`arrowPlacement`（`'left' | 'right'`）、`#header`、`#header-extra`。
   - `NModal`：`v-model:show`、`preset`（`'dialog' | 'card'`）、`type`（状态图标）、`bordered`、`loading`、`positiveText`、`negativeText`、`maskClosable`、`closable`。
-- **Web DOM 专属能力明确豁免并逐项文档化**：凡依赖浏览器真实 DOM 树、键盘焦点环或运行时 VNode 渲染函数的属性（如 `to` / `teleport`、`trap-focus`、`auto-focus`、`close-on-esc`、`tag`、`attr-type`、`render-*`、JS 对象形式的 `theme` / `themeOverrides`），均不引入伪兼容空壳，而是在各组件 `src/<name>/README.md` 的「小程序适配与未支持 Web 属性」章节中如实列出并提供小程序原生替代做法。
+- **Web DOM 专属能力明确豁免并逐项文档化**：凡依赖浏览器真实 DOM 树、键盘焦点环或运行时 VNode 渲染函数的属性（如 `to` / `teleport`、`trap-focus`、`auto-focus`、`close-on-esc`、`tag`、`attr-type`、`render-*`），均不引入伪兼容空壳，而是在各组件 `src/<name>/README.md` 的「小程序适配与未支持 Web 属性」章节中如实列出并提供小程序原生替代做法。

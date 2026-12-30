@@ -1,43 +1,50 @@
-# NInput
-
-单行文本、密码与多行文本域输入组件，默认占满父容器宽度，聚焦光晕、清除守卫与表单状态继承全面对齐 Naive UI `NInput`。
+# NInput 输入框
 
 ## 导入
 
 ```ts
 import NInput from 'fuckmp-ui/input'
-import type { InputProps, InputSize, InputStatus, InputType } from 'fuckmp-ui/input/types'
+import type {
+  InputInst,
+  InputPasswordToggleTrigger,
+  InputProps,
+  InputSize,
+  InputStatus,
+  InputType
+} from 'fuckmp-ui/input/types'
 ```
 
 ## 说明与视觉动效
 
-- 对齐 Naive UI 浅色输入框：中号高度 `34px`（`tiny 22px / small 28px / large 40px`）、圆角 `3px`、默认描边 `rgb(224, 224, 230)`、占位符 `rgb(194, 194, 194)`。
-- **聚焦描边与单层光晕过渡**：获焦时边框在 `.25s var(--fmp-ui-bezier)` 内平滑过渡至主色 `#18a058` 并浮现 Skyline 安全的单层外发光环 `0 0 0 2px rgba(24, 160, 88, 0.2)`（`warning` / `error` 状态下切换为对应语义光晕）。
-- **无闪烁一键清除**：开启 `clearable` 后，仅在聚焦、非空且可编辑时浮现清除按钮；通过 `touchstart` / `touchend` 竞态保护避免手指按下清除键时输入框先失焦导致按钮消失，清空后自动重获焦点。
+`NInput` 对齐 Naive UI `n-input`，封装微信原生 `<input>` 与 `<textarea>`：聚焦时呈现 `2px` 品牌扩散光晕与 `0.25s var(--fmp-ui-bezier)` 边框过渡，支持 `showPasswordOn="click"` 密码显隐切换、`rows` / `autosize` 多行自适应、Skyline 双引擎安全加载转圈（`loading`）、`useSlots()` 空前后缀包裹节点自动剔除，以及与 `NFormItem` 联动的 `blur` / `change` 校验。示例见 [./demo.md](./demo.md) 与 [../../examples/ui-showcase/src/pages/input.vue](../../examples/ui-showcase/src/pages/input.vue)。
 
 ## Props 与 v-model
 
-- `v-model:value`（`string`，默认 `''`）：输入文本双向绑定值。
-- `type?: 'text' | 'password' | 'textarea'`（默认 `'text'`）：输入模式（`'textarea'` 自动切换为微信原生 `<textarea>`）。
-- `size?: 'tiny' | 'small' | 'medium' | 'large'`（默认继承 `NFormItem` 或 `'medium'`）：输入框尺寸档位。
-- `status?: 'success' | 'warning' | 'error'`（默认继承 `NFormItem` 校验状态）：状态描边与聚焦光晕色。
-- `placeholder?: string`（默认 `''`）：占位提示文本。
-- `disabled?: boolean`（默认 `false`）：禁用态（亦自动继承 `NForm` / `NFormItem` 禁用态）。
-- `readonly?: boolean`（默认 `false`）：只读态（通过禁用底层原生编辑同时保持正常可读字色实现）。
-- `clearable?: boolean`（默认 `false`）：是否启用聚焦态一键清除按钮。
-- `round?: boolean`（默认 `false`）：是否使用胶囊圆角（对单行输入框生效）。
-- `maxlength?: number`（默认 `140`，与微信小程序原生一致）：最大输入字符数。
-- `showCount?: boolean`（默认 `false`）：是否展示实时字数统计（如 `5 / 140`）。
+- `v-model:value`：`string`，默认 `''`，受控文本值。
+- `defaultValue`：`string`，默认 `''`，非受控初始默认值。
+- `placeholder`：`string`，默认 `''`。
+- `disabled`：`boolean`，默认 `false`，继承 `NFormItem` 禁用上下文。
+- `readonly`：`boolean`，默认 `false`。
+- `clearable`：`boolean`，默认 `false`，聚焦且有值时显示清空按钮。
+- `round`：`boolean`，默认 `false`，胶囊圆角外观。
+- `size`：`'tiny' | 'small' | 'medium' | 'large'`，默认继承 `NFormItem` 或 `'medium'`。
+- `type`：`'text' | 'password' | 'textarea'`，默认 `'text'`。
+- `status`：`'success' | 'warning' | 'error'`，默认继承 `NFormItem` 校验状态。
+- `maxlength`：`number`，默认 `140`。
+- `showCount`：`boolean`，默认 `false`，显示字数统计。
+- `showPasswordOn`：`'click' | 'mousedown' | ''`，默认 `''`，`type="password"` 时开启密码显隐切换按钮。
+- `rows`：`number`，默认 `3`，`type="textarea"` 且未开启 `autosize` 时的可见行数。
+- `autosize`：`boolean`，默认 `false`，映射微信 `<textarea auto-height>` 自适应高度。
+- `loading`：`boolean`，默认 `false`，尾部显示双引擎安全加载旋转环。
 
 ## 事件与插槽
 
-- 事件 `@clear`：点击清除按钮清空内容时触发。
-- 插槽 `#prefix`：输入框左侧前缀图标或短文本插槽（单行模式生效）。
-- 插槽 `#suffix`：输入框右侧后缀图标或单位插槽（单行模式生效）。
+- `@clear`：点击清空按钮后触发。
+- `@change`：输入内容发生修改并在失焦确认时触发，载荷为当前字符串（未修改单纯聚焦/失焦零冗余跨组件事件）。
+- 插槽：`#prefix` 前缀插槽、`#suffix` 后缀插槽（未传入时通过 `useSlots()` 完全省略外层 `<view>`）。
+- 暴露实例方法（`defineExpose`）：`focus()`、`blur()`、`clear()`。
 
 ## 小程序适配与未支持 Web 属性
 
-- 微信小程序原生 `<input>` 默认 `maxlength` 为 `140`，如需输入更长文本请显式传入更大的 `maxlength`（或 `-1` 不限长度）。
-- 未支持的 Naive UI props：`minlength`、`autosize`、`show-password-on`、`loading`、`pair`、`separator`、`allow-input`、`default-value`、`input-props`、`passively-activated`、`count-graphemes`、`bordered`、`theme`、`theme-overrides`（暂不提供 `NInputGroup`）。
-
-[最小用法](./demo.md) · [可运行展示页](../../examples/ui-showcase/src/pages/input.vue)
+- 微信小程序清空按钮使用 `touchstart` + `tap` 锁定状态，避免点击清除瞬间因 `<input>` 先触发 `blur` 而吞掉清空事件。
+- 未支持的 Naive UI props：`pair`、`separator`、`passively-activated`、`allow-input`。

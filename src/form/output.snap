@@ -139,14 +139,30 @@ const componentOptions = {
 },
       validate: async function () {
   const errors = [];
+  const warnings = [];
   for (const field of this._fmpWritableSetup.fields) {
-    const message = field.runValidate('submit');
-    if (message) {
-      errors.push({
+    const res = field.runValidate('submit');
+    if (typeof res === 'string') {
+      if (res) errors.push({
         path: field.path,
-        message
+        message: res
+      });
+    } else if (res && res.message) {
+      if (res.level === 'warning') warnings.push({
+        path: field.path,
+        message: res.message
+      });else errors.push({
+        path: field.path,
+        message: res.message
       });
     }
+  }
+  if (warnings.length > 0) {
+    return {
+      valid: errors.length === 0,
+      errors,
+      warnings
+    };
   }
   return {
     valid: errors.length === 0,

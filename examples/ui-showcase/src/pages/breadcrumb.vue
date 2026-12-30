@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--native">Native 组件</text>
-        <text class="showcase-badge">12 / 114</text>
+        <text class="showcase-badge">13 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">导航 · 层级路径</text>

@@ -1,0 +1,173 @@
+# FuckMP UI
+
+> Native-first Vue 3.5+ SFC component library for WeChat Mini Programs (WebView + Skyline / glass-easel), modeled on Naive UI visuals and motion with zero virtual DOM (129 components, 24 zero-instance inline containers, 5 compile-time static composables).
+
+Important authoring notes for AI coding assistants:
+
+- Import every component, type, and static composable by dedicated subpath (`fuckmp-ui/<name>`, `fuckmp-ui/<name>/types`, `fuckmp-ui/<name>/composable`); there is no barrel root export.
+- Inline containers (`fmp-mode="inline"`) expand directly into native WXML nodes at compile time with zero custom component instances.
+- Follow WeChat dual-engine Skyline + WebView rules: object-property `v-for` keys, single-payload emits, JSON-literal `ref()` initializers, self-contained `computed` getters, and zero `currentColor` / `display: grid` / `em` / `inset: 0`.
+- Full single-file corpus: [llms-full.txt](./llms-full.txt)
+
+## Guides & Skills
+
+- [README](./README.md): Quick start, installation, and subpath import overview
+- [Authoring Rules](./docs/authoring.md): Five zero-warning `<script setup>` rules and native boundary constraints
+- [Component Index](./docs/components.md): Categorized 129-component table with mode and subpath reference
+- [Naive UI Parity & Motion](./docs/naive-ui-parity-and-motion.md): Theme tokens, `--fmp-ui-bezier` curves, and Skyline WXSS guardrails
+- [Built-in Agent Skill](./skills/fuckmp-ui/SKILL.md): Portable agentskills.io skill definition and recipes
+
+## Compile-Time Static Composables (5)
+
+- [useDialog](./src/dialog/README.md): `import { useDialog } from 'fuckmp-ui/dialog/composable'` paired with `<NDialog>` (Dialog 对话框)
+- [useLoadingBar](./src/loading-bar/README.md): `import { useLoadingBar } from 'fuckmp-ui/loading-bar/composable'` paired with `<NLoadingBar>` (LoadingBar 加载条)
+- [useMessage](./src/message/README.md): `import { useMessage } from 'fuckmp-ui/message/composable'` paired with `<NMessage>` (Message 全局提示)
+- [useModal](./src/modal/README.md): `import { useModal } from 'fuckmp-ui/modal/composable'` paired with `<NModal>` (Modal 模态框)
+- [useNotification](./src/notification/README.md): `import { useNotification } from 'fuckmp-ui/notification/composable'` paired with `<NNotification>` (Notification 通知)
+
+## 基础 (basic, 22)
+
+- [NA (A 路由链接)](./src/a/README.md): `fuckmp-ui/a` [inline]
+- [NBlockquote (Blockquote 引用块)](./src/blockquote/README.md): `fuckmp-ui/blockquote` [inline]
+- [NButton (Button 按钮)](./src/button/README.md): `fuckmp-ui/button` [native]
+- [NButtonGroup (ButtonGroup 按钮组)](./src/button-group/README.md): `fuckmp-ui/button-group` [inline]
+- [NConfigProvider (ConfigProvider 全局配置)](./src/config-provider/README.md): `fuckmp-ui/config-provider` [native]
+- [NFloatButton (FloatButton 悬浮按钮)](./src/float-button/README.md): `fuckmp-ui/float-button` [native]
+- [NFloatButtonGroup (FloatButtonGroup 悬浮按钮组)](./src/float-button-group/README.md): `fuckmp-ui/float-button-group` [native]
+- [NGradientText (GradientText 渐变文字)](./src/gradient-text/README.md): `fuckmp-ui/gradient-text` [native]
+- [NH1 (H1 一级标题)](./src/h1/README.md): `fuckmp-ui/h1` [inline]
+- [NH2 (H2 二级标题)](./src/h2/README.md): `fuckmp-ui/h2` [inline]
+- [NH3 (H3 三级标题)](./src/h3/README.md): `fuckmp-ui/h3` [inline]
+- [NH4 (H4 四级标题)](./src/h4/README.md): `fuckmp-ui/h4` [inline]
+- [NH5 (H5 五级标题)](./src/h5/README.md): `fuckmp-ui/h5` [inline]
+- [NH6 (H6 六级标题)](./src/h6/README.md): `fuckmp-ui/h6` [inline]
+- [NHr (Hr 水平分隔线)](./src/hr/README.md): `fuckmp-ui/hr` [inline]
+- [NIcon (Icon 图标)](./src/icon/README.md): `fuckmp-ui/icon` [native]
+- [NIconWrapper (IconWrapper 图标底框)](./src/icon-wrapper/README.md): `fuckmp-ui/icon-wrapper` [native]
+- [NLi (Li 列表项)](./src/li/README.md): `fuckmp-ui/li` [inline]
+- [NOl (Ol 有序列表)](./src/ol/README.md): `fuckmp-ui/ol` [inline]
+- [NP (P 段落排版)](./src/p/README.md): `fuckmp-ui/p` [inline]
+- [NText (Text 文本排版)](./src/text/README.md): `fuckmp-ui/text` [native]
+- [NUl (Ul 无序列表)](./src/ul/README.md): `fuckmp-ui/ul` [inline]
+
+## 布局 (layout, 11)
+
+- [NDivider (Divider 分割线)](./src/divider/README.md): `fuckmp-ui/divider` [native]
+- [NFlex (Flex 弹性布局)](./src/flex/README.md): `fuckmp-ui/flex` [inline]
+- [NGi (Gi 栅格项)](./src/gi/README.md): `fuckmp-ui/gi` [inline]
+- [NGrid (Grid 栅格)](./src/grid/README.md): `fuckmp-ui/grid` [inline]
+- [NLayout (Layout 页面布局)](./src/layout/README.md): `fuckmp-ui/layout` [inline]
+- [NLayoutContent (LayoutContent 布局内容区)](./src/layout-content/README.md): `fuckmp-ui/layout-content` [inline]
+- [NLayoutFooter (LayoutFooter 布局底栏)](./src/layout-footer/README.md): `fuckmp-ui/layout-footer` [inline]
+- [NLayoutHeader (LayoutHeader 布局顶栏)](./src/layout-header/README.md): `fuckmp-ui/layout-header` [inline]
+- [NLayoutSider (LayoutSider 布局侧边栏)](./src/layout-sider/README.md): `fuckmp-ui/layout-sider` [native]
+- [NScrollbar (Scrollbar 滚动容器)](./src/scrollbar/README.md): `fuckmp-ui/scrollbar` [native]
+- [NSpace (Space 间距)](./src/space/README.md): `fuckmp-ui/space` [inline]
+
+## 表单 (form, 28)
+
+- [NAutoComplete (AutoComplete 自动填充)](./src/auto-complete/README.md): `fuckmp-ui/auto-complete` [native]
+- [NCascader (Cascader 级联选择)](./src/cascader/README.md): `fuckmp-ui/cascader` [native]
+- [NCheckbox (Checkbox 复选框)](./src/checkbox/README.md): `fuckmp-ui/checkbox` [native]
+- [NCheckboxGroup (CheckboxGroup 复选组)](./src/checkbox-group/README.md): `fuckmp-ui/checkbox-group` [native]
+- [NColorPicker (ColorPicker 颜色选择器)](./src/color-picker/README.md): `fuckmp-ui/color-picker` [native]
+- [NDatePicker (DatePicker 日期选择)](./src/date-picker/README.md): `fuckmp-ui/date-picker` [native]
+- [NDynamicInput (DynamicInput 动态录入)](./src/dynamic-input/README.md): `fuckmp-ui/dynamic-input` [native]
+- [NDynamicTags (DynamicTags 动态标签)](./src/dynamic-tags/README.md): `fuckmp-ui/dynamic-tags` [native]
+- [NForm (Form 表单)](./src/form/README.md): `fuckmp-ui/form` [native]
+- [NFormItem (FormItem 表单项)](./src/form-item/README.md): `fuckmp-ui/form-item` [native]
+- [NFormItemGi (FormItemGi 栅格表单项)](./src/form-item-gi/README.md): `fuckmp-ui/form-item-gi` [native]
+- [NInput (Input 输入框)](./src/input/README.md): `fuckmp-ui/input` [native]
+- [NInputGroup (InputGroup 输入框组)](./src/input-group/README.md): `fuckmp-ui/input-group` [inline]
+- [NInputGroupLabel (InputGroupLabel 输入框组标签)](./src/input-group-label/README.md): `fuckmp-ui/input-group-label` [inline]
+- [NInputNumber (InputNumber 数字输入)](./src/input-number/README.md): `fuckmp-ui/input-number` [native]
+- [NInputOtp (InputOtp 验证码输入)](./src/input-otp/README.md): `fuckmp-ui/input-otp` [native]
+- [NMention (Mention 提及)](./src/mention/README.md): `fuckmp-ui/mention` [native]
+- [NRadio (Radio 单选框)](./src/radio/README.md): `fuckmp-ui/radio` [native]
+- [NRadioButton (RadioButton 按钮式单选)](./src/radio-button/README.md): `fuckmp-ui/radio-button` [native]
+- [NRadioGroup (RadioGroup 单选组)](./src/radio-group/README.md): `fuckmp-ui/radio-group` [native]
+- [NRate (Rate 评分)](./src/rate/README.md): `fuckmp-ui/rate` [native]
+- [NSelect (Select 选择器)](./src/select/README.md): `fuckmp-ui/select` [native]
+- [NSlider (Slider 滑块)](./src/slider/README.md): `fuckmp-ui/slider` [native]
+- [NSwitch (Switch 开关)](./src/switch/README.md): `fuckmp-ui/switch` [native]
+- [NTimePicker (TimePicker 时间选择)](./src/time-picker/README.md): `fuckmp-ui/time-picker` [native]
+- [NTransfer (Transfer 穿梭框)](./src/transfer/README.md): `fuckmp-ui/transfer` [native]
+- [NTreeSelect (TreeSelect 树型选择)](./src/tree-select/README.md): `fuckmp-ui/tree-select` [native]
+- [NUpload (Upload 文件上传)](./src/upload/README.md): `fuckmp-ui/upload` [native]
+
+## 数据展示 (display, 35)
+
+- [NAvatar (Avatar 头像)](./src/avatar/README.md): `fuckmp-ui/avatar` [native]
+- [NAvatarGroup (AvatarGroup 头像组)](./src/avatar-group/README.md): `fuckmp-ui/avatar-group` [native]
+- [NBadge (Badge 徽标)](./src/badge/README.md): `fuckmp-ui/badge` [native]
+- [NCalendar (Calendar 日历)](./src/calendar/README.md): `fuckmp-ui/calendar` [native]
+- [NCard (Card 卡片)](./src/card/README.md): `fuckmp-ui/card` [native]
+- [NCarousel (Carousel 轮播)](./src/carousel/README.md): `fuckmp-ui/carousel` [native]
+- [NCode (Code 代码)](./src/code/README.md): `fuckmp-ui/code` [native]
+- [NCollapse (Collapse 折叠面板)](./src/collapse/README.md): `fuckmp-ui/collapse` [native]
+- [NCollapseItem (CollapseItem 折叠项)](./src/collapse-item/README.md): `fuckmp-ui/collapse-item` [native]
+- [NCollapseTransition (CollapseTransition 折叠过渡)](./src/collapse-transition/README.md): `fuckmp-ui/collapse-transition` [native]
+- [NCountdown (Countdown 倒计时)](./src/countdown/README.md): `fuckmp-ui/countdown` [native]
+- [NDataTable (DataTable 数据表格)](./src/data-table/README.md): `fuckmp-ui/data-table` [native]
+- [NDescriptions (Descriptions 描述列表)](./src/descriptions/README.md): `fuckmp-ui/descriptions` [native]
+- [NDescriptionsItem (DescriptionsItem 描述列表项)](./src/descriptions-item/README.md): `fuckmp-ui/descriptions-item` [native]
+- [NEllipsis (Ellipsis 文本省略)](./src/ellipsis/README.md): `fuckmp-ui/ellipsis` [native]
+- [NEmpty (Empty 空状态)](./src/empty/README.md): `fuckmp-ui/empty` [native]
+- [NHeatmap (Heatmap 热力图)](./src/heatmap/README.md): `fuckmp-ui/heatmap` [native]
+- [NHighlight (Highlight 高亮文本)](./src/highlight/README.md): `fuckmp-ui/highlight` [native]
+- [NImage (Image 图片)](./src/image/README.md): `fuckmp-ui/image` [native]
+- [NImageGroup (ImageGroup 图片组)](./src/image-group/README.md): `fuckmp-ui/image-group` [native]
+- [NInfiniteScroll (InfiniteScroll 无限滚动)](./src/infinite-scroll/README.md): `fuckmp-ui/infinite-scroll` [native]
+- [NList (List 列表)](./src/list/README.md): `fuckmp-ui/list` [native]
+- [NListItem (ListItem 列表项)](./src/list-item/README.md): `fuckmp-ui/list-item` [native]
+- [NMarquee (Marquee 跑马灯)](./src/marquee/README.md): `fuckmp-ui/marquee` [native]
+- [NNumberAnimation (NumberAnimation 数值动画)](./src/number-animation/README.md): `fuckmp-ui/number-animation` [native]
+- [NQrCode (QrCode 二维码)](./src/qr-code/README.md): `fuckmp-ui/qr-code` [native]
+- [NStatistic (Statistic 统计数值)](./src/statistic/README.md): `fuckmp-ui/statistic` [native]
+- [NTable (Table 表格)](./src/table/README.md): `fuckmp-ui/table` [native]
+- [NTag (Tag 标签)](./src/tag/README.md): `fuckmp-ui/tag` [native]
+- [NThing (Thing 东西)](./src/thing/README.md): `fuckmp-ui/thing` [native]
+- [NTime (Time 时间)](./src/time/README.md): `fuckmp-ui/time` [native]
+- [NTimeline (Timeline 时间线)](./src/timeline/README.md): `fuckmp-ui/timeline` [native]
+- [NTimelineItem (TimelineItem 时间线项)](./src/timeline-item/README.md): `fuckmp-ui/timeline-item` [native]
+- [NTree (Tree 树形控件)](./src/tree/README.md): `fuckmp-ui/tree` [native]
+- [NVirtualList (VirtualList 虚拟列表)](./src/virtual-list/README.md): `fuckmp-ui/virtual-list` [native]
+
+## 反馈 (feedback, 18)
+
+- [NActionSheet (ActionSheet 动作面板)](./src/action-sheet/README.md): `fuckmp-ui/action-sheet` [native]
+- [NAlert (Alert 提示)](./src/alert/README.md): `fuckmp-ui/alert` [native]
+- [NDialog (Dialog 对话框)](./src/dialog/README.md): `fuckmp-ui/dialog` [native + composable]
+- [NDrawer (Drawer 抽屉)](./src/drawer/README.md): `fuckmp-ui/drawer` [native]
+- [NDrawerContent (DrawerContent 抽屉内容)](./src/drawer-content/README.md): `fuckmp-ui/drawer-content` [native]
+- [NLoadingBar (LoadingBar 加载条)](./src/loading-bar/README.md): `fuckmp-ui/loading-bar` [native + composable]
+- [NMessage (Message 全局提示)](./src/message/README.md): `fuckmp-ui/message` [native + composable]
+- [NModal (Modal 模态框)](./src/modal/README.md): `fuckmp-ui/modal` [native + composable]
+- [NNotification (Notification 通知)](./src/notification/README.md): `fuckmp-ui/notification` [native + composable]
+- [NPopconfirm (Popconfirm 气泡确认)](./src/popconfirm/README.md): `fuckmp-ui/popconfirm` [native]
+- [NPopover (Popover 弹出信息)](./src/popover/README.md): `fuckmp-ui/popover` [native]
+- [NPopselect (Popselect 弹出选择)](./src/popselect/README.md): `fuckmp-ui/popselect` [native]
+- [NProgress (Progress 进度条)](./src/progress/README.md): `fuckmp-ui/progress` [native]
+- [NResult (Result 结果页)](./src/result/README.md): `fuckmp-ui/result` [native]
+- [NSkeleton (Skeleton 骨架屏)](./src/skeleton/README.md): `fuckmp-ui/skeleton` [native]
+- [NSpin (Spin 加载)](./src/spin/README.md): `fuckmp-ui/spin` [native]
+- [NTooltip (Tooltip 文字提示)](./src/tooltip/README.md): `fuckmp-ui/tooltip` [native]
+- [NWatermark (Watermark 水印)](./src/watermark/README.md): `fuckmp-ui/watermark` [native]
+
+## 导航 (navigation, 15)
+
+- [NAffix (Affix 固钉)](./src/affix/README.md): `fuckmp-ui/affix` [native]
+- [NAnchor (Anchor 侧边导航)](./src/anchor/README.md): `fuckmp-ui/anchor` [native]
+- [NAnchorLink (AnchorLink 锚点链接)](./src/anchor-link/README.md): `fuckmp-ui/anchor-link` [native]
+- [NBackTop (BackTop 回到顶部)](./src/back-top/README.md): `fuckmp-ui/back-top` [native]
+- [NBreadcrumb (Breadcrumb 面包屑)](./src/breadcrumb/README.md): `fuckmp-ui/breadcrumb` [native]
+- [NBreadcrumbItem (BreadcrumbItem 面包屑项)](./src/breadcrumb-item/README.md): `fuckmp-ui/breadcrumb-item` [native]
+- [NDropdown (Dropdown 下拉菜单)](./src/dropdown/README.md): `fuckmp-ui/dropdown` [native]
+- [NMenu (Menu 菜单)](./src/menu/README.md): `fuckmp-ui/menu` [native]
+- [NNavBar (NavBar 导航栏)](./src/nav-bar/README.md): `fuckmp-ui/nav-bar` [native]
+- [NPageHeader (PageHeader 页头)](./src/page-header/README.md): `fuckmp-ui/page-header` [native]
+- [NPagination (Pagination 分页)](./src/pagination/README.md): `fuckmp-ui/pagination` [native]
+- [NStep (Step 步骤项)](./src/step/README.md): `fuckmp-ui/step` [native]
+- [NSteps (Steps 步骤条)](./src/steps/README.md): `fuckmp-ui/steps` [native]
+- [NTabPane (TabPane 标签面板)](./src/tab-pane/README.md): `fuckmp-ui/tab-pane` [native]
+- [NTabs (Tabs 标签页)](./src/tabs/README.md): `fuckmp-ui/tabs` [native]

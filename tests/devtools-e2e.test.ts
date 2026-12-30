@@ -183,8 +183,8 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
     const wxmlAndWxs = relFiles.filter(file => file.endsWith('.wxml') || file.endsWith('.wxs'))
     const wxssFiles = relFiles.filter(file => file.endsWith('.wxss'))
 
-    expect(wxmlAndWxs.length).toBeGreaterThanOrEqual(220)
-    expect(wxssFiles.length).toBeGreaterThanOrEqual(218)
+    expect(wxmlAndWxs.length).toBeGreaterThanOrEqual(238)
+    expect(wxssFiles.length).toBeGreaterThanOrEqual(236)
 
     for (const filePath of allFiles) {
       if (filePath.endsWith('.wxml') || filePath.endsWith('.wxss')) {
@@ -214,7 +214,7 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
     }
   })
 
-  it('renders all 116 showcase routes cleanly in WeChat DevTools WebView simulator with zero runtime exceptions', async () => {
+  it('renders all 131 showcase routes cleanly in WeChat DevTools WebView simulator with zero runtime exceptions', async () => {
     const mp = await ensureWebviewMiniProgram()
 
     const sysInfo = (await mp.systemInfo()) as { SDKVersion?: string }
@@ -224,7 +224,7 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
     const appConfig = JSON.parse(await readFile(join(tempProjectDir, 'app.json'), 'utf8')) as {
       pages: string[]
     }
-    expect(appConfig.pages).toHaveLength(116)
+    expect(appConfig.pages).toHaveLength(131)
 
     for (const route of appConfig.pages) {
       const page = await reLaunchFast(mp, route)
@@ -237,23 +237,23 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
     expect(runtimeExceptions).toEqual([])
   }, 150000)
 
-  it('verifies showcase gallery search, category filtering, enter/prev-next/back stack preservation, and Wave 4-6 flagship components', async () => {
+  it('verifies showcase gallery search, category filtering, enter/prev-next/back stack preservation, and Wave 4-7 flagship components', async () => {
     const mp = await ensureWebviewMiniProgram()
     const indexPage = await reLaunchFast(mp, 'pages/index/index')
     await indexPage.waitFor(200)
 
     expect(await indexPage.$('.showcase-hero')).not.toBeNull()
-    expect(await indexPage.data('matchCount')).toBe(115)
+    expect(await indexPage.data('matchCount')).toBe(130)
     expect(await indexPage.data('activeCat')).toBe('all')
 
-    // Filter to Form category (27 items)
+    // Filter to Form category (28 items)
     const catPills = await queryAll(indexPage, '.showcase-cat')
     expect(catPills.length).toBe(8)
     await catPills[3]!.tap()
     await indexPage.waitFor(180)
     expect(await indexPage.data('activeCat')).toBe('form')
-    expect(await indexPage.data('matchCount')).toBe(27)
-    expect((await queryAll(indexPage, '.showcase-item')).length).toBe(27)
+    expect(await indexPage.data('matchCount')).toBe(28)
+    expect((await queryAll(indexPage, '.showcase-item')).length).toBe(28)
 
     const webviewShotDir = process.env.FUCKMP_UI_DEVTOOLS_SCREENSHOT_DIR?.trim()
     if (webviewShotDir) {
@@ -309,8 +309,8 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
     await clearBtn!.tap()
     await (await queryAll(returnedIndex, '.showcase-cat'))[0]!.tap()
     await returnedIndex.waitFor(180)
-    expect(await returnedIndex.data('matchCount')).toBe(115)
-    expect((await queryAll(returnedIndex, '.showcase-item')).length).toBe(115)
+    expect(await returnedIndex.data('matchCount')).toBe(130)
+    expect((await queryAll(returnedIndex, '.showcase-item')).length).toBe(130)
     if (webviewShotDir) {
       await mp.screenshot({ path: join(webviewShotDir, 'wv-index-all.jpg') })
     }
@@ -342,8 +342,53 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
       await mp.screenshot({ path: join(webviewShotDir, 'wv-virtual-list.jpg') })
     }
 
+    // Wave 7: useModal() 5th static composable, NProgress circle/dashboard, NTabPane show:lazy, NFormItemGi, and zero-instance NH1
+    const modalPage = await reLaunchFast(mp, 'pages/modal')
+    await modalPage.waitFor(200)
+    expect(await modalPage.data('modalShow')).toBe(false)
+    const modalBtns = await queryAll(modalPage, 'n-button')
+    await (await modalBtns[0]!.$('.fmp-ui-button'))!.tap()
+    await modalPage.waitFor(200)
+    expect(await modalPage.data('modalShow')).toBe(true)
+    expect(await modalPage.data('modalTitle')).toBe('发布确认')
+
+    const progressPage = await reLaunchFast(mp, 'pages/progress')
+    await progressPage.waitFor(200)
+    const progressHosts = (await queryAll(progressPage, 'n-progress')) as CustomComponentElement[]
+    expect(progressHosts.length).toBe(7)
+    expect(await progressHosts[5]!.$('.fmp-ui-progress-ring')).not.toBeNull()
+    expect(await progressHosts[6]!.$('.fmp-ui-progress-ring')).not.toBeNull()
+
+    const tabPanePage = await reLaunchFast(mp, 'pages/tab-pane')
+    await tabPanePage.waitFor(250)
+    const paneHosts = (await queryAll(tabPanePage, 'n-tab-pane')) as CustomComponentElement[]
+    expect(paneHosts.length).toBe(3)
+    expect(await paneHosts[1]!.data('shouldMount')).toBe(false)
+    const tabPaneTabs = await queryAll((await tabPanePage.$('n-tabs'))!, '.fmp-ui-tabs__tab')
+    await tabPaneTabs[1]!.tap()
+    await tabPanePage.waitFor(200)
+    expect(await tabPanePage.data('active')).toBe('stateful')
+    expect(await paneHosts[1]!.data('shouldMount')).toBe(true)
+    await tabPaneTabs[0]!.tap()
+    await tabPanePage.waitFor(200)
+    expect(await paneHosts[1]!.data('shouldMount')).toBe(true)
+    expect(await paneHosts[1]!.data('shouldHide')).toBe(true)
+
+    const formGiPage = await reLaunchFast(mp, 'pages/form-item-gi')
+    await formGiPage.waitFor(250)
+    const formGiBtns = await queryAll(formGiPage, 'n-button')
+    await (await formGiBtns[0]!.$('.fmp-ui-button'))!.tap()
+    await formGiPage.waitFor(250)
+    expect(String(await formGiPage.data('summary'))).toContain('请填写联系人')
+    expect(String(await formGiPage.data('summary'))).toContain('请输入合法邮箱地址')
+
+    const h1Page = await reLaunchFast(mp, 'pages/h1')
+    await h1Page.waitFor(200)
+    expect(await h1Page.$('n-h1')).toBeNull()
+    expect((await queryAll(h1Page, '.fmp-ui-heading--h1')).length).toBeGreaterThanOrEqual(2)
+
     expect(runtimeExceptions).toEqual([])
-  }, 90000)
+  }, 110000)
 
   it('verifies Button props/withDefaults, named + default slots, disabled/loading guards, and CSS custom properties', async () => {
     const mp = await ensureWebviewMiniProgram()
@@ -805,7 +850,7 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
         '--data-path',
         'matchCount'
       ]) as { data?: number }
-      expect(indexMatch.data).toBe(115)
+      expect(indexMatch.data).toBe(130)
 
       const screenshotDir = process.env.FUCKMP_UI_DEVTOOLS_SCREENSHOT_DIR?.trim()
       if (screenshotDir) {
@@ -848,6 +893,11 @@ describeDevtools('WeChat DevTools E2E - fuckmp-ui & Vue 3.5 runtime verification
         'pages/gradient-text',
         'pages/color-picker',
         'pages/dialog',
+        'pages/progress',
+        'pages/tab-pane',
+        'pages/drawer-content',
+        'pages/form-item-gi',
+        'pages/h1',
         'pages/wxs/index'
       ]) {
         const willShot = Boolean(

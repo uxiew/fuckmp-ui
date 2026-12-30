@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--native">Native 组件</text>
-        <text class="showcase-badge">112 / 114</text>
+        <text class="showcase-badge">127 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">数据录入</text>
@@ -39,9 +39,9 @@
       <text class="demo-code" user-select>{{ snippet }}</text>
     </view>
     <view class="showcase-pager">
-      <navigator class="showcase-pager__btn" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/tree-select" open-type="redirectTo">
+      <navigator class="showcase-pager__btn" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/ul" open-type="redirectTo">
         <text class="showcase-pager__hint">‹ 上一组件</text>
-        <text class="showcase-pager__name">TreeSelect 树型选择</text>
+        <text class="showcase-pager__name">Ul 无序列表</text>
       </navigator>
       <navigator class="showcase-pager__btn showcase-pager__btn--next" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/virtual-list" open-type="redirectTo">
         <text class="showcase-pager__hint">下一组件 ›</text>

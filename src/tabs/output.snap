@@ -103,7 +103,7 @@ function styles(value, encoded) {
 }
 module.exports = { classes: classes, styles: styles };
 </wxs>
-<view class="{{'fmp-ui-tabs' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-tabs--' + mergedType)], [0, ('fmp-ui-tabs--' + mergedSize)]]], true))}} fmp-scope-SCOPE"><view class="fmp-template-ref-1 fmp-ui-tabs__nav fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (navStyle)], true)}}"><view wx:if="{{trackReady && mergedType === 'segment'}}" class="fmp-ui-tabs__capsule fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (trackStyle)], true)}}"></view><view wx:for="{{options}}" wx:for-item="item" wx:for-index="__fmpIndex298" wx:key="name" data-fmp-ref-index="{{__fmpIndex298}}" bind:tap="select" data-arg0="{{item.name}}" data-fmp-args="v" class="fmp-template-ref-2 fmp-template-ref-2-row-{{__fmpIndex298}} {{'fmp-ui-tabs__tab' + ' ' + (((value === item.name ? 'fmp-ui-tabs__tab--active' : '') + ' ' + (!!item.disabled ? 'fmp-ui-tabs__tab--disabled' : '') + ' ' + (!trackReady && mergedType === 'segment' && value === item.name ? 'fmp-ui-tabs__tab--segment-fallback' : '')))}} fmp-scope-SCOPE"><text class="fmp-ui-tabs__label fmp-scope-SCOPE">{{item.tab}}</text><view wx:if="{{!trackReady && (mergedType === 'line' || mergedType === 'bar') && value === item.name}}" class="fmp-ui-tabs__bar fmp-scope-SCOPE"></view></view><view wx:if="{{trackReady && (mergedType === 'line' || mergedType === 'bar')}}" class="fmp-ui-tabs__bar-track fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (trackStyle)], true)}}"></view></view><view class="{{'fmp-ui-tabs__pane' + ' ' + (((animated && panePhase === 1 ? 'fmp-ui-tabs__pane--anim-a' : '') + ' ' + (animated && panePhase === 2 ? 'fmp-ui-tabs__pane--anim-b' : '')))}} fmp-scope-SCOPE"><slot></slot></view></view>
+<view class="{{'fmp-ui-tabs' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-tabs--' + mergedType)], [0, ('fmp-ui-tabs--' + mergedSize)]]], true))}} fmp-scope-SCOPE"><view class="fmp-template-ref-1 fmp-ui-tabs__nav fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (navStyle)], true)}}"><view wx:if="{{fmpSlotPresence.s_707265666978}}" class="fmp-ui-tabs__prefix fmp-scope-SCOPE"><slot name="prefix"></slot></view><view wx:if="{{trackReady && mergedType === 'segment'}}" class="fmp-ui-tabs__capsule fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (trackStyle)], true)}}"></view><view wx:for="{{mergedTabs}}" wx:for-item="item" wx:for-index="__fmpIndex388" wx:key="name" data-fmp-ref-index="{{__fmpIndex388}}" bind:tap="select" data-arg0="{{item.name}}" data-fmp-args="v" class="fmp-template-ref-2 fmp-template-ref-2-row-{{__fmpIndex388}} {{'fmp-ui-tabs__tab' + ' ' + (((value === item.name ? 'fmp-ui-tabs__tab--active' : '') + ' ' + (!!item.disabled ? 'fmp-ui-tabs__tab--disabled' : '') + ' ' + (!trackReady && mergedType === 'segment' && value === item.name ? 'fmp-ui-tabs__tab--segment-fallback' : '')))}} fmp-scope-SCOPE"><text class="fmp-ui-tabs__label fmp-scope-SCOPE">{{item.tab}}</text><view wx:if="{{item.closable && mergedType === 'card'}}" hover-class="fmp-ui-tabs__close--pressed" catch:tap="closeTab" data-arg0="{{item.name}}" data-fmp-args="v" class="fmp-ui-tabs__close fmp-scope-SCOPE"><text class="fmp-ui-tabs__close-text fmp-scope-SCOPE">×</text></view><view wx:if="{{!trackReady && (mergedType === 'line' || mergedType === 'bar') && value === item.name}}" class="fmp-ui-tabs__bar fmp-scope-SCOPE"></view></view><view wx:if="{{addable && mergedType === 'card'}}" hover-class="fmp-ui-tabs__close--pressed" bind:tap="addTab" class="fmp-ui-tabs__tab fmp-ui-tabs__add fmp-scope-SCOPE"><text class="fmp-ui-tabs__add-text fmp-scope-SCOPE">＋</text></view><view wx:if="{{fmpSlotPresence.s_737566666978}}" class="fmp-ui-tabs__suffix fmp-scope-SCOPE"><slot name="suffix"></slot></view><view wx:if="{{trackReady && (mergedType === 'line' || mergedType === 'bar')}}" class="fmp-ui-tabs__bar-track fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (trackStyle)], true)}}"></view></view><view class="{{'fmp-ui-tabs__pane' + ' ' + (((animated && panePhase === 1 ? 'fmp-ui-tabs__pane--anim-a' : '') + ' ' + (animated && panePhase === 2 ? 'fmp-ui-tabs__pane--anim-b' : '')))}} fmp-scope-SCOPE"><slot></slot></view></view>
 
 --- WXSS ---
 :host { display: block; width: 100%; }
@@ -116,17 +116,22 @@ module.exports = { classes: classes, styles: styles };
   box-sizing: border-box;
   -moz-column-gap: 28px;
        column-gap: 28px;
-  border-bottom: 1px solid rgb(239, 239, 245);
+  border-bottom: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
 }
 .fmp-ui-tabs--small .fmp-ui-tabs__nav.fmp-scope-SCOPE { -moz-column-gap: 20px; column-gap: 20px; }
 .fmp-ui-tabs--large .fmp-ui-tabs__nav.fmp-scope-SCOPE { -moz-column-gap: 36px; column-gap: 36px; }
+.fmp-ui-tabs__prefix.fmp-scope-SCOPE { margin-right: 4px; font-size: 13px; }
+.fmp-ui-tabs__suffix.fmp-scope-SCOPE { margin-left: auto; font-size: 13px; }
 
 .fmp-ui-tabs__tab.fmp-scope-SCOPE {
   position: relative;
   z-index: 1;
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
+  -moz-column-gap: 6px;
+       column-gap: 6px;
   box-sizing: border-box;
   padding: 10px 0;
   transition:
@@ -139,7 +144,7 @@ module.exports = { classes: classes, styles: styles };
 
 .fmp-ui-tabs__label.fmp-scope-SCOPE {
   font-size: 14px;
-  color: rgb(31, 34, 37);
+  color: var(--fmp-ui-text-color, rgb(31, 34, 37));
   transition: color 0.22s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-tabs--small .fmp-ui-tabs__label.fmp-scope-SCOPE { font-size: 13px; }
@@ -151,7 +156,20 @@ module.exports = { classes: classes, styles: styles };
 }
 .fmp-ui-tabs__tab--disabled.fmp-scope-SCOPE { opacity: 0.4; }
 
-/* line / bar 静态回退指示条与实测平滑滑动指示条 */
+.fmp-ui-tabs__close.fmp-scope-SCOPE {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  color: rgb(118, 124, 130);
+}
+.fmp-ui-tabs__close--pressed.fmp-scope-SCOPE { background: rgba(46, 51, 56, 0.08); }
+.fmp-ui-tabs__close-text.fmp-scope-SCOPE { font-size: 13px; line-height: 1; }
+.fmp-ui-tabs__add.fmp-scope-SCOPE { padding: 8px 12px; }
+.fmp-ui-tabs__add-text.fmp-scope-SCOPE { font-size: 14px; color: rgb(118, 124, 130); line-height: 1; }
+
 .fmp-ui-tabs__bar.fmp-scope-SCOPE {
   position: absolute;
   left: 0;
@@ -173,7 +191,6 @@ module.exports = { classes: classes, styles: styles };
     width 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 
-/* segment 胶囊分段器样式与白色滑块 */
 .fmp-ui-tabs--segment .fmp-ui-tabs__nav.fmp-scope-SCOPE {
   -moz-column-gap: 0;
        column-gap: 0;
@@ -209,15 +226,14 @@ module.exports = { classes: classes, styles: styles };
     width 0.28s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 
-/* card 卡片页签样式 */
 .fmp-ui-tabs--card .fmp-ui-tabs__nav.fmp-scope-SCOPE {
   -moz-column-gap: 4px;
        column-gap: 4px;
 }
 .fmp-ui-tabs--card .fmp-ui-tabs__tab.fmp-scope-SCOPE {
-  padding: 8px 16px;
+  padding: 8px 14px;
   margin-bottom: -1px;
-  border: 1px solid rgb(239, 239, 245);
+  border: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
   border-radius: 3px 3px 0 0;
   background: rgb(250, 250, 252);
 }
@@ -262,15 +278,21 @@ const { createComponent, __fmpComposition } = require('../runtime-injection.js')
 // 组件选项
 const componentOptions = {
     data: {
+    registeredPanes: [],
     trackLeft: 0,
     trackWidth: 0,
     trackReady: false,
-    panePhase: 0
+    panePhase: 0,
+    fmpProvide_k_fmp_2d_ui_2d_tabs: null
   },
     properties: {
       options: {
         type: Array,
         value: []
+      },
+      defaultValue: {
+        type: String,
+        value: ""
       },
       type: {
         type: String,
@@ -288,14 +310,53 @@ const componentOptions = {
         type: Boolean,
         value: true
       },
+      closable: {
+        type: Boolean,
+        value: false
+      },
+      addable: {
+        type: Boolean,
+        value: false
+      },
       value: {
         type: null,
         value: ""
+      },
+      fmpSlotPresence: {
+        type: Object,
+        value: {}
       }
     },
     methods: {
+      registerPane: function(pane) {
+  const next = this.registeredPanes.value.slice();
+  const idx = next.findIndex(item => item.id === pane.id);
+  if (idx >= 0) next.splice(idx, 1, pane);else next.push(pane);
+  this.registeredPanes.value = next;
+  if (!this.data.value) {
+    {
+      const _modelValue = this.properties.defaultValue || next[0]?.name || '';
+      this.setData({
+        'value': _modelValue
+      });
+      this._updateComputed();
+      this.triggerEvent('update:value', _modelValue);
+    }
+  }
+},
+      updatePane: function(pane) {
+  const next = this.registeredPanes.value.slice();
+  const idx = next.findIndex(item => item.id === pane.id);
+  if (idx >= 0) {
+    next.splice(idx, 1, pane);
+    this.registeredPanes.value = next;
+  }
+},
+      unregisterPane: function(id) {
+  this.registeredPanes.value = this.registeredPanes.value.filter(item => item.id !== id);
+},
       measureActiveTrack: function() {
-  const list = this.properties.options ?? [];
+  const list = this.mergedTabs.value;
   const idx = list.findIndex(item => item.name === this.data.value);
   if (idx < 0) return;
   const navHandle = this.navRef.value;
@@ -324,16 +385,16 @@ const componentOptions = {
     const dataset = event && event.currentTarget && event.currentTarget.dataset;
     const types = dataset && dataset.fmpArgs;
     const handler = (function(name) {
-  const matched = (this.properties.options ?? []).find(item => item.name === name);
+  const matched = this.mergedTabs.value.find(item => item.name === name);
   if (matched?.disabled) return;
   if (this.data.value === name) return;
   {
-    const _modelValue = name;
+    const _modelValue4 = name;
     this.setData({
-      'value': _modelValue
+      'value': _modelValue4
     });
     this._updateComputed();
-    this.triggerEvent('update:value', _modelValue);
+    this.triggerEvent('update:value', _modelValue4);
   }
   if (this.properties.animated) {
     this.panePhase.value = this.panePhase.value === 1 ? 2 : 1;
@@ -354,7 +415,38 @@ const componentOptions = {
     });
     return handler.apply(this, args);
   },
+      closeTab: function(event) {
+    const dataset = event && event.currentTarget && event.currentTarget.dataset;
+    const types = dataset && dataset.fmpArgs;
+    const handler = (function(name) {
+  this.triggerEvent('close', name);
+});
+    if (typeof types !== 'string' || !types.length) {
+      
+      return handler.apply(this, arguments);
+    }
+    const args = Array.from(types, (type, index) => {
+      const value = dataset['arg' + index];
+      if (type === 'n') return Number(value);
+      if (type === 'b') return value === true || value === 'true';
+      if (type === 'l') return null;
+      if (type === 'u') return undefined;
+      return value;
+    });
+    return handler.apply(this, args);
+  },
+      addTab: function() {
+  this.triggerEvent('add');
+},
+      _fmpReadProvide: function(key) {
+  switch (key) {
+    case "k_fmp_2d_ui_2d_tabs": return __fmpComposition.providedObject({ "activeValue": __fmpComposition.providedRef(this, "value"), "animated": __fmpComposition.providedRef(this, "_fmpProvide"), "panePhase": __fmpComposition.providedRef(this, "panePhase"), "registerPane": this["registerPane"].bind(this), "updatePane": this["updatePane"].bind(this), "unregisterPane": this["unregisterPane"].bind(this) });
+  }
+  return undefined;
+},
       _emitChange: function(detail) { this.triggerEvent('change', detail) },
+      _emitClose: function(detail) { this.triggerEvent('close', detail) },
+      _emitAdd: function(detail) { this.triggerEvent('add', detail) },
       _emitUpdateValue: function(detail) { this.triggerEvent('update:value', detail) },
       _computed_mergedType: function() {
     return this.properties.type || 'line'
@@ -362,14 +454,33 @@ const componentOptions = {
       _computed_mergedSize: function() {
     return this.properties.size || 'medium'
   },
+      _computed_mergedTabs: function() {
+    if (this.data.registeredPanes.length > 0) {
+    return this.data.registeredPanes.map(pane => ({
+      name: pane.name,
+      tab: pane.tab || pane.name,
+      disabled: Boolean(pane.disabled),
+      closable: Boolean(pane.closable || this.properties.closable)
+    }));
+  }
+  return (this.properties.options ?? []).map(opt => ({
+    name: opt.name,
+    tab: opt.tab,
+    disabled: Boolean(opt.disabled),
+    closable: Boolean(opt.closable || this.properties.closable)
+  }));
+  },
       _computed_navStyle: function() {
     return this.properties.justifyContent && this.mergedType.value !== 'segment' ? 'justify-content: ' + this.properties.justifyContent + ';' : ''
   },
       _computed_trackStyle: function() {
     return `width: ${this.data.trackWidth}px; transform: translateX(${this.data.trackLeft}px);`
   },
+      _computed__fmpProvide: function() {
+    return this.properties['animated'] ?? true
+  },
       _updateComputed: function(changes) {
-    const table = [["mergedType",["type"]],["mergedSize",["size"]],["navStyle",["justifyContent","type"]],["trackStyle",["trackWidth","trackLeft"]]];
+    const table = [["mergedType",["type"]],["mergedSize",["size"]],["mergedTabs",["registeredPanes","closable","options"]],["navStyle",["justifyContent","type"]],["trackStyle",["trackWidth","trackLeft"]],["_fmpProvide",["animated"]]];
     const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
     const affected = deps => !deps || writes.some(write => deps.some(dep =>
       dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
@@ -394,7 +505,40 @@ const componentOptions = {
       _createWatcherEntries: function() { return [{
       kind: "watch",
       getter: function() { return (function() {
-  return [this.data.value, this.properties.type, this.properties.size, (this.properties.options ?? []).length];
+  return this.properties.defaultValue;
+}).call(this); },
+      triggerRefs: [],
+      cb: function(__newVal, __oldVal, __onCleanup) { return (function(nextDefault) {
+  if (!this.data.value && nextDefault) {
+    {
+      const _modelValue2 = nextDefault;
+      this.setData({
+        'value': _modelValue2
+      });
+      this._updateComputed();
+      this.triggerEvent('update:value', _modelValue2);
+    }
+  }
+}).call(this, __newVal, __oldVal, __onCleanup); },
+      immediate: true,
+      deep: false,
+      sourceDepths: undefined,
+      observedProps: ["defaultValue"],
+      once: false,
+      isMultiSource: false,
+      shallowResult: false,
+      
+      directProp: "defaultValue",
+      flush: "pre",
+      active: true,
+      cleanups: [],
+      prev: undefined,
+      prevKey: undefined
+    },
+    {
+      kind: "watch",
+      getter: function() { return (function() {
+  return [this.data.value, this.properties.type, this.properties.size, this.mergedTabs.value.length];
 }).call(this); },
       triggerRefs: [],
       cb: function(__newVal, __oldVal, __onCleanup) { return (function() {
@@ -405,7 +549,7 @@ const componentOptions = {
       immediate: false,
       deep: false,
       sourceDepths: undefined,
-      observedProps: ["value","type","size","options"],
+      observedProps: ["value","type","size"],
       once: false,
       isMultiSource: false,
       shallowResult: true,
@@ -418,6 +562,11 @@ const componentOptions = {
     }]; }
     },
     observers: {
+      defaultValue: function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  },
       value: function() {
     if (typeof this._queueWatchers === 'function') {
       this._queueWatchers();
@@ -440,24 +589,46 @@ const componentOptions = {
   }).apply(this, arguments);
   },
       options: function() {
-    if (typeof this._queueWatchers === 'function') {
-      this._queueWatchers();
-    }
+    if (this.__computedReady) this._updateComputed(["options"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      closable: function() {
+    if (this.__computedReady) this._updateComputed(["closable"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
   },
       justifyContent: function() {
     if (this.__computedReady) this._updateComputed(["justifyContent"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      animated: function() {
+    if (this.__computedReady) this._updateComputed(["animated"]);
     if (typeof this._queueWatchers === 'function') this._queueWatchers();
   }
     },
     lifetimes: {
       ready: function() {
-    this.measureActiveTrack();;
+    (function() {
+  if (!this.data.value && this.mergedTabs.value.length > 0) {
+    {
+      const _modelValue3 = this.properties.defaultValue || this.mergedTabs.value[0].name;
+      this.setData({
+        'value': _modelValue3
+      });
+      this._updateComputed();
+      this.triggerEvent('update:value', _modelValue3);
+    }
+  }
+  this.measureActiveTrack();
+}).call(this, ...arguments);;
   },
       attached: function() {
     this._initWatchers();
+__fmpComposition.registerProviderTokens(this, ["fmpProvide_k_fmp_2d_ui_2d_tabs"]);
   },
       detached: function() {
-    this._stopAllWatchers();
+    try {
+__fmpComposition.unregisterProvides(this, ["fmpProvide_k_fmp_2d_ui_2d_tabs"]);
+} finally { this._stopAllWatchers(); }
   }
     },
     options: {
@@ -469,6 +640,10 @@ const componentOptions = {
       }, {
         name: "tabRefs",
         type: "templateRef"
+      }, {
+        name: "registeredPanes",
+        type: "ref",
+        initialValue: []
       }, {
         name: "trackLeft",
         type: "ref",
@@ -494,6 +669,25 @@ const componentOptions = {
         type: "computed",
         initialValue: function() { return this.properties.size || 'medium' }
       }, {
+        name: "mergedTabs",
+        type: "computed",
+        initialValue: function() {
+  if (this.registeredPanes.value.length > 0) {
+    return this.registeredPanes.value.map(pane => ({
+      name: pane.name,
+      tab: pane.tab || pane.name,
+      disabled: Boolean(pane.disabled),
+      closable: Boolean(pane.closable || this.properties.closable)
+    }));
+  }
+  return (this.properties.options ?? []).map(opt => ({
+    name: opt.name,
+    tab: opt.tab,
+    disabled: Boolean(opt.disabled),
+    closable: Boolean(opt.closable || this.properties.closable)
+  }));
+}
+      }, {
         name: "navStyle",
         type: "computed",
         initialValue: function() { return this.properties.justifyContent && this.mergedType.value !== 'segment' ? 'justify-content: ' + this.properties.justifyContent + ';' : '' }
@@ -501,6 +695,10 @@ const componentOptions = {
         name: "trackStyle",
         type: "computed",
         initialValue: function() { return `width: ${this.trackWidth.value}px; transform: translateX(${this.trackLeft.value}px);` }
+      }, {
+        name: "_fmpProvide",
+        type: "computed",
+        initialValue: function() { return this.properties['animated'] ?? true }
       }],
     _fmpTemplateRefs: [{
         names: ["navRef"],
@@ -511,7 +709,8 @@ const componentOptions = {
         selector: ".fmp-template-ref-2",
         component: false,
         multiple: true
-      }]
+      }],
+    _fmpProvideKeys: ["k_fmp_2d_ui_2d_tabs"]
   };
 
 // 创建组件

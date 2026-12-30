@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--native">Native 组件</text>
-        <text class="showcase-badge">38 / 114</text>
+        <text class="showcase-badge">40 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">表单 · 原地展开增删胶囊</text>

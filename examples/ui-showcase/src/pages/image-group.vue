@@ -13,7 +13,7 @@
       </view>
       <view class="showcase-topbar__right">
         <text class="showcase-badge showcase-badge--native">Native 组件</text>
-        <text class="showcase-badge">54 / 114</text>
+        <text class="showcase-badge">64 / 129</text>
       </view>
     </view>
     <text class="demo-eyebrow">数据展示 · 多图网格与原生左右滑屏预览</text>

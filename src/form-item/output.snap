@@ -103,7 +103,7 @@ function styles(value, encoded) {
 }
 module.exports = { classes: classes, styles: styles };
 </wxs>
-<view class="{{'fmp-ui-form-item' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-form-item--' + mergedSize)], [0, ('fmp-ui-form-item--' + mergedPlacement)]]], true))}} fmp-scope-SCOPE"><view wx:if="{{shouldShowLabel}}" class="{{'fmp-ui-form-item__label' + ' ' + (fmpBindings.classes([0, ('fmp-ui-form-item__label--' + mergedLabelAlign)], true))}} fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (labelStyle)], true)}}"><text class="fmp-ui-form-item__label-text fmp-scope-SCOPE">{{label}}</text><text wx:if="{{shouldShowRequireMark}}" class="fmp-ui-form-item__asterisk fmp-scope-SCOPE">*</text></view><view class="fmp-ui-form-item__main fmp-scope-SCOPE"><view class="fmp-ui-form-item__blank fmp-scope-SCOPE"><slot></slot></view><view wx:if="{{showFeedback && mergedFeedback}}" class="{{'fmp-ui-form-item__feedback' + ' ' + (fmpBindings.classes([0, (mergedStatus ? 'fmp-ui-form-item__feedback--' + mergedStatus : '')], true))}} fmp-scope-SCOPE"><text class="fmp-scope-SCOPE">{{mergedFeedback}}</text></view></view></view>
+<view class="{{'fmp-ui-form-item' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-form-item--' + mergedSize)], [0, ('fmp-ui-form-item--' + mergedPlacement)]]], true))}} fmp-scope-SCOPE"><view wx:if="{{shouldShowLabel}}" class="{{'fmp-ui-form-item__label' + ' ' + (fmpBindings.classes([0, ('fmp-ui-form-item__label--' + mergedLabelAlign)], true))}} fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (labelStyle)], true)}}"><text wx:if="{{label}}" class="fmp-ui-form-item__label-text fmp-scope-SCOPE">{{label}}</text><slot wx:else name="label"></slot><text wx:if="{{shouldShowRequireMark}}" class="fmp-ui-form-item__asterisk fmp-scope-SCOPE">*</text></view><view class="fmp-ui-form-item__main fmp-scope-SCOPE"><view class="fmp-ui-form-item__blank fmp-scope-SCOPE"><slot></slot></view><view wx:if="{{showFeedback && (mergedFeedback || fmpSlotPresence.s_666565646261636b)}}" class="{{'fmp-ui-form-item__feedback' + ' ' + (fmpBindings.classes([0, (mergedStatus ? 'fmp-ui-form-item__feedback--' + mergedStatus : '')], true))}} fmp-scope-SCOPE"><text wx:if="{{mergedFeedback}}" class="fmp-scope-SCOPE">{{mergedFeedback}}</text><slot wx:else name="feedback"></slot></view></view></view>
 
 --- WXSS ---
 :host { display: block; width: 100%; }
@@ -206,6 +206,7 @@ const { createComponent, __fmpComposition } = require('../runtime-injection.js')
 const componentOptions = {
     data: {
     innerError: "",
+    innerLevel: "error",
     fmpProvide_k_fmp_2d_ui_2d_form_2d_item: null
   },
     properties: {
@@ -268,26 +269,54 @@ const componentOptions = {
       fmpInject: {
         type: Object,
         value: {}
+      },
+      fmpSlotPresence: {
+        type: Object,
+        value: {}
       }
     },
     methods: {
-      isEmptyValue: function(val) {
+      isEmptyRuleValue: function(val, checkWhitespace) {
   if (val === undefined || val === null) return true;
-  if (typeof val === 'string') return val.trim() === '';
+  if (typeof val === 'string') return checkWhitespace ? val.trim() === '' : val === '';
   if (Array.isArray(val)) return val.length === 0;
   return false;
 },
-      matchesTrigger: function(rule, trigger) {
+      matchesRuleTrigger: function(rule, trigger) {
   if (!trigger || trigger === 'submit' || !rule.trigger) return true;
   if (Array.isArray(rule.trigger)) return rule.trigger.includes(trigger);
   return rule.trigger === trigger;
 },
-      checkSingleRule: function(rule, val) {
-  const fallbackMsg = rule.message || (this.properties.label || this.properties.path || '当前字段') + '不符合校验规则';
-  if (rule.required && this.isEmptyValue(val)) {
-    return rule.message || (this.properties.label || this.properties.path || '当前字段') + '不能为空';
+      evaluateFormRule: function(rule, val, fieldName) {
+  const fallbackMsg = rule.message || fieldName + '不符合校验规则';
+  if (typeof rule.validator === 'function') {
+    const custom = rule.validator(rule, val);
+    if (custom === false) return fallbackMsg;
+    if (typeof custom === 'string' && custom) return custom;
+    if (custom instanceof Error) return custom.message || fallbackMsg;
+    return '';
   }
-  if (this.isEmptyValue(val)) return '';
+  if (rule.required && this.isEmptyRuleValue(val, true)) {
+    return rule.message || fieldName + '不能为空';
+  }
+  if (rule.whitespace && typeof val === 'string' && val.length > 0 && val.trim() === '') {
+    return fallbackMsg;
+  }
+  if (this.isEmptyRuleValue(val, false)) return '';
+  if (rule.type) {
+    if (rule.type === 'number' && (typeof val !== 'number' || Number.isNaN(val))) return fallbackMsg;
+    if (rule.type === 'boolean' && typeof val !== 'boolean') return fallbackMsg;
+    if (rule.type === 'string' && typeof val !== 'string') return fallbackMsg;
+    if (rule.type === 'array' && !Array.isArray(val)) return fallbackMsg;
+    if (rule.type === 'object' && (typeof val !== 'object' || val === null || Array.isArray(val))) return fallbackMsg;
+    if (rule.type === 'email' && (typeof val !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val))) return fallbackMsg;
+    if (rule.type === 'url' && (typeof val !== 'string' || !/^https?:\/\/[^\s]+$/i.test(val))) return fallbackMsg;
+  }
+  if (typeof rule.len === 'number') {
+    if (typeof val === 'string' && val.length !== rule.len) return fallbackMsg;
+    if (Array.isArray(val) && val.length !== rule.len) return fallbackMsg;
+    if (typeof val === 'number' && val !== rule.len) return fallbackMsg;
+  }
   if (typeof rule.min === 'number') {
     if (typeof val === 'number' && val < rule.min) return fallbackMsg;
     if (typeof val === 'string' && val.length < rule.min) return fallbackMsg;
@@ -304,26 +333,53 @@ const componentOptions = {
   }
   return '';
 },
+      runFormRuleList: function(rules, val, fieldName) {
+  let firstWarning = '';
+  for (const rule of rules) {
+    const level = rule.level === 'warning' ? 'warning' : 'error';
+    const msg = this.evaluateFormRule(rule, val, fieldName);
+    if (msg) {
+      if (level === 'error') return {
+        message: msg,
+        level: 'error'
+      };
+      if (!firstWarning) firstWarning = msg;
+    }
+  }
+  if (firstWarning) return {
+    message: firstWarning,
+    level: 'warning'
+  };
+  return {
+    message: '',
+    level: 'error'
+  };
+},
       runValidate: function(trigger) {
-  const rulesToRun = this.activeRules.value.filter(rule => this.matchesTrigger(rule, trigger));
+  const rulesToRun = this.activeRules.value.filter(rule => this.matchesRuleTrigger(rule, trigger));
   if (rulesToRun.length === 0) {
     if (!trigger || trigger === 'submit') this.innerError.value = '';
-    return '';
+    return {
+      message: '',
+      level: 'error'
+    };
   }
   const model = __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form', 'form', null, false)?.model.value;
   const currentValue = this.properties.path && model ? model[this.properties.path] : undefined;
-  for (const rule of rulesToRun) {
-    const err = this.checkSingleRule(rule, currentValue);
-    if (err) {
-      this.innerError.value = err;
-      return err;
-    }
-  }
-  this.innerError.value = '';
-  return '';
+  const outcome = this.runFormRuleList(rulesToRun, currentValue, this.properties.label || this.properties.path || '当前字段');
+  this.innerError.value = outcome.message;
+  this.innerLevel.value = outcome.level;
+  return outcome;
+},
+      validate: async function (trigger) {
+  return this.runValidate(trigger);
 },
       clearValidate: function() {
   this.innerError.value = '';
+  this.innerLevel.value = 'error';
+},
+      restoreValidation: function() {
+  this.clearValidate();
 },
       notifyBlur: function() {
   if (this.activeRules.value.some(rule => Boolean(rule.trigger))) {
@@ -333,6 +389,15 @@ const componentOptions = {
       notifyChange: function() {
   if (this.innerError.value || this.activeRules.value.some(rule => Boolean(rule.trigger))) {
     this.runValidate('change');
+  }
+},
+      syncRegistration: function() {
+  if (this.properties.path && __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form', 'form', null, false)) {
+    __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form', 'form', null, false).registerField({
+      path: this.properties.path,
+      runValidate: this.runValidate.bind(this),
+      clearValidate: this.clearValidate.bind(this)
+    });
   }
 },
       _fmpReadProvide: function(key) {
@@ -376,7 +441,7 @@ const componentOptions = {
   return list;
   },
       _computed_shouldShowLabel: function() {
-    return this.properties.showLabel && Boolean(this.properties.label)
+    return this.properties.showLabel && Boolean(this.properties.label || Boolean(this.data.fmpSlotPresence && this.data.fmpSlotPresence.s_6c6162656c))
   },
       _computed_shouldShowRequireMark: function() {
     if (!this.properties.showRequireMark) return false;
@@ -384,7 +449,7 @@ const componentOptions = {
   return this.properties.required || this.activeRules.value.some(item => Boolean(item.required));
   },
       _computed_mergedStatus: function() {
-    return this.properties.validationStatus || (this.data.innerError ? 'error' : '')
+    return this.properties.validationStatus || (this.data.innerError ? this.data.innerLevel : '')
   },
       _computed_mergedFeedback: function() {
     return this.properties.feedback || this.data.innerError
@@ -393,7 +458,7 @@ const componentOptions = {
     return __fmpComposition.readInject(this, this.properties.fmpInject, "k_fmp_2d_ui_2d_form", "form", null, true)
   },
       _updateComputed: function(changes) {
-    const table = [["mergedDisabled",["disabled","fmpInject"]],["mergedSize",["size","fmpInject"]],["mergedPlacement",["labelPlacement","fmpInject"]],["mergedLabelAlign",["labelAlign","fmpInject"]],["labelStyle",["labelWidth","fmpInject","labelPlacement"]],["activeRules",["rule","path","fmpInject","required","label"]],["shouldShowLabel",["showLabel","label"]],["shouldShowRequireMark",["showRequireMark","fmpInject","required","rule","path","label"]],["mergedStatus",["validationStatus","innerError"]],["mergedFeedback",["feedback","innerError"]],["form",["fmpInject"]]];
+    const table = [["mergedDisabled",["disabled","fmpInject"]],["mergedSize",["size","fmpInject"]],["mergedPlacement",["labelPlacement","fmpInject"]],["mergedLabelAlign",["labelAlign","fmpInject"]],["labelStyle",["labelWidth","fmpInject","labelPlacement"]],["activeRules",["rule","path","fmpInject","required","label"]],["shouldShowLabel",["showLabel","label","fmpSlotPresence"]],["shouldShowRequireMark",["showRequireMark","fmpInject","required","rule","path","label"]],["mergedStatus",["validationStatus","innerError","innerLevel"]],["mergedFeedback",["feedback","innerError"]],["form",["fmpInject"]]];
     const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
     const affected = deps => !deps || writes.some(write => deps.some(dep =>
       dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
@@ -414,15 +479,50 @@ const componentOptions = {
       }
     }
     if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
-  }
+  },
+      _createWatcherEntries: function() { return [{
+      kind: "watch",
+      getter: function() { return (function() {
+  return [Boolean(__fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form', 'form', null, false)), this.properties.path];
+}).call(this); },
+      triggerRefs: [],
+      cb: function(__newVal, __oldVal, __onCleanup) { return (function() {
+  this.syncRegistration();
+}).call(this, __newVal, __oldVal, __onCleanup); },
+      immediate: true,
+      deep: false,
+      sourceDepths: undefined,
+      observedProps: ["fmpInject","path"],
+      once: false,
+      isMultiSource: false,
+      shallowResult: true,
+      
+      flush: "pre",
+      active: true,
+      cleanups: [],
+      prev: undefined,
+      prevKey: undefined
+    }]; }
     },
     observers: {
-      disabled: function() {
-    if (this.__computedReady) this._updateComputed(["disabled"]);
-    if (typeof this._queueWatchers === 'function') this._queueWatchers();
-  },
       fmpInject: function() {
     if (this.__computedReady) this._updateComputed(["fmpInject"]);
+    (function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  }).apply(this, arguments);
+  },
+      path: function() {
+    if (this.__computedReady) this._updateComputed(["path"]);
+    (function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  }).apply(this, arguments);
+  },
+      disabled: function() {
+    if (this.__computedReady) this._updateComputed(["disabled"]);
     if (typeof this._queueWatchers === 'function') this._queueWatchers();
   },
       size: function() {
@@ -445,10 +545,6 @@ const componentOptions = {
     if (this.__computedReady) this._updateComputed(["label"]);
     if (typeof this._queueWatchers === 'function') this._queueWatchers();
   },
-      path: function() {
-    if (this.__computedReady) this._updateComputed(["path"]);
-    if (typeof this._queueWatchers === 'function') this._queueWatchers();
-  },
       rule: function() {
     if (this.__computedReady) this._updateComputed(["rule"]);
     if (typeof this._queueWatchers === 'function') this._queueWatchers();
@@ -459,6 +555,10 @@ const componentOptions = {
   },
       showLabel: function() {
     if (this.__computedReady) this._updateComputed(["showLabel"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      fmpSlotPresence: function() {
+    if (this.__computedReady) this._updateComputed(["fmpSlotPresence"]);
     if (typeof this._queueWatchers === 'function') this._queueWatchers();
   },
       showRequireMark: function() {
@@ -476,18 +576,11 @@ const componentOptions = {
     },
     lifetimes: {
       ready: function() {
-    (function() {
-  if (this.properties.path && __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form', 'form', null, false)) {
-    __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form', 'form', null, false).registerField({
-      path: this.properties.path,
-      runValidate: this.runValidate.bind(this),
-      clearValidate: this.clearValidate.bind(this)
-    });
-  }
-}).call(this, ...arguments);;
+    this.syncRegistration();;
   },
       detached: function() {
     try {
+try {
 (function() {
   if (this.properties.path && __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form', 'form', null, false)) {
     __fmpComposition.readInject(this, this.properties.fmpInject, 'k_fmp_2d_ui_2d_form', 'form', null, false).unregisterField(this.properties.path);
@@ -495,9 +588,11 @@ const componentOptions = {
 }).call(this, ...arguments);;
 
 } finally { __fmpComposition.unregisterProvides(this, ["fmpProvide_k_fmp_2d_ui_2d_form_2d_item"]); }
+} finally { this._stopAllWatchers(); }
   },
       attached: function() {
-    this.__fmpInjectDetached = false; if (typeof this._updateComputed === 'function') { this._updateComputed(); }
+    this._initWatchers();
+this.__fmpInjectDetached = false; if (typeof this._updateComputed === 'function') { this._updateComputed(); }
 __fmpComposition.registerProviderTokens(this, ["fmpProvide_k_fmp_2d_ui_2d_form_2d_item"]);
   }
     },
@@ -508,6 +603,10 @@ __fmpComposition.registerProviderTokens(this, ["fmpProvide_k_fmp_2d_ui_2d_form_2
         name: "innerError",
         type: "ref",
         initialValue: ""
+      }, {
+        name: "innerLevel",
+        type: "ref",
+        initialValue: "error"
       }, {
         name: "mergedDisabled",
         type: "computed",
@@ -555,7 +654,7 @@ __fmpComposition.registerProviderTokens(this, ["fmpProvide_k_fmp_2d_ui_2d_form_2
       }, {
         name: "shouldShowLabel",
         type: "computed",
-        initialValue: function() { return this.properties.showLabel && Boolean(this.properties.label) }
+        initialValue: function() { return this.properties.showLabel && Boolean(this.properties.label || Boolean(this.data.fmpSlotPresence && this.data.fmpSlotPresence.s_6c6162656c)) }
       }, {
         name: "shouldShowRequireMark",
         type: "computed",
@@ -567,7 +666,7 @@ __fmpComposition.registerProviderTokens(this, ["fmpProvide_k_fmp_2d_ui_2d_form_2
       }, {
         name: "mergedStatus",
         type: "computed",
-        initialValue: function() { return this.properties.validationStatus || (this.innerError.value ? 'error' : '') }
+        initialValue: function() { return this.properties.validationStatus || (this.innerError.value ? this.innerLevel.value : '') }
       }, {
         name: "mergedFeedback",
         type: "computed",
@@ -578,7 +677,9 @@ __fmpComposition.registerProviderTokens(this, ["fmpProvide_k_fmp_2d_ui_2d_form_2
         initialValue: function() { return __fmpComposition.readInject(this, this.properties.fmpInject, "k_fmp_2d_ui_2d_form", "form", null, true) }
       }],
     _fmpProvideKeys: ["k_fmp_2d_ui_2d_form_2d_item"],
-    _fmpInjectKeys: ["k_fmp_2d_ui_2d_form"]
+    _fmpInjectKeys: ["k_fmp_2d_ui_2d_form"],
+    behaviors: ["wx://component-export"],
+    export: function() { return __fmpComposition.exportComponent(this, [["validate","validate"],["restoreValidation","restoreValidation"]], "__fmp_packages/PACKAGE-comp.vue"); }
   };
 
 // 创建组件

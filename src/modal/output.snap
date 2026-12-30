@@ -47,7 +47,7 @@ function classes(value, encoded) {
 
 module.exports = { classes: classes };
 </wxs>
-<page-container show="{{show}}" duration="{{240}}" position="{{position}}" round="{{round}}" overlay="{{true}}" close-on-slide-down="{{false}}" custom-style="background: transparent;" bind:clickoverlay="onMaskClick" bind:afterleave="onAfterLeave" class="fmp-scope-SCOPE"><view bind:tap="onMaskClick" class="{{'fmp-ui-modal-shell' + ' ' + (fmpBindings.classes([0, ('fmp-ui-modal-shell--' + position)], true))}} fmp-scope-SCOPE"><view catch:tap="noop" class="{{'fmp-ui-modal' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-modal--' + preset)], [0, ('fmp-ui-modal--' + mergedType)], [2, [['fmp-ui-modal--bordered', bordered], ['fmp-ui-modal--zoom', position === 'center' && show]]]]], true))}} fmp-scope-SCOPE"><view class="fmp-ui-modal__header fmp-scope-SCOPE"><view class="fmp-ui-modal__title-wrap fmp-scope-SCOPE"><view wx:if="{{mergedType !== 'default'}}" class="{{'fmp-ui-modal__badge' + ' ' + (fmpBindings.classes([0, ('fmp-ui-modal__badge--' + mergedType)], true))}} fmp-scope-SCOPE"><text class="fmp-ui-modal__badge-glyph fmp-scope-SCOPE">{{statusGlyph}}</text></view><text wx:if="{{title}}" class="fmp-ui-modal__title fmp-scope-SCOPE">{{title}}</text><slot wx:else name="header"></slot></view><button wx:if="{{closable}}" hover-class="fmp-ui-modal__close--pressed" aria-label="关闭弹窗" catch:tap="handleClose" class="fmp-ui-modal__close fmp-scope-SCOPE"><text class="fmp-ui-modal__close-icon fmp-scope-SCOPE">×</text></button></view><view class="fmp-ui-modal__body fmp-scope-SCOPE"><text wx:if="{{content}}" class="fmp-ui-modal__content fmp-scope-SCOPE">{{content}}</text><slot></slot></view><view class="fmp-ui-modal__footer fmp-scope-SCOPE"><slot name="footer"></slot><slot name="action"></slot><view wx:if="{{negativeText || positiveText}}" class="fmp-ui-modal__actions fmp-scope-SCOPE"><button wx:if="{{negativeText}}" hover-class="fmp-ui-modal__btn--pressed" catch:tap="handleNegative" class="fmp-ui-modal__btn fmp-ui-modal__btn--ghost fmp-scope-SCOPE">{{negativeText}}</button><button wx:if="{{positiveText}}" hover-class="{{loading ? 'none' : 'fmp-ui-modal__btn--pressed'}}" disabled="{{loading}}" catch:tap="handlePositive" class="{{'fmp-ui-modal__btn fmp-ui-modal__btn--primary' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-modal__btn--tone-' + mergedType)], [2, [['fmp-ui-modal__btn--loading', loading]]]]], true))}} fmp-scope-SCOPE"><view wx:if="{{loading}}" class="fmp-ui-modal__spinner fmp-scope-SCOPE"><view class="fmp-ui-modal__spinner-track fmp-scope-SCOPE"></view><view class="fmp-ui-modal__spinner-clip fmp-scope-SCOPE"><view class="fmp-ui-modal__spinner-arc fmp-scope-SCOPE"></view></view></view><text class="fmp-scope-SCOPE">{{positiveText}}</text></button></view></view></view></view></page-container>
+<page-container show="{{show}}" duration="{{240}}" position="{{position}}" round="{{round}}" overlay="{{true}}" close-on-slide-down="{{false}}" custom-style="background: transparent;" bind:clickoverlay="onMaskClick" bind:afterleave="onAfterLeave" class="fmp-scope-SCOPE"><view bind:tap="onMaskClick" class="{{'fmp-ui-modal-shell' + ' ' + (fmpBindings.classes([0, ('fmp-ui-modal-shell--' + position)], true))}} fmp-scope-SCOPE"><view catch:tap="noop" class="{{'fmp-ui-modal' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-modal--' + preset)], [0, ('fmp-ui-modal--' + mergedType)], [2, [['fmp-ui-modal--bordered', bordered], ['fmp-ui-modal--zoom', position === 'center' && show]]]]], true))}} fmp-scope-SCOPE"><view wx:if="{{hasHeader}}" class="fmp-ui-modal__header fmp-scope-SCOPE"><view class="fmp-ui-modal__title-wrap fmp-scope-SCOPE"><view wx:if="{{mergedType !== 'default'}}" class="{{'fmp-ui-modal__badge' + ' ' + (fmpBindings.classes([0, ('fmp-ui-modal__badge--' + mergedType)], true))}} fmp-scope-SCOPE"><text class="fmp-ui-modal__badge-glyph fmp-scope-SCOPE">{{statusGlyph}}</text></view><text wx:if="{{title}}" class="fmp-ui-modal__title fmp-scope-SCOPE">{{title}}</text><slot wx:else name="header"></slot></view><button wx:if="{{closable}}" hover-class="fmp-ui-modal__close--pressed" aria-label="关闭弹窗" catch:tap="handleClose" class="fmp-ui-modal__close fmp-scope-SCOPE"><text class="fmp-ui-modal__close-icon fmp-scope-SCOPE">×</text></button></view><view class="fmp-ui-modal__body fmp-scope-SCOPE"><text wx:if="{{content}}" class="fmp-ui-modal__content fmp-scope-SCOPE">{{content}}</text><slot></slot></view><view wx:if="{{hasFooter}}" class="fmp-ui-modal__footer fmp-scope-SCOPE"><slot name="footer"></slot><slot name="action"></slot><view wx:if="{{negativeText || positiveText}}" class="fmp-ui-modal__actions fmp-scope-SCOPE"><button wx:if="{{negativeText}}" hover-class="fmp-ui-modal__btn--pressed" catch:tap="handleNegative" class="fmp-ui-modal__btn fmp-ui-modal__btn--ghost fmp-scope-SCOPE">{{negativeText}}</button><button wx:if="{{positiveText}}" hover-class="{{loading ? 'none' : 'fmp-ui-modal__btn--pressed'}}" disabled="{{loading}}" catch:tap="handlePositive" class="{{'fmp-ui-modal__btn fmp-ui-modal__btn--primary' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-modal__btn--tone-' + mergedType)], [2, [['fmp-ui-modal__btn--loading', loading]]]]], true))}} fmp-scope-SCOPE"><view wx:if="{{loading}}" class="fmp-ui-modal__spinner fmp-scope-SCOPE"><view class="fmp-ui-modal__spinner-track fmp-scope-SCOPE"></view><view class="fmp-ui-modal__spinner-clip fmp-scope-SCOPE"><view class="fmp-ui-modal__spinner-arc fmp-scope-SCOPE"></view></view></view><text class="fmp-scope-SCOPE">{{positiveText}}</text></button></view></view></view></view></page-container>
 
 --- WXSS ---
 .fmp-ui-modal-shell.fmp-scope-SCOPE {
@@ -141,7 +141,7 @@ module.exports = { classes: classes };
 .fmp-ui-modal__title.fmp-scope-SCOPE {
   font-size: 16px;
   font-weight: 600;
-  color: rgb(31, 34, 37);
+  color: var(--fmp-ui-text-color, rgb(31, 34, 37));
 }
 .fmp-ui-modal__close.fmp-scope-SCOPE {
   display: flex;
@@ -180,7 +180,8 @@ module.exports = { classes: classes };
        column-gap: 8px;
 }
 .fmp-ui-modal__btn.fmp-scope-SCOPE {
-  display: inline-flex;
+  display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
   -moz-column-gap: 6px;
@@ -332,6 +333,10 @@ const componentOptions = {
       show: {
         type: null,
         value: false
+      },
+      fmpSlotPresence: {
+        type: Object,
+        value: {}
       }
     },
     methods: {
@@ -395,6 +400,12 @@ const componentOptions = {
       _computed_mergedType: function() {
     return this.properties.type || 'default'
   },
+      _computed_hasHeader: function() {
+    return Boolean(this.properties.title || this.properties.closable || this.mergedType.value !== 'default' || Boolean(this.data.fmpSlotPresence && this.data.fmpSlotPresence.s_686561646572))
+  },
+      _computed_hasFooter: function() {
+    return Boolean(this.properties.negativeText || this.properties.positiveText || Boolean(this.data.fmpSlotPresence && this.data.fmpSlotPresence.s_666f6f746572) || Boolean(this.data.fmpSlotPresence && this.data.fmpSlotPresence.s_616374696f6e))
+  },
       _computed_statusGlyph: function() {
     const current = this.mergedType.value;
   if (current === 'success') return '✓';
@@ -403,7 +414,7 @@ const componentOptions = {
   return 'i';
   },
       _updateComputed: function(changes) {
-    const table = [["mergedType",["type"]],["statusGlyph",["type"]]];
+    const table = [["mergedType",["type"]],["hasHeader",["title","closable","fmpSlotPresence","type"]],["hasFooter",["negativeText","positiveText","fmpSlotPresence"]],["statusGlyph",["type"]]];
     const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
     const affected = deps => !deps || writes.some(write => deps.some(dep =>
       dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
@@ -430,6 +441,26 @@ const componentOptions = {
       type: function() {
     if (this.__computedReady) this._updateComputed(["type"]);
     if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      title: function() {
+    if (this.__computedReady) this._updateComputed(["title"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      closable: function() {
+    if (this.__computedReady) this._updateComputed(["closable"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      fmpSlotPresence: function() {
+    if (this.__computedReady) this._updateComputed(["fmpSlotPresence"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      positiveText: function() {
+    if (this.__computedReady) this._updateComputed(["positiveText"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      negativeText: function() {
+    if (this.__computedReady) this._updateComputed(["negativeText"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
   }
     },
     options: {
@@ -439,6 +470,14 @@ const componentOptions = {
         name: "mergedType",
         type: "computed",
         initialValue: function() { return this.properties.type || 'default' }
+      }, {
+        name: "hasHeader",
+        type: "computed",
+        initialValue: function() { return Boolean(this.properties.title || this.properties.closable || this.mergedType.value !== 'default' || Boolean(this.data.fmpSlotPresence && this.data.fmpSlotPresence.s_686561646572)) }
+      }, {
+        name: "hasFooter",
+        type: "computed",
+        initialValue: function() { return Boolean(this.properties.negativeText || this.properties.positiveText || Boolean(this.data.fmpSlotPresence && this.data.fmpSlotPresence.s_666f6f746572) || Boolean(this.data.fmpSlotPresence && this.data.fmpSlotPresence.s_616374696f6e)) }
       }, {
         name: "statusGlyph",
         type: "computed",

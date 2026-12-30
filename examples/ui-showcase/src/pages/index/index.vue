@@ -11,15 +11,15 @@
       <text class="demo-copy showcase-hero__desc">对标 Naive UI 视觉与过渡动效，WebView + Skyline 双引擎原生小程序组件库。</text>
       <view class="showcase-stats">
         <view class="showcase-stat">
-          <text class="showcase-stat__num">114</text>
+          <text class="showcase-stat__num">129</text>
           <text class="showcase-stat__label">原生组件</text>
         </view>
         <view class="showcase-stat">
-          <text class="showcase-stat__num">12</text>
+          <text class="showcase-stat__num">24</text>
           <text class="showcase-stat__label">零实例内联</text>
         </view>
         <view class="showcase-stat">
-          <text class="showcase-stat__num">4</text>
+          <text class="showcase-stat__num">5</text>
           <text class="showcase-stat__label">静态组合式</text>
         </view>
         <view class="showcase-stat">
@@ -54,7 +54,7 @@
             :hover-stay-time="80"
             @tap="selectCat('all')"
           >
-            <text class="showcase-cat__label" :class="{ 'showcase-cat__label--active': activeCat === 'all' }">全部 115</text>
+            <text class="showcase-cat__label" :class="{ 'showcase-cat__label--active': activeCat === 'all' }">全部 130</text>
           </view>
           <view
             class="showcase-cat"
@@ -63,7 +63,7 @@
             :hover-stay-time="80"
             @tap="selectCat('basic')"
           >
-            <text class="showcase-cat__label" :class="{ 'showcase-cat__label--active': activeCat === 'basic' }">基础 10</text>
+            <text class="showcase-cat__label" :class="{ 'showcase-cat__label--active': activeCat === 'basic' }">基础 22</text>
           </view>
           <view
             class="showcase-cat"
@@ -81,7 +81,7 @@
             :hover-stay-time="80"
             @tap="selectCat('form')"
           >
-            <text class="showcase-cat__label" :class="{ 'showcase-cat__label--active': activeCat === 'form' }">表单 27</text>
+            <text class="showcase-cat__label" :class="{ 'showcase-cat__label--active': activeCat === 'form' }">表单 28</text>
           </view>
           <view
             class="showcase-cat"
@@ -99,7 +99,7 @@
             :hover-stay-time="80"
             @tap="selectCat('feedback')"
           >
-            <text class="showcase-cat__label" :class="{ 'showcase-cat__label--active': activeCat === 'feedback' }">反馈 17</text>
+            <text class="showcase-cat__label" :class="{ 'showcase-cat__label--active': activeCat === 'feedback' }">反馈 18</text>
           </view>
           <view
             class="showcase-cat"
@@ -108,7 +108,7 @@
             :hover-stay-time="80"
             @tap="selectCat('navigation')"
           >
-            <text class="showcase-cat__label" :class="{ 'showcase-cat__label--active': activeCat === 'navigation' }">导航 14</text>
+            <text class="showcase-cat__label" :class="{ 'showcase-cat__label--active': activeCat === 'navigation' }">导航 15</text>
           </view>
           <view
             class="showcase-cat"
@@ -121,11 +121,21 @@
           </view>
       </view>
     </view>
-    <view v-if="idxFilter.showGroup('basic', activeCat, query, 'blockquote nblockquote blockquote 引用块 基础 inline 内联 零实例||button nbutton button 按钮 基础||button-group nbuttongroup buttongroup 按钮组 基础 inline 内联 零实例||config-provider nconfigprovider configprovider 全局配置 基础||float-button nfloatbutton floatbutton 悬浮按钮 基础||float-button-group nfloatbuttongroup floatbuttongroup 悬浮按钮组 基础||gradient-text ngradienttext gradienttext 渐变文字 基础||icon nicon icon 图标 基础||icon-wrapper niconwrapper iconwrapper 图标底框 基础||text ntext text 文本排版 基础')" class="demo-card showcase-group">
+    <view v-if="idxFilter.showGroup('basic', activeCat, query, 'a na a 路由链接 基础 inline 内联 零实例||blockquote nblockquote blockquote 引用块 基础 inline 内联 零实例||button nbutton button 按钮 基础||button-group nbuttongroup buttongroup 按钮组 基础 inline 内联 零实例||config-provider nconfigprovider configprovider 全局配置 基础||float-button nfloatbutton floatbutton 悬浮按钮 基础||float-button-group nfloatbuttongroup floatbuttongroup 悬浮按钮组 基础||gradient-text ngradienttext gradienttext 渐变文字 基础||h1 nh1 h1 一级标题 基础 inline 内联 零实例||h2 nh2 h2 二级标题 基础 inline 内联 零实例||h3 nh3 h3 三级标题 基础 inline 内联 零实例||h4 nh4 h4 四级标题 基础 inline 内联 零实例||h5 nh5 h5 五级标题 基础 inline 内联 零实例||h6 nh6 h6 六级标题 基础 inline 内联 零实例||hr nhr hr 水平分隔线 基础 inline 内联 零实例||icon nicon icon 图标 基础||icon-wrapper niconwrapper iconwrapper 图标底框 基础||li nli li 列表项 基础 inline 内联 零实例||ol nol ol 有序列表 基础 inline 内联 零实例||p np p 段落排版 基础 inline 内联 零实例||text ntext text 文本排版 基础||ul nul ul 无序列表 基础 inline 内联 零实例')" class="demo-card showcase-group">
       <view class="showcase-group__head">
         <text class="demo-section-title showcase-group__title">基础</text>
-        <text class="showcase-group__count">{{ idxFilter.countGroup('basic', activeCat, query, 'blockquote nblockquote blockquote 引用块 基础 inline 内联 零实例||button nbutton button 按钮 基础||button-group nbuttongroup buttongroup 按钮组 基础 inline 内联 零实例||config-provider nconfigprovider configprovider 全局配置 基础||float-button nfloatbutton floatbutton 悬浮按钮 基础||float-button-group nfloatbuttongroup floatbuttongroup 悬浮按钮组 基础||gradient-text ngradienttext gradienttext 渐变文字 基础||icon nicon icon 图标 基础||icon-wrapper niconwrapper iconwrapper 图标底框 基础||text ntext text 文本排版 基础', 10) }}</text>
+        <text class="showcase-group__count">{{ idxFilter.countGroup('basic', activeCat, query, 'a na a 路由链接 基础 inline 内联 零实例||blockquote nblockquote blockquote 引用块 基础 inline 内联 零实例||button nbutton button 按钮 基础||button-group nbuttongroup buttongroup 按钮组 基础 inline 内联 零实例||config-provider nconfigprovider configprovider 全局配置 基础||float-button nfloatbutton floatbutton 悬浮按钮 基础||float-button-group nfloatbuttongroup floatbuttongroup 悬浮按钮组 基础||gradient-text ngradienttext gradienttext 渐变文字 基础||h1 nh1 h1 一级标题 基础 inline 内联 零实例||h2 nh2 h2 二级标题 基础 inline 内联 零实例||h3 nh3 h3 三级标题 基础 inline 内联 零实例||h4 nh4 h4 四级标题 基础 inline 内联 零实例||h5 nh5 h5 五级标题 基础 inline 内联 零实例||h6 nh6 h6 六级标题 基础 inline 内联 零实例||hr nhr hr 水平分隔线 基础 inline 内联 零实例||icon nicon icon 图标 基础||icon-wrapper niconwrapper iconwrapper 图标底框 基础||li nli li 列表项 基础 inline 内联 零实例||ol nol ol 有序列表 基础 inline 内联 零实例||p np p 段落排版 基础 inline 内联 零实例||text ntext text 文本排版 基础||ul nul ul 无序列表 基础 inline 内联 零实例', 22) }}</text>
       </view>
+      <navigator v-if="idxFilter.showItem('basic', activeCat, query, 'a na a 路由链接 基础 inline 内联 零实例')" class="demo-link showcase-item" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/a">
+        <view class="showcase-item__main">
+          <text class="showcase-item__name">NA</text>
+          <text class="showcase-item__sub">路由链接</text>
+        </view>
+        <view class="showcase-item__tail">
+          <text class="showcase-pill showcase-pill--inline">inline</text>
+          <text class="showcase-item__arrow">›</text>
+        </view>
+      </navigator>
       <navigator v-if="idxFilter.showItem('basic', activeCat, query, 'blockquote nblockquote blockquote 引用块 基础 inline 内联 零实例')" class="demo-link showcase-item" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/blockquote">
         <view class="showcase-item__main">
           <text class="showcase-item__name">NBlockquote</text>
@@ -191,6 +201,76 @@
           <text class="showcase-item__arrow">›</text>
         </view>
       </navigator>
+      <navigator v-if="idxFilter.showItem('basic', activeCat, query, 'h1 nh1 h1 一级标题 基础 inline 内联 零实例')" class="demo-link showcase-item" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/h1">
+        <view class="showcase-item__main">
+          <text class="showcase-item__name">NH1</text>
+          <text class="showcase-item__sub">一级标题</text>
+        </view>
+        <view class="showcase-item__tail">
+          <text class="showcase-pill showcase-pill--inline">inline</text>
+          <text class="showcase-item__arrow">›</text>
+        </view>
+      </navigator>
+      <navigator v-if="idxFilter.showItem('basic', activeCat, query, 'h2 nh2 h2 二级标题 基础 inline 内联 零实例')" class="demo-link showcase-item" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/h2">
+        <view class="showcase-item__main">
+          <text class="showcase-item__name">NH2</text>
+          <text class="showcase-item__sub">二级标题</text>
+        </view>
+        <view class="showcase-item__tail">
+          <text class="showcase-pill showcase-pill--inline">inline</text>
+          <text class="showcase-item__arrow">›</text>
+        </view>
+      </navigator>
+      <navigator v-if="idxFilter.showItem('basic', activeCat, query, 'h3 nh3 h3 三级标题 基础 inline 内联 零实例')" class="demo-link showcase-item" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/h3">
+        <view class="showcase-item__main">
+          <text class="showcase-item__name">NH3</text>
+          <text class="showcase-item__sub">三级标题</text>
+        </view>
+        <view class="showcase-item__tail">
+          <text class="showcase-pill showcase-pill--inline">inline</text>
+          <text class="showcase-item__arrow">›</text>
+        </view>
+      </navigator>
+      <navigator v-if="idxFilter.showItem('basic', activeCat, query, 'h4 nh4 h4 四级标题 基础 inline 内联 零实例')" class="demo-link showcase-item" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/h4">
+        <view class="showcase-item__main">
+          <text class="showcase-item__name">NH4</text>
+          <text class="showcase-item__sub">四级标题</text>
+        </view>
+        <view class="showcase-item__tail">
+          <text class="showcase-pill showcase-pill--inline">inline</text>
+          <text class="showcase-item__arrow">›</text>
+        </view>
+      </navigator>
+      <navigator v-if="idxFilter.showItem('basic', activeCat, query, 'h5 nh5 h5 五级标题 基础 inline 内联 零实例')" class="demo-link showcase-item" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/h5">
+        <view class="showcase-item__main">
+          <text class="showcase-item__name">NH5</text>
+          <text class="showcase-item__sub">五级标题</text>
+        </view>
+        <view class="showcase-item__tail">
+          <text class="showcase-pill showcase-pill--inline">inline</text>
+          <text class="showcase-item__arrow">›</text>
+        </view>
+      </navigator>
+      <navigator v-if="idxFilter.showItem('basic', activeCat, query, 'h6 nh6 h6 六级标题 基础 inline 内联 零实例')" class="demo-link showcase-item" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/h6">
+        <view class="showcase-item__main">
+          <text class="showcase-item__name">NH6</text>
+          <text class="showcase-item__sub">六级标题</text>
+        </view>
+        <view class="showcase-item__tail">
+          <text class="showcase-pill showcase-pill--inline">inline</text>
+          <text class="showcase-item__arrow">›</text>
+        </view>
+      </navigator>
+      <navigator v-if="idxFilter.showItem('basic', activeCat, query, 'hr nhr hr 水平分隔线 基础 inline 内联 零实例')" class="demo-link showcase-item" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/hr">
+        <view class="showcase-item__main">
+          <text class="showcase-item__name">NHr</text>
+          <text class="showcase-item__sub">水平分隔线</text>
+        </view>
+        <view class="showcase-item__tail">
+          <text class="showcase-pill showcase-pill--inline">inline</text>
+          <text class="showcase-item__arrow">›</text>
+        </view>
+      </navigator>
       <navigator v-if="idxFilter.showItem('basic', activeCat, query, 'icon nicon icon 图标 基础')" class="demo-link showcase-item" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/icon">
         <view class="showcase-item__main">
           <text class="showcase-item__name">NIcon</text>
@@ -209,12 +289,52 @@
           <text class="showcase-item__arrow">›</text>
         </view>
       </navigator>
+      <navigator v-if="idxFilter.showItem('basic', activeCat, query, 'li nli li 列表项 基础 inline 内联 零实例')" class="demo-link showcase-item" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/li">
+        <view class="showcase-item__main">
+          <text class="showcase-item__name">NLi</text>
+          <text class="showcase-item__sub">列表项</text>
+        </view>
+        <view class="showcase-item__tail">
+          <text class="showcase-pill showcase-pill--inline">inline</text>
+          <text class="showcase-item__arrow">›</text>
+        </view>
+      </navigator>
+      <navigator v-if="idxFilter.showItem('basic', activeCat, query, 'ol nol ol 有序列表 基础 inline 内联 零实例')" class="demo-link showcase-item" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/ol">
+        <view class="showcase-item__main">
+          <text class="showcase-item__name">NOl</text>
+          <text class="showcase-item__sub">有序列表</text>
+        </view>
+        <view class="showcase-item__tail">
+          <text class="showcase-pill showcase-pill--inline">inline</text>
+          <text class="showcase-item__arrow">›</text>
+        </view>
+      </navigator>
+      <navigator v-if="idxFilter.showItem('basic', activeCat, query, 'p np p 段落排版 基础 inline 内联 零实例')" class="demo-link showcase-item" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/p">
+        <view class="showcase-item__main">
+          <text class="showcase-item__name">NP</text>
+          <text class="showcase-item__sub">段落排版</text>
+        </view>
+        <view class="showcase-item__tail">
+          <text class="showcase-pill showcase-pill--inline">inline</text>
+          <text class="showcase-item__arrow">›</text>
+        </view>
+      </navigator>
       <navigator v-if="idxFilter.showItem('basic', activeCat, query, 'text ntext text 文本排版 基础')" class="demo-link showcase-item" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/text">
         <view class="showcase-item__main">
           <text class="showcase-item__name">NText</text>
           <text class="showcase-item__sub">文本排版</text>
         </view>
         <view class="showcase-item__tail">
+          <text class="showcase-item__arrow">›</text>
+        </view>
+      </navigator>
+      <navigator v-if="idxFilter.showItem('basic', activeCat, query, 'ul nul ul 无序列表 基础 inline 内联 零实例')" class="demo-link showcase-item" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/ul">
+        <view class="showcase-item__main">
+          <text class="showcase-item__name">NUl</text>
+          <text class="showcase-item__sub">无序列表</text>
+        </view>
+        <view class="showcase-item__tail">
+          <text class="showcase-pill showcase-pill--inline">inline</text>
           <text class="showcase-item__arrow">›</text>
         </view>
       </navigator>
@@ -332,10 +452,10 @@
         </view>
       </navigator>
     </view>
-    <view v-if="idxFilter.showGroup('form', activeCat, query, 'auto-complete nautocomplete autocomplete 自动填充 表单||cascader ncascader cascader 级联选择 表单||checkbox ncheckbox checkbox 复选框 表单||checkbox-group ncheckboxgroup checkboxgroup 复选组 表单||color-picker ncolorpicker colorpicker 颜色选择器 表单||date-picker ndatepicker datepicker 日期选择 表单||dynamic-input ndynamicinput dynamicinput 动态录入 表单||dynamic-tags ndynamictags dynamictags 动态标签 表单||form nform form 表单 表单||form-item nformitem formitem 表单项 表单||input ninput input 输入框 表单||input-group ninputgroup inputgroup 输入框组 表单 inline 内联 零实例||input-group-label ninputgrouplabel inputgrouplabel 输入框组标签 表单 inline 内联 零实例||input-number ninputnumber inputnumber 数字输入 表单||input-otp ninputotp inputotp 验证码输入 表单||mention nmention mention 提及 表单||radio nradio radio 单选框 表单||radio-button nradiobutton radiobutton 按钮式单选 表单||radio-group nradiogroup radiogroup 单选组 表单||rate nrate rate 评分 表单||select nselect select 选择器 表单||slider nslider slider 滑块 表单||switch nswitch switch 开关 表单||time-picker ntimepicker timepicker 时间选择 表单||transfer ntransfer transfer 穿梭框 表单||tree-select ntreeselect treeselect 树型选择 表单||upload nupload upload 文件上传 表单')" class="demo-card showcase-group">
+    <view v-if="idxFilter.showGroup('form', activeCat, query, 'auto-complete nautocomplete autocomplete 自动填充 表单||cascader ncascader cascader 级联选择 表单||checkbox ncheckbox checkbox 复选框 表单||checkbox-group ncheckboxgroup checkboxgroup 复选组 表单||color-picker ncolorpicker colorpicker 颜色选择器 表单||date-picker ndatepicker datepicker 日期选择 表单||dynamic-input ndynamicinput dynamicinput 动态录入 表单||dynamic-tags ndynamictags dynamictags 动态标签 表单||form nform form 表单 表单||form-item nformitem formitem 表单项 表单||form-item-gi nformitemgi formitemgi 栅格表单项 表单||input ninput input 输入框 表单||input-group ninputgroup inputgroup 输入框组 表单 inline 内联 零实例||input-group-label ninputgrouplabel inputgrouplabel 输入框组标签 表单 inline 内联 零实例||input-number ninputnumber inputnumber 数字输入 表单||input-otp ninputotp inputotp 验证码输入 表单||mention nmention mention 提及 表单||radio nradio radio 单选框 表单||radio-button nradiobutton radiobutton 按钮式单选 表单||radio-group nradiogroup radiogroup 单选组 表单||rate nrate rate 评分 表单||select nselect select 选择器 表单||slider nslider slider 滑块 表单||switch nswitch switch 开关 表单||time-picker ntimepicker timepicker 时间选择 表单||transfer ntransfer transfer 穿梭框 表单||tree-select ntreeselect treeselect 树型选择 表单||upload nupload upload 文件上传 表单')" class="demo-card showcase-group">
       <view class="showcase-group__head">
         <text class="demo-section-title showcase-group__title">表单</text>
-        <text class="showcase-group__count">{{ idxFilter.countGroup('form', activeCat, query, 'auto-complete nautocomplete autocomplete 自动填充 表单||cascader ncascader cascader 级联选择 表单||checkbox ncheckbox checkbox 复选框 表单||checkbox-group ncheckboxgroup checkboxgroup 复选组 表单||color-picker ncolorpicker colorpicker 颜色选择器 表单||date-picker ndatepicker datepicker 日期选择 表单||dynamic-input ndynamicinput dynamicinput 动态录入 表单||dynamic-tags ndynamictags dynamictags 动态标签 表单||form nform form 表单 表单||form-item nformitem formitem 表单项 表单||input ninput input 输入框 表单||input-group ninputgroup inputgroup 输入框组 表单 inline 内联 零实例||input-group-label ninputgrouplabel inputgrouplabel 输入框组标签 表单 inline 内联 零实例||input-number ninputnumber inputnumber 数字输入 表单||input-otp ninputotp inputotp 验证码输入 表单||mention nmention mention 提及 表单||radio nradio radio 单选框 表单||radio-button nradiobutton radiobutton 按钮式单选 表单||radio-group nradiogroup radiogroup 单选组 表单||rate nrate rate 评分 表单||select nselect select 选择器 表单||slider nslider slider 滑块 表单||switch nswitch switch 开关 表单||time-picker ntimepicker timepicker 时间选择 表单||transfer ntransfer transfer 穿梭框 表单||tree-select ntreeselect treeselect 树型选择 表单||upload nupload upload 文件上传 表单', 27) }}</text>
+        <text class="showcase-group__count">{{ idxFilter.countGroup('form', activeCat, query, 'auto-complete nautocomplete autocomplete 自动填充 表单||cascader ncascader cascader 级联选择 表单||checkbox ncheckbox checkbox 复选框 表单||checkbox-group ncheckboxgroup checkboxgroup 复选组 表单||color-picker ncolorpicker colorpicker 颜色选择器 表单||date-picker ndatepicker datepicker 日期选择 表单||dynamic-input ndynamicinput dynamicinput 动态录入 表单||dynamic-tags ndynamictags dynamictags 动态标签 表单||form nform form 表单 表单||form-item nformitem formitem 表单项 表单||form-item-gi nformitemgi formitemgi 栅格表单项 表单||input ninput input 输入框 表单||input-group ninputgroup inputgroup 输入框组 表单 inline 内联 零实例||input-group-label ninputgrouplabel inputgrouplabel 输入框组标签 表单 inline 内联 零实例||input-number ninputnumber inputnumber 数字输入 表单||input-otp ninputotp inputotp 验证码输入 表单||mention nmention mention 提及 表单||radio nradio radio 单选框 表单||radio-button nradiobutton radiobutton 按钮式单选 表单||radio-group nradiogroup radiogroup 单选组 表单||rate nrate rate 评分 表单||select nselect select 选择器 表单||slider nslider slider 滑块 表单||switch nswitch switch 开关 表单||time-picker ntimepicker timepicker 时间选择 表单||transfer ntransfer transfer 穿梭框 表单||tree-select ntreeselect treeselect 树型选择 表单||upload nupload upload 文件上传 表单', 28) }}</text>
       </view>
       <navigator v-if="idxFilter.showItem('form', activeCat, query, 'auto-complete nautocomplete autocomplete 自动填充 表单')" class="demo-link showcase-item" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/auto-complete">
         <view class="showcase-item__main">
@@ -422,6 +542,15 @@
         <view class="showcase-item__main">
           <text class="showcase-item__name">NFormItem</text>
           <text class="showcase-item__sub">表单项</text>
+        </view>
+        <view class="showcase-item__tail">
+          <text class="showcase-item__arrow">›</text>
+        </view>
+      </navigator>
+      <navigator v-if="idxFilter.showItem('form', activeCat, query, 'form-item-gi nformitemgi formitemgi 栅格表单项 表单')" class="demo-link showcase-item" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/form-item-gi">
+        <view class="showcase-item__main">
+          <text class="showcase-item__name">NFormItemGi</text>
+          <text class="showcase-item__sub">栅格表单项</text>
         </view>
         <view class="showcase-item__tail">
           <text class="showcase-item__arrow">›</text>
@@ -904,10 +1033,10 @@
         </view>
       </navigator>
     </view>
-    <view v-if="idxFilter.showGroup('feedback', activeCat, query, 'action-sheet nactionsheet actionsheet 动作面板 反馈||alert nalert alert 提示 反馈||dialog ndialog dialog 对话框 反馈 composable 组合式||drawer ndrawer drawer 抽屉 反馈||loading-bar nloadingbar loadingbar 加载条 反馈 composable 组合式||message nmessage message 全局提示 反馈 composable 组合式||modal nmodal modal 模态框 反馈||notification nnotification notification 通知 反馈 composable 组合式||popconfirm npopconfirm popconfirm 气泡确认 反馈||popover npopover popover 弹出信息 反馈||popselect npopselect popselect 弹出选择 反馈||progress nprogress progress 进度条 反馈||result nresult result 结果页 反馈||skeleton nskeleton skeleton 骨架屏 反馈||spin nspin spin 加载 反馈||tooltip ntooltip tooltip 文字提示 反馈||watermark nwatermark watermark 水印 反馈')" class="demo-card showcase-group">
+    <view v-if="idxFilter.showGroup('feedback', activeCat, query, 'action-sheet nactionsheet actionsheet 动作面板 反馈||alert nalert alert 提示 反馈||dialog ndialog dialog 对话框 反馈 composable 组合式||drawer ndrawer drawer 抽屉 反馈||drawer-content ndrawercontent drawercontent 抽屉内容 反馈||loading-bar nloadingbar loadingbar 加载条 反馈 composable 组合式||message nmessage message 全局提示 反馈 composable 组合式||modal nmodal modal 模态框 反馈 composable 组合式||notification nnotification notification 通知 反馈 composable 组合式||popconfirm npopconfirm popconfirm 气泡确认 反馈||popover npopover popover 弹出信息 反馈||popselect npopselect popselect 弹出选择 反馈||progress nprogress progress 进度条 反馈||result nresult result 结果页 反馈||skeleton nskeleton skeleton 骨架屏 反馈||spin nspin spin 加载 反馈||tooltip ntooltip tooltip 文字提示 反馈||watermark nwatermark watermark 水印 反馈')" class="demo-card showcase-group">
       <view class="showcase-group__head">
         <text class="demo-section-title showcase-group__title">反馈</text>
-        <text class="showcase-group__count">{{ idxFilter.countGroup('feedback', activeCat, query, 'action-sheet nactionsheet actionsheet 动作面板 反馈||alert nalert alert 提示 反馈||dialog ndialog dialog 对话框 反馈 composable 组合式||drawer ndrawer drawer 抽屉 反馈||loading-bar nloadingbar loadingbar 加载条 反馈 composable 组合式||message nmessage message 全局提示 反馈 composable 组合式||modal nmodal modal 模态框 反馈||notification nnotification notification 通知 反馈 composable 组合式||popconfirm npopconfirm popconfirm 气泡确认 反馈||popover npopover popover 弹出信息 反馈||popselect npopselect popselect 弹出选择 反馈||progress nprogress progress 进度条 反馈||result nresult result 结果页 反馈||skeleton nskeleton skeleton 骨架屏 反馈||spin nspin spin 加载 反馈||tooltip ntooltip tooltip 文字提示 反馈||watermark nwatermark watermark 水印 反馈', 17) }}</text>
+        <text class="showcase-group__count">{{ idxFilter.countGroup('feedback', activeCat, query, 'action-sheet nactionsheet actionsheet 动作面板 反馈||alert nalert alert 提示 反馈||dialog ndialog dialog 对话框 反馈 composable 组合式||drawer ndrawer drawer 抽屉 反馈||drawer-content ndrawercontent drawercontent 抽屉内容 反馈||loading-bar nloadingbar loadingbar 加载条 反馈 composable 组合式||message nmessage message 全局提示 反馈 composable 组合式||modal nmodal modal 模态框 反馈 composable 组合式||notification nnotification notification 通知 反馈 composable 组合式||popconfirm npopconfirm popconfirm 气泡确认 反馈||popover npopover popover 弹出信息 反馈||popselect npopselect popselect 弹出选择 反馈||progress nprogress progress 进度条 反馈||result nresult result 结果页 反馈||skeleton nskeleton skeleton 骨架屏 反馈||spin nspin spin 加载 反馈||tooltip ntooltip tooltip 文字提示 反馈||watermark nwatermark watermark 水印 反馈', 18) }}</text>
       </view>
       <navigator v-if="idxFilter.showItem('feedback', activeCat, query, 'action-sheet nactionsheet actionsheet 动作面板 反馈')" class="demo-link showcase-item" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/action-sheet">
         <view class="showcase-item__main">
@@ -946,6 +1075,15 @@
           <text class="showcase-item__arrow">›</text>
         </view>
       </navigator>
+      <navigator v-if="idxFilter.showItem('feedback', activeCat, query, 'drawer-content ndrawercontent drawercontent 抽屉内容 反馈')" class="demo-link showcase-item" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/drawer-content">
+        <view class="showcase-item__main">
+          <text class="showcase-item__name">NDrawerContent</text>
+          <text class="showcase-item__sub">抽屉内容</text>
+        </view>
+        <view class="showcase-item__tail">
+          <text class="showcase-item__arrow">›</text>
+        </view>
+      </navigator>
       <navigator v-if="idxFilter.showItem('feedback', activeCat, query, 'loading-bar nloadingbar loadingbar 加载条 反馈 composable 组合式')" class="demo-link showcase-item" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/loading-bar">
         <view class="showcase-item__main">
           <text class="showcase-item__name">NLoadingBar</text>
@@ -966,12 +1104,13 @@
           <text class="showcase-item__arrow">›</text>
         </view>
       </navigator>
-      <navigator v-if="idxFilter.showItem('feedback', activeCat, query, 'modal nmodal modal 模态框 反馈')" class="demo-link showcase-item" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/modal">
+      <navigator v-if="idxFilter.showItem('feedback', activeCat, query, 'modal nmodal modal 模态框 反馈 composable 组合式')" class="demo-link showcase-item" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/modal">
         <view class="showcase-item__main">
           <text class="showcase-item__name">NModal</text>
           <text class="showcase-item__sub">模态框</text>
         </view>
         <view class="showcase-item__tail">
+          <text class="showcase-pill showcase-pill--comp">composable</text>
           <text class="showcase-item__arrow">›</text>
         </view>
       </navigator>
@@ -1067,10 +1206,10 @@
         </view>
       </navigator>
     </view>
-    <view v-if="idxFilter.showGroup('navigation', activeCat, query, 'affix naffix affix 固钉 导航||anchor nanchor anchor 侧边导航 导航||anchor-link nanchorlink anchorlink 锚点链接 导航||back-top nbacktop backtop 回到顶部 导航||breadcrumb nbreadcrumb breadcrumb 面包屑 导航||breadcrumb-item nbreadcrumbitem breadcrumbitem 面包屑项 导航||dropdown ndropdown dropdown 下拉菜单 导航||menu nmenu menu 菜单 导航||nav-bar nnavbar navbar 导航栏 导航||page-header npageheader pageheader 页头 导航||pagination npagination pagination 分页 导航||step nstep step 步骤项 导航||steps nsteps steps 步骤条 导航||tabs ntabs tabs 标签页 导航')" class="demo-card showcase-group">
+    <view v-if="idxFilter.showGroup('navigation', activeCat, query, 'affix naffix affix 固钉 导航||anchor nanchor anchor 侧边导航 导航||anchor-link nanchorlink anchorlink 锚点链接 导航||back-top nbacktop backtop 回到顶部 导航||breadcrumb nbreadcrumb breadcrumb 面包屑 导航||breadcrumb-item nbreadcrumbitem breadcrumbitem 面包屑项 导航||dropdown ndropdown dropdown 下拉菜单 导航||menu nmenu menu 菜单 导航||nav-bar nnavbar navbar 导航栏 导航||page-header npageheader pageheader 页头 导航||pagination npagination pagination 分页 导航||step nstep step 步骤项 导航||steps nsteps steps 步骤条 导航||tab-pane ntabpane tabpane 标签面板 导航||tabs ntabs tabs 标签页 导航')" class="demo-card showcase-group">
       <view class="showcase-group__head">
         <text class="demo-section-title showcase-group__title">导航</text>
-        <text class="showcase-group__count">{{ idxFilter.countGroup('navigation', activeCat, query, 'affix naffix affix 固钉 导航||anchor nanchor anchor 侧边导航 导航||anchor-link nanchorlink anchorlink 锚点链接 导航||back-top nbacktop backtop 回到顶部 导航||breadcrumb nbreadcrumb breadcrumb 面包屑 导航||breadcrumb-item nbreadcrumbitem breadcrumbitem 面包屑项 导航||dropdown ndropdown dropdown 下拉菜单 导航||menu nmenu menu 菜单 导航||nav-bar nnavbar navbar 导航栏 导航||page-header npageheader pageheader 页头 导航||pagination npagination pagination 分页 导航||step nstep step 步骤项 导航||steps nsteps steps 步骤条 导航||tabs ntabs tabs 标签页 导航', 14) }}</text>
+        <text class="showcase-group__count">{{ idxFilter.countGroup('navigation', activeCat, query, 'affix naffix affix 固钉 导航||anchor nanchor anchor 侧边导航 导航||anchor-link nanchorlink anchorlink 锚点链接 导航||back-top nbacktop backtop 回到顶部 导航||breadcrumb nbreadcrumb breadcrumb 面包屑 导航||breadcrumb-item nbreadcrumbitem breadcrumbitem 面包屑项 导航||dropdown ndropdown dropdown 下拉菜单 导航||menu nmenu menu 菜单 导航||nav-bar nnavbar navbar 导航栏 导航||page-header npageheader pageheader 页头 导航||pagination npagination pagination 分页 导航||step nstep step 步骤项 导航||steps nsteps steps 步骤条 导航||tab-pane ntabpane tabpane 标签面板 导航||tabs ntabs tabs 标签页 导航', 15) }}</text>
       </view>
       <navigator v-if="idxFilter.showItem('navigation', activeCat, query, 'affix naffix affix 固钉 导航')" class="demo-link showcase-item" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/affix">
         <view class="showcase-item__main">
@@ -1189,6 +1328,15 @@
           <text class="showcase-item__arrow">›</text>
         </view>
       </navigator>
+      <navigator v-if="idxFilter.showItem('navigation', activeCat, query, 'tab-pane ntabpane tabpane 标签面板 导航')" class="demo-link showcase-item" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/tab-pane">
+        <view class="showcase-item__main">
+          <text class="showcase-item__name">NTabPane</text>
+          <text class="showcase-item__sub">标签面板</text>
+        </view>
+        <view class="showcase-item__tail">
+          <text class="showcase-item__arrow">›</text>
+        </view>
+      </navigator>
       <navigator v-if="idxFilter.showItem('navigation', activeCat, query, 'tabs ntabs tabs 标签页 导航')" class="demo-link showcase-item" hover-class="showcase-item--hover" :hover-stay-time="90" url="/pages/tabs">
         <view class="showcase-item__main">
           <text class="showcase-item__name">NTabs</text>
@@ -1262,12 +1410,12 @@ import { computed, ref } from 'vue'
 const keyword = ref('')
 const activeCat = ref('all')
 const searchFocused = ref(false)
-const matchCount = ref(115)
+const matchCount = ref(130)
 
 const query = computed(() => keyword.value.trim().toLowerCase())
 
 function syncMatchCount(rawKeyword: string, cat: string) {
-  const entries = [{"cat":"basic","key":"blockquote nblockquote blockquote 引用块 基础 inline 内联 零实例"},{"cat":"basic","key":"button nbutton button 按钮 基础"},{"cat":"basic","key":"button-group nbuttongroup buttongroup 按钮组 基础 inline 内联 零实例"},{"cat":"basic","key":"config-provider nconfigprovider configprovider 全局配置 基础"},{"cat":"basic","key":"float-button nfloatbutton floatbutton 悬浮按钮 基础"},{"cat":"basic","key":"float-button-group nfloatbuttongroup floatbuttongroup 悬浮按钮组 基础"},{"cat":"basic","key":"gradient-text ngradienttext gradienttext 渐变文字 基础"},{"cat":"basic","key":"icon nicon icon 图标 基础"},{"cat":"basic","key":"icon-wrapper niconwrapper iconwrapper 图标底框 基础"},{"cat":"basic","key":"text ntext text 文本排版 基础"},{"cat":"layout","key":"divider ndivider divider 分割线 布局"},{"cat":"layout","key":"flex nflex flex 弹性布局 布局 inline 内联 零实例"},{"cat":"layout","key":"gi ngi gi 栅格项 布局 inline 内联 零实例"},{"cat":"layout","key":"grid ngrid grid 栅格 布局 inline 内联 零实例"},{"cat":"layout","key":"layout nlayout layout 页面布局 布局 inline 内联 零实例"},{"cat":"layout","key":"layout-content nlayoutcontent layoutcontent 布局内容区 布局 inline 内联 零实例"},{"cat":"layout","key":"layout-footer nlayoutfooter layoutfooter 布局底栏 布局 inline 内联 零实例"},{"cat":"layout","key":"layout-header nlayoutheader layoutheader 布局顶栏 布局 inline 内联 零实例"},{"cat":"layout","key":"layout-sider nlayoutsider layoutsider 布局侧边栏 布局"},{"cat":"layout","key":"scrollbar nscrollbar scrollbar 滚动容器 布局"},{"cat":"layout","key":"space nspace space 间距 布局 inline 内联 零实例"},{"cat":"form","key":"auto-complete nautocomplete autocomplete 自动填充 表单"},{"cat":"form","key":"cascader ncascader cascader 级联选择 表单"},{"cat":"form","key":"checkbox ncheckbox checkbox 复选框 表单"},{"cat":"form","key":"checkbox-group ncheckboxgroup checkboxgroup 复选组 表单"},{"cat":"form","key":"color-picker ncolorpicker colorpicker 颜色选择器 表单"},{"cat":"form","key":"date-picker ndatepicker datepicker 日期选择 表单"},{"cat":"form","key":"dynamic-input ndynamicinput dynamicinput 动态录入 表单"},{"cat":"form","key":"dynamic-tags ndynamictags dynamictags 动态标签 表单"},{"cat":"form","key":"form nform form 表单 表单"},{"cat":"form","key":"form-item nformitem formitem 表单项 表单"},{"cat":"form","key":"input ninput input 输入框 表单"},{"cat":"form","key":"input-group ninputgroup inputgroup 输入框组 表单 inline 内联 零实例"},{"cat":"form","key":"input-group-label ninputgrouplabel inputgrouplabel 输入框组标签 表单 inline 内联 零实例"},{"cat":"form","key":"input-number ninputnumber inputnumber 数字输入 表单"},{"cat":"form","key":"input-otp ninputotp inputotp 验证码输入 表单"},{"cat":"form","key":"mention nmention mention 提及 表单"},{"cat":"form","key":"radio nradio radio 单选框 表单"},{"cat":"form","key":"radio-button nradiobutton radiobutton 按钮式单选 表单"},{"cat":"form","key":"radio-group nradiogroup radiogroup 单选组 表单"},{"cat":"form","key":"rate nrate rate 评分 表单"},{"cat":"form","key":"select nselect select 选择器 表单"},{"cat":"form","key":"slider nslider slider 滑块 表单"},{"cat":"form","key":"switch nswitch switch 开关 表单"},{"cat":"form","key":"time-picker ntimepicker timepicker 时间选择 表单"},{"cat":"form","key":"transfer ntransfer transfer 穿梭框 表单"},{"cat":"form","key":"tree-select ntreeselect treeselect 树型选择 表单"},{"cat":"form","key":"upload nupload upload 文件上传 表单"},{"cat":"display","key":"avatar navatar avatar 头像 数据展示"},{"cat":"display","key":"avatar-group navatargroup avatargroup 头像组 数据展示"},{"cat":"display","key":"badge nbadge badge 徽标 数据展示"},{"cat":"display","key":"calendar ncalendar calendar 日历 数据展示"},{"cat":"display","key":"card ncard card 卡片 数据展示"},{"cat":"display","key":"carousel ncarousel carousel 轮播 数据展示"},{"cat":"display","key":"code ncode code 代码 数据展示"},{"cat":"display","key":"collapse ncollapse collapse 折叠面板 数据展示"},{"cat":"display","key":"collapse-item ncollapseitem collapseitem 折叠项 数据展示"},{"cat":"display","key":"collapse-transition ncollapsetransition collapsetransition 折叠过渡 数据展示"},{"cat":"display","key":"countdown ncountdown countdown 倒计时 数据展示"},{"cat":"display","key":"data-table ndatatable datatable 数据表格 数据展示"},{"cat":"display","key":"descriptions ndescriptions descriptions 描述列表 数据展示"},{"cat":"display","key":"descriptions-item ndescriptionsitem descriptionsitem 描述列表项 数据展示"},{"cat":"display","key":"ellipsis nellipsis ellipsis 文本省略 数据展示"},{"cat":"display","key":"empty nempty empty 空状态 数据展示"},{"cat":"display","key":"heatmap nheatmap heatmap 热力图 数据展示"},{"cat":"display","key":"highlight nhighlight highlight 高亮文本 数据展示"},{"cat":"display","key":"image nimage image 图片 数据展示"},{"cat":"display","key":"image-group nimagegroup imagegroup 图片组 数据展示"},{"cat":"display","key":"infinite-scroll ninfinitescroll infinitescroll 无限滚动 数据展示"},{"cat":"display","key":"list nlist list 列表 数据展示"},{"cat":"display","key":"list-item nlistitem listitem 列表项 数据展示"},{"cat":"display","key":"marquee nmarquee marquee 跑马灯 数据展示"},{"cat":"display","key":"number-animation nnumberanimation numberanimation 数值动画 数据展示"},{"cat":"display","key":"qr-code nqrcode qrcode 二维码 数据展示"},{"cat":"display","key":"statistic nstatistic statistic 统计数值 数据展示"},{"cat":"display","key":"table ntable table 表格 数据展示"},{"cat":"display","key":"tag ntag tag 标签 数据展示"},{"cat":"display","key":"thing nthing thing 东西 数据展示"},{"cat":"display","key":"time ntime time 时间 数据展示"},{"cat":"display","key":"timeline ntimeline timeline 时间线 数据展示"},{"cat":"display","key":"timeline-item ntimelineitem timelineitem 时间线项 数据展示"},{"cat":"display","key":"tree ntree tree 树形控件 数据展示"},{"cat":"display","key":"virtual-list nvirtuallist virtuallist 虚拟列表 数据展示"},{"cat":"feedback","key":"action-sheet nactionsheet actionsheet 动作面板 反馈"},{"cat":"feedback","key":"alert nalert alert 提示 反馈"},{"cat":"feedback","key":"dialog ndialog dialog 对话框 反馈 composable 组合式"},{"cat":"feedback","key":"drawer ndrawer drawer 抽屉 反馈"},{"cat":"feedback","key":"loading-bar nloadingbar loadingbar 加载条 反馈 composable 组合式"},{"cat":"feedback","key":"message nmessage message 全局提示 反馈 composable 组合式"},{"cat":"feedback","key":"modal nmodal modal 模态框 反馈"},{"cat":"feedback","key":"notification nnotification notification 通知 反馈 composable 组合式"},{"cat":"feedback","key":"popconfirm npopconfirm popconfirm 气泡确认 反馈"},{"cat":"feedback","key":"popover npopover popover 弹出信息 反馈"},{"cat":"feedback","key":"popselect npopselect popselect 弹出选择 反馈"},{"cat":"feedback","key":"progress nprogress progress 进度条 反馈"},{"cat":"feedback","key":"result nresult result 结果页 反馈"},{"cat":"feedback","key":"skeleton nskeleton skeleton 骨架屏 反馈"},{"cat":"feedback","key":"spin nspin spin 加载 反馈"},{"cat":"feedback","key":"tooltip ntooltip tooltip 文字提示 反馈"},{"cat":"feedback","key":"watermark nwatermark watermark 水印 反馈"},{"cat":"navigation","key":"affix naffix affix 固钉 导航"},{"cat":"navigation","key":"anchor nanchor anchor 侧边导航 导航"},{"cat":"navigation","key":"anchor-link nanchorlink anchorlink 锚点链接 导航"},{"cat":"navigation","key":"back-top nbacktop backtop 回到顶部 导航"},{"cat":"navigation","key":"breadcrumb nbreadcrumb breadcrumb 面包屑 导航"},{"cat":"navigation","key":"breadcrumb-item nbreadcrumbitem breadcrumbitem 面包屑项 导航"},{"cat":"navigation","key":"dropdown ndropdown dropdown 下拉菜单 导航"},{"cat":"navigation","key":"menu nmenu menu 菜单 导航"},{"cat":"navigation","key":"nav-bar nnavbar navbar 导航栏 导航"},{"cat":"navigation","key":"page-header npageheader pageheader 页头 导航"},{"cat":"navigation","key":"pagination npagination pagination 分页 导航"},{"cat":"navigation","key":"step nstep step 步骤项 导航"},{"cat":"navigation","key":"steps nsteps steps 步骤条 导航"},{"cat":"navigation","key":"tabs ntabs tabs 标签页 导航"},{"cat":"compiler","key":"wxs 视图层交互 编译器示例 format change:prop"}]
+  const entries = [{"cat":"basic","key":"a na a 路由链接 基础 inline 内联 零实例"},{"cat":"basic","key":"blockquote nblockquote blockquote 引用块 基础 inline 内联 零实例"},{"cat":"basic","key":"button nbutton button 按钮 基础"},{"cat":"basic","key":"button-group nbuttongroup buttongroup 按钮组 基础 inline 内联 零实例"},{"cat":"basic","key":"config-provider nconfigprovider configprovider 全局配置 基础"},{"cat":"basic","key":"float-button nfloatbutton floatbutton 悬浮按钮 基础"},{"cat":"basic","key":"float-button-group nfloatbuttongroup floatbuttongroup 悬浮按钮组 基础"},{"cat":"basic","key":"gradient-text ngradienttext gradienttext 渐变文字 基础"},{"cat":"basic","key":"h1 nh1 h1 一级标题 基础 inline 内联 零实例"},{"cat":"basic","key":"h2 nh2 h2 二级标题 基础 inline 内联 零实例"},{"cat":"basic","key":"h3 nh3 h3 三级标题 基础 inline 内联 零实例"},{"cat":"basic","key":"h4 nh4 h4 四级标题 基础 inline 内联 零实例"},{"cat":"basic","key":"h5 nh5 h5 五级标题 基础 inline 内联 零实例"},{"cat":"basic","key":"h6 nh6 h6 六级标题 基础 inline 内联 零实例"},{"cat":"basic","key":"hr nhr hr 水平分隔线 基础 inline 内联 零实例"},{"cat":"basic","key":"icon nicon icon 图标 基础"},{"cat":"basic","key":"icon-wrapper niconwrapper iconwrapper 图标底框 基础"},{"cat":"basic","key":"li nli li 列表项 基础 inline 内联 零实例"},{"cat":"basic","key":"ol nol ol 有序列表 基础 inline 内联 零实例"},{"cat":"basic","key":"p np p 段落排版 基础 inline 内联 零实例"},{"cat":"basic","key":"text ntext text 文本排版 基础"},{"cat":"basic","key":"ul nul ul 无序列表 基础 inline 内联 零实例"},{"cat":"layout","key":"divider ndivider divider 分割线 布局"},{"cat":"layout","key":"flex nflex flex 弹性布局 布局 inline 内联 零实例"},{"cat":"layout","key":"gi ngi gi 栅格项 布局 inline 内联 零实例"},{"cat":"layout","key":"grid ngrid grid 栅格 布局 inline 内联 零实例"},{"cat":"layout","key":"layout nlayout layout 页面布局 布局 inline 内联 零实例"},{"cat":"layout","key":"layout-content nlayoutcontent layoutcontent 布局内容区 布局 inline 内联 零实例"},{"cat":"layout","key":"layout-footer nlayoutfooter layoutfooter 布局底栏 布局 inline 内联 零实例"},{"cat":"layout","key":"layout-header nlayoutheader layoutheader 布局顶栏 布局 inline 内联 零实例"},{"cat":"layout","key":"layout-sider nlayoutsider layoutsider 布局侧边栏 布局"},{"cat":"layout","key":"scrollbar nscrollbar scrollbar 滚动容器 布局"},{"cat":"layout","key":"space nspace space 间距 布局 inline 内联 零实例"},{"cat":"form","key":"auto-complete nautocomplete autocomplete 自动填充 表单"},{"cat":"form","key":"cascader ncascader cascader 级联选择 表单"},{"cat":"form","key":"checkbox ncheckbox checkbox 复选框 表单"},{"cat":"form","key":"checkbox-group ncheckboxgroup checkboxgroup 复选组 表单"},{"cat":"form","key":"color-picker ncolorpicker colorpicker 颜色选择器 表单"},{"cat":"form","key":"date-picker ndatepicker datepicker 日期选择 表单"},{"cat":"form","key":"dynamic-input ndynamicinput dynamicinput 动态录入 表单"},{"cat":"form","key":"dynamic-tags ndynamictags dynamictags 动态标签 表单"},{"cat":"form","key":"form nform form 表单 表单"},{"cat":"form","key":"form-item nformitem formitem 表单项 表单"},{"cat":"form","key":"form-item-gi nformitemgi formitemgi 栅格表单项 表单"},{"cat":"form","key":"input ninput input 输入框 表单"},{"cat":"form","key":"input-group ninputgroup inputgroup 输入框组 表单 inline 内联 零实例"},{"cat":"form","key":"input-group-label ninputgrouplabel inputgrouplabel 输入框组标签 表单 inline 内联 零实例"},{"cat":"form","key":"input-number ninputnumber inputnumber 数字输入 表单"},{"cat":"form","key":"input-otp ninputotp inputotp 验证码输入 表单"},{"cat":"form","key":"mention nmention mention 提及 表单"},{"cat":"form","key":"radio nradio radio 单选框 表单"},{"cat":"form","key":"radio-button nradiobutton radiobutton 按钮式单选 表单"},{"cat":"form","key":"radio-group nradiogroup radiogroup 单选组 表单"},{"cat":"form","key":"rate nrate rate 评分 表单"},{"cat":"form","key":"select nselect select 选择器 表单"},{"cat":"form","key":"slider nslider slider 滑块 表单"},{"cat":"form","key":"switch nswitch switch 开关 表单"},{"cat":"form","key":"time-picker ntimepicker timepicker 时间选择 表单"},{"cat":"form","key":"transfer ntransfer transfer 穿梭框 表单"},{"cat":"form","key":"tree-select ntreeselect treeselect 树型选择 表单"},{"cat":"form","key":"upload nupload upload 文件上传 表单"},{"cat":"display","key":"avatar navatar avatar 头像 数据展示"},{"cat":"display","key":"avatar-group navatargroup avatargroup 头像组 数据展示"},{"cat":"display","key":"badge nbadge badge 徽标 数据展示"},{"cat":"display","key":"calendar ncalendar calendar 日历 数据展示"},{"cat":"display","key":"card ncard card 卡片 数据展示"},{"cat":"display","key":"carousel ncarousel carousel 轮播 数据展示"},{"cat":"display","key":"code ncode code 代码 数据展示"},{"cat":"display","key":"collapse ncollapse collapse 折叠面板 数据展示"},{"cat":"display","key":"collapse-item ncollapseitem collapseitem 折叠项 数据展示"},{"cat":"display","key":"collapse-transition ncollapsetransition collapsetransition 折叠过渡 数据展示"},{"cat":"display","key":"countdown ncountdown countdown 倒计时 数据展示"},{"cat":"display","key":"data-table ndatatable datatable 数据表格 数据展示"},{"cat":"display","key":"descriptions ndescriptions descriptions 描述列表 数据展示"},{"cat":"display","key":"descriptions-item ndescriptionsitem descriptionsitem 描述列表项 数据展示"},{"cat":"display","key":"ellipsis nellipsis ellipsis 文本省略 数据展示"},{"cat":"display","key":"empty nempty empty 空状态 数据展示"},{"cat":"display","key":"heatmap nheatmap heatmap 热力图 数据展示"},{"cat":"display","key":"highlight nhighlight highlight 高亮文本 数据展示"},{"cat":"display","key":"image nimage image 图片 数据展示"},{"cat":"display","key":"image-group nimagegroup imagegroup 图片组 数据展示"},{"cat":"display","key":"infinite-scroll ninfinitescroll infinitescroll 无限滚动 数据展示"},{"cat":"display","key":"list nlist list 列表 数据展示"},{"cat":"display","key":"list-item nlistitem listitem 列表项 数据展示"},{"cat":"display","key":"marquee nmarquee marquee 跑马灯 数据展示"},{"cat":"display","key":"number-animation nnumberanimation numberanimation 数值动画 数据展示"},{"cat":"display","key":"qr-code nqrcode qrcode 二维码 数据展示"},{"cat":"display","key":"statistic nstatistic statistic 统计数值 数据展示"},{"cat":"display","key":"table ntable table 表格 数据展示"},{"cat":"display","key":"tag ntag tag 标签 数据展示"},{"cat":"display","key":"thing nthing thing 东西 数据展示"},{"cat":"display","key":"time ntime time 时间 数据展示"},{"cat":"display","key":"timeline ntimeline timeline 时间线 数据展示"},{"cat":"display","key":"timeline-item ntimelineitem timelineitem 时间线项 数据展示"},{"cat":"display","key":"tree ntree tree 树形控件 数据展示"},{"cat":"display","key":"virtual-list nvirtuallist virtuallist 虚拟列表 数据展示"},{"cat":"feedback","key":"action-sheet nactionsheet actionsheet 动作面板 反馈"},{"cat":"feedback","key":"alert nalert alert 提示 反馈"},{"cat":"feedback","key":"dialog ndialog dialog 对话框 反馈 composable 组合式"},{"cat":"feedback","key":"drawer ndrawer drawer 抽屉 反馈"},{"cat":"feedback","key":"drawer-content ndrawercontent drawercontent 抽屉内容 反馈"},{"cat":"feedback","key":"loading-bar nloadingbar loadingbar 加载条 反馈 composable 组合式"},{"cat":"feedback","key":"message nmessage message 全局提示 反馈 composable 组合式"},{"cat":"feedback","key":"modal nmodal modal 模态框 反馈 composable 组合式"},{"cat":"feedback","key":"notification nnotification notification 通知 反馈 composable 组合式"},{"cat":"feedback","key":"popconfirm npopconfirm popconfirm 气泡确认 反馈"},{"cat":"feedback","key":"popover npopover popover 弹出信息 反馈"},{"cat":"feedback","key":"popselect npopselect popselect 弹出选择 反馈"},{"cat":"feedback","key":"progress nprogress progress 进度条 反馈"},{"cat":"feedback","key":"result nresult result 结果页 反馈"},{"cat":"feedback","key":"skeleton nskeleton skeleton 骨架屏 反馈"},{"cat":"feedback","key":"spin nspin spin 加载 反馈"},{"cat":"feedback","key":"tooltip ntooltip tooltip 文字提示 反馈"},{"cat":"feedback","key":"watermark nwatermark watermark 水印 反馈"},{"cat":"navigation","key":"affix naffix affix 固钉 导航"},{"cat":"navigation","key":"anchor nanchor anchor 侧边导航 导航"},{"cat":"navigation","key":"anchor-link nanchorlink anchorlink 锚点链接 导航"},{"cat":"navigation","key":"back-top nbacktop backtop 回到顶部 导航"},{"cat":"navigation","key":"breadcrumb nbreadcrumb breadcrumb 面包屑 导航"},{"cat":"navigation","key":"breadcrumb-item nbreadcrumbitem breadcrumbitem 面包屑项 导航"},{"cat":"navigation","key":"dropdown ndropdown dropdown 下拉菜单 导航"},{"cat":"navigation","key":"menu nmenu menu 菜单 导航"},{"cat":"navigation","key":"nav-bar nnavbar navbar 导航栏 导航"},{"cat":"navigation","key":"page-header npageheader pageheader 页头 导航"},{"cat":"navigation","key":"pagination npagination pagination 分页 导航"},{"cat":"navigation","key":"step nstep step 步骤项 导航"},{"cat":"navigation","key":"steps nsteps steps 步骤条 导航"},{"cat":"navigation","key":"tab-pane ntabpane tabpane 标签面板 导航"},{"cat":"navigation","key":"tabs ntabs tabs 标签页 导航"},{"cat":"compiler","key":"wxs 视图层交互 编译器示例 format change:prop"}]
   const q = rawKeyword.trim().toLowerCase()
   if (q.indexOf('|') !== -1) {
     matchCount.value = 0
@@ -1311,6 +1459,6 @@ function selectCat(cat: string) {
 function resetFilters() {
   keyword.value = ''
   activeCat.value = 'all'
-  matchCount.value = 115
+  matchCount.value = 130
 }
 </script>
