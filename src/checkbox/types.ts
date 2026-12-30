@@ -6,5 +6,7 @@ export interface CheckboxProps {
   label?: string
   disabled?: boolean
   indeterminate?: boolean
+  checkedValue?: CheckboxValue
+  uncheckedValue?: CheckboxValue
   size?: CheckboxSize
 }

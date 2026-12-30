@@ -6,10 +6,10 @@
       'fmp-ui-checkbox--indeterminate': props.indeterminate && !isChecked,
       'fmp-ui-checkbox--disabled': isDisabled
     }
-  ]" @tap="onTap">
+  ]" :hover-class="isDisabled ? 'none' : 'fmp-ui-checkbox--pressed'" @tap="onTap">
     <view class="fmp-ui-checkbox__indicator">
-      <view v-if="isChecked" class="fmp-ui-checkbox__mark" />
-      <view v-else-if="props.indeterminate" class="fmp-ui-checkbox__dash" />
+      <view class="fmp-ui-checkbox__mark" />
+      <view class="fmp-ui-checkbox__dash" />
     </view>
     <text v-if="props.label" class="fmp-ui-checkbox__label">{{ props.label }}</text>
     <slot v-else />
@@ -18,23 +18,45 @@
 
 <script setup lang="ts">
 import { computed, inject } from 'vue'
-import type { CheckboxProps } from './types'
+import type { CheckboxProps, CheckboxValue } from './types'
 import type { CheckboxGroupContext } from '../checkbox-group/types'
 
+defineOptions({ name: 'NCheckbox' })
+
 const props = withDefaults(defineProps<CheckboxProps>(), {
-  label: '', disabled: false, indeterminate: false, size: 'medium'
+  label: '',
+  disabled: false,
+  indeterminate: false,
+  checkedValue: true,
+  uncheckedValue: false,
+  size: 'medium'
 })
-const checked = defineModel<boolean>('checked', { default: false })
+const checked = defineModel<CheckboxValue>('checked', { default: false })
 const group = inject<CheckboxGroupContext | null>('fmp-ui-checkbox-group', null)
-const isChecked = computed(() => group ? props.value != null && group.value.value.includes(props.value) : checked.value)
-const isDisabled = computed(() => props.disabled || (group ? group.disabled.value : false))
+
+const isChecked = computed(() =>
+  group
+    ? props.value != null && group.value.value.includes(props.value)
+    : checked.value === props.checkedValue
+)
+
+const isDisabled = computed(() => {
+  if (props.disabled) return true
+  if (!group) return false
+  if (group.disabled.value) return true
+  const maxVal = group.max?.value ?? 0
+  if (maxVal > 0 && !isChecked.value && group.value.value.length >= maxVal) return true
+  const minVal = group.min?.value ?? 0
+  if (minVal > 0 && isChecked.value && group.value.value.length <= minVal) return true
+  return false
+})
 
 function onTap() {
   if (isDisabled.value) return
   if (group) {
     if (props.value != null) group.toggle(props.value, !isChecked.value)
   } else {
-    checked.value = !checked.value
+    checked.value = isChecked.value ? props.uncheckedValue : props.checkedValue
   }
 }
 </script>
@@ -47,8 +69,10 @@ function onTap() {
   padding: 4px 0;
   color: var(--fmp-ui-text-color, rgb(51, 54, 57));
   font-size: 14px;
+  transition: opacity 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-checkbox__indicator {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -59,6 +83,14 @@ function onTap() {
   border: 1px solid var(--fmp-ui-border-color, rgb(224, 224, 230));
   border-radius: 2px;
   background: var(--fmp-ui-surface, #fff);
+  transition:
+    background-color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    border-color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    box-shadow 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-checkbox--pressed .fmp-ui-checkbox__indicator {
+  border-color: var(--fmp-ui-primary-color, #18a058);
+  box-shadow: 0 0 0 2px rgba(24, 160, 88, 0.18);
 }
 .fmp-ui-checkbox--small .fmp-ui-checkbox__indicator { width: 14px; height: 14px; }
 .fmp-ui-checkbox--large .fmp-ui-checkbox__indicator { width: 18px; height: 18px; }
@@ -68,18 +100,37 @@ function onTap() {
   background: var(--fmp-ui-primary-color, #18a058);
 }
 .fmp-ui-checkbox__mark {
+  position: absolute;
   box-sizing: border-box;
   width: 5px;
   height: 9px;
   margin-top: -2px;
   border: solid var(--fmp-ui-on-primary, #fff);
   border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
+  opacity: 0;
+  transform: rotate(45deg) scale(0.45);
+  transition:
+    opacity 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    transform 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-checkbox--checked .fmp-ui-checkbox__mark {
+  opacity: 1;
+  transform: rotate(45deg) scale(1);
 }
 .fmp-ui-checkbox__dash {
+  position: absolute;
   width: 8px;
   height: 2px;
   background: var(--fmp-ui-on-primary, #fff);
+  opacity: 0;
+  transform: scale(0.45);
+  transition:
+    opacity 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    transform 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-checkbox--indeterminate .fmp-ui-checkbox__dash {
+  opacity: 1;
+  transform: scale(1);
 }
 .fmp-ui-checkbox--disabled { opacity: 0.5; }
 .fmp-ui-checkbox--disabled .fmp-ui-checkbox__indicator {

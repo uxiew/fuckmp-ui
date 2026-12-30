@@ -61,6 +61,9 @@ function onItemTap(event: unknown) {
   padding: 12px 14px;
   background: var(--fmp-ui-surface, #fff);
   color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+  transition:
+    background-color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    opacity 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-list-item--divider {
   border-bottom: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));

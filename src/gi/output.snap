@@ -1,0 +1,39 @@
+--- WXML ---
+<view class="demo-page"><text class="demo-eyebrow">布局 · 编译期静态列宽折叠</text><text class="demo-heading">Gi 栅格项</text><view class="demo-card"><text class="demo-section-title">跨列、偏移与尾部靠右</text><view style="display: flex; flex-wrap: wrap; row-gap: 8px; margin: 0 -4px;"><view class="fmp-ui-gi fmp-sfc-SCOPE" style="display: block; width: 33.33333333333333%; margin-left: 0px; padding-left: 4px; padding-right: 4px;"><text class="demo-tile" style="display: block; text-align: center;">span 8</text></view><view class="fmp-ui-gi fmp-sfc-SCOPE" style="display: block; width: 33.33333333333333%; margin-left: 33.33333333333333%; padding-left: 4px; padding-right: 4px;"><text class="demo-tile" style="display: block; text-align: center;">offset 8</text></view><view class="fmp-ui-gi fmp-sfc-SCOPE" style="display: block; width: 25%; margin-left: 0px; padding-left: 4px; padding-right: 4px;"><text class="demo-tile" style="display: block; text-align: center;">筛选区</text></view><view class="fmp-ui-gi fmp-sfc-SCOPE fmp-ui-gi--suffix" style="display: block; width: 25%; margin-left: auto; padding-left: 4px; padding-right: 4px;"><text class="demo-tile" style="display: block; text-align: center;">suffix</text></view></view></view><view class="demo-card"><text user-select="{{true}}" class="demo-code">{{snippet}}</text></view></view>
+
+--- WXSS ---
+.fmp-ui-gi.fmp-sfc-SCOPE {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+--- JSON ---
+{
+  "usingComponents": {},
+  "navigationBarTitleText": "Gi 栅格项",
+  "enablePullDownRefresh": false,
+  "onReachBottomDistance": 50
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createPage, __fmpComposition } = require('../runtime-injection.js');
+
+// 页面选项
+const pageOptions = {
+    data: {
+    snippet: "<NGi :span=\"8\" :x-gap=\"8\">\n  <text class=\"demo-tile\" style=\"display: block; text-align: center;\">span 8</text>\n</NGi>"
+  },
+    _updateComputed: function() {
+    // 没有计算属性需要更新
+  }
+  };
+
+// 创建页面
+Page(createPage(pageOptions));

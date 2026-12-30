@@ -47,7 +47,7 @@ function classes(value, encoded) {
 
 module.exports = { classes: classes };
 </wxs>
-<view class="fmp-ui-date-picker-root fmp-scope-SCOPE"><view bind:tap="openSheet" class="{{'fmp-ui-date-picker' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-date-picker--' + mergedSize)], [2, [['fmp-ui-date-picker--open', show && !isDisabled], ['fmp-ui-date-picker--disabled', isDisabled], ['fmp-ui-date-picker--success', mergedStatus === 'success'], ['fmp-ui-date-picker--warning', mergedStatus === 'warning'], ['fmp-ui-date-picker--error', mergedStatus === 'error']]]]], true))}} fmp-scope-SCOPE"><text class="{{'fmp-ui-date-picker__label' + ' ' + (!hasValue ? 'fmp-ui-date-picker__label--placeholder' : '')}} fmp-scope-SCOPE">{{displayLabel}}</text><view class="fmp-ui-date-picker__suffix fmp-scope-SCOPE"><button wx:if="{{showClear}}" aria-label="清空日期" catch:tap="clearValue" class="fmp-ui-date-picker__clear fmp-scope-SCOPE"><text class="fmp-ui-date-picker__clear-icon fmp-scope-SCOPE">×</text></button><view wx:else class="{{'fmp-ui-date-picker__arrow' + ' ' + (show ? 'fmp-ui-date-picker__arrow--open' : '')}} fmp-scope-SCOPE"></view></view></view><page-container show="{{show}}" position="bottom" round="{{true}}" overlay="{{true}}" close-on-slide-down="{{true}}" custom-style="background: transparent;" bind:clickoverlay="closeSheet" bind:afterleave="onSheetLeave" class="fmp-scope-SCOPE"><view catch:tap="noop" class="fmp-ui-date-picker-sheet fmp-scope-SCOPE"><view class="fmp-ui-date-picker-sheet__header fmp-scope-SCOPE"><button catch:tap="closeSheet" class="fmp-ui-date-picker-sheet__cancel fmp-scope-SCOPE">取消</button><text class="fmp-ui-date-picker-sheet__title fmp-scope-SCOPE">{{sheetTitle}}</text><button catch:tap="confirmSelection" class="fmp-ui-date-picker-sheet__confirm fmp-scope-SCOPE">确定</button></view><picker-view value="{{pickerIndices}}" bindchange="_handlePicker_pickerIndices" indicator-style="height: 40px;" class="fmp-ui-date-picker-sheet__wheel fmp-scope-SCOPE"><picker-view-column class="fmp-scope-SCOPE"><view wx:for="{{yearColumns}}" wx:for-item="y" wx:for-index="__fmpIndex1801" wx:key="*this" class="fmp-ui-date-picker-sheet__item fmp-scope-SCOPE"><text class="fmp-scope-SCOPE">{{y}}年</text></view></picker-view-column><picker-view-column wx:if="{{showMonthColumn}}" class="fmp-scope-SCOPE"><view wx:for="{{monthColumns}}" wx:for-item="m" wx:for-index="__fmpIndex2035" wx:key="*this" class="fmp-ui-date-picker-sheet__item fmp-scope-SCOPE"><text class="fmp-scope-SCOPE">{{m}}月</text></view></picker-view-column><picker-view-column wx:if="{{showDayColumn}}" class="fmp-scope-SCOPE"><view wx:for="{{dayColumns}}" wx:for-item="d" wx:for-index="__fmpIndex2268" wx:key="*this" class="fmp-ui-date-picker-sheet__item fmp-scope-SCOPE"><text class="fmp-scope-SCOPE">{{d}}日</text></view></picker-view-column></picker-view></view></page-container></view>
+<view class="fmp-ui-date-picker-root fmp-scope-SCOPE"><view bind:tap="openSheet" class="{{'fmp-ui-date-picker' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-date-picker--' + mergedSize)], [2, [['fmp-ui-date-picker--open', show && !isDisabled], ['fmp-ui-date-picker--disabled', isDisabled], ['fmp-ui-date-picker--success', mergedStatus === 'success'], ['fmp-ui-date-picker--warning', mergedStatus === 'warning'], ['fmp-ui-date-picker--error', mergedStatus === 'error']]]]], true))}} fmp-scope-SCOPE"><text class="{{'fmp-ui-date-picker__label' + ' ' + (!hasValue ? 'fmp-ui-date-picker__label--placeholder' : '')}} fmp-scope-SCOPE">{{displayLabel}}</text><view class="fmp-ui-date-picker__suffix fmp-scope-SCOPE"><button wx:if="{{showClear}}" aria-label="清空日期" catch:tap="clearValue" class="fmp-ui-date-picker__clear fmp-scope-SCOPE"><text class="fmp-ui-date-picker__clear-icon fmp-scope-SCOPE">×</text></button><view wx:else class="{{'fmp-ui-date-picker__arrow' + ' ' + (show ? 'fmp-ui-date-picker__arrow--open' : '')}} fmp-scope-SCOPE"></view></view></view><page-container show="{{show}}" duration="{{240}}" position="bottom" round="{{true}}" overlay="{{true}}" close-on-slide-down="{{true}}" custom-style="background: transparent;" bind:clickoverlay="closeSheet" bind:afterleave="onSheetLeave" class="fmp-scope-SCOPE"><view catch:tap="noop" class="fmp-ui-date-picker-sheet fmp-scope-SCOPE"><view class="fmp-ui-date-picker-sheet__header fmp-scope-SCOPE"><button catch:tap="closeSheet" class="fmp-ui-date-picker-sheet__cancel fmp-scope-SCOPE">取消</button><text class="fmp-ui-date-picker-sheet__title fmp-scope-SCOPE">{{sheetTitle}}</text><button catch:tap="confirmSelection" class="fmp-ui-date-picker-sheet__confirm fmp-scope-SCOPE">确定</button></view><picker-view value="{{pickerIndices}}" bindchange="_handlePicker_pickerIndices" indicator-style="height: 40px;" class="fmp-ui-date-picker-sheet__wheel fmp-scope-SCOPE"><picker-view-column class="fmp-scope-SCOPE"><view wx:for="{{yearColumns}}" wx:for-item="y" wx:for-index="__fmpIndex1817" wx:key="*this" class="fmp-ui-date-picker-sheet__item fmp-scope-SCOPE"><text class="fmp-scope-SCOPE">{{y}}年</text></view></picker-view-column><picker-view-column wx:if="{{showMonthColumn}}" class="fmp-scope-SCOPE"><view wx:for="{{monthColumns}}" wx:for-item="m" wx:for-index="__fmpIndex2051" wx:key="*this" class="fmp-ui-date-picker-sheet__item fmp-scope-SCOPE"><text class="fmp-scope-SCOPE">{{m}}月</text></view></picker-view-column><picker-view-column wx:if="{{showDayColumn}}" class="fmp-scope-SCOPE"><view wx:for="{{dayColumns}}" wx:for-item="d" wx:for-index="__fmpIndex2284" wx:key="*this" class="fmp-ui-date-picker-sheet__item fmp-scope-SCOPE"><text class="fmp-scope-SCOPE">{{d}}日</text></view></picker-view-column></picker-view></view></page-container></view>
 
 --- WXSS ---
 :host { display: block; width: 100%; }
@@ -64,6 +64,10 @@ module.exports = { classes: classes };
   border: 1px solid var(--fmp-ui-border-color, rgb(224, 224, 230));
   border-radius: var(--fmp-ui-radius, 3px);
   background: var(--fmp-ui-surface, #fff);
+  transition:
+    border-color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    box-shadow 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    background-color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-date-picker--small.fmp-scope-SCOPE { min-height: 28px; padding: 0 10px; }
 .fmp-ui-date-picker--large.fmp-scope-SCOPE { min-height: 40px; padding: 0 14px; }
@@ -82,6 +86,7 @@ module.exports = { classes: classes };
   text-overflow: ellipsis;
   font-size: 14px;
   color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+  transition: color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-date-picker--small .fmp-ui-date-picker__label.fmp-scope-SCOPE { font-size: 13px; }
 .fmp-ui-date-picker--large .fmp-ui-date-picker__label.fmp-scope-SCOPE { font-size: 15px; }
@@ -94,6 +99,7 @@ module.exports = { classes: classes };
   border-right: 1.5px solid rgb(118, 124, 130);
   border-bottom: 1.5px solid rgb(118, 124, 130);
   transform: rotate(45deg);
+  transition: transform 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-date-picker__arrow--open.fmp-scope-SCOPE { transform: rotate(225deg); }
 .fmp-ui-date-picker__clear.fmp-scope-SCOPE {

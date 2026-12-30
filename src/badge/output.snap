@@ -47,28 +47,64 @@ function classes(value, encoded) {
 
 module.exports = { classes: classes };
 </wxs>
-<view class="fmp-ui-badge fmp-scope-SCOPE"><slot></slot><view wx:if="{{visible}}" class="{{'fmp-ui-badge__sup' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-badge__sup--' + type)], [2, [['fmp-ui-badge__sup--dot', dot]]]]], true))}} fmp-scope-SCOPE"><text wx:if="{{!dot}}" class="fmp-ui-badge__text fmp-scope-SCOPE">{{display}}</text></view></view>
+<view class="fmp-ui-badge fmp-scope-SCOPE"><slot></slot><view wx:if="{{hasPayload}}" class="{{'fmp-ui-badge__sup' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-badge__sup--' + type)], [2, [['fmp-ui-badge__sup--dot', dot], ['fmp-ui-badge__sup--hidden', !visible]]]]], true))}} fmp-scope-SCOPE"><view wx:if="{{processing && visible}}" class="fmp-ui-badge__wave fmp-scope-SCOPE"></view><text wx:if="{{!dot}}" class="fmp-ui-badge__text fmp-scope-SCOPE">{{display}}</text></view></view>
 
 --- WXSS ---
 .fmp-ui-badge.fmp-scope-SCOPE { position: relative; display: inline-flex; }
 .fmp-ui-badge__sup.fmp-scope-SCOPE {
+  --fmp-ui-badge-wave-color: var(--fmp-ui-error-color, #d03050);
   position: absolute;
   top: 0;
   right: 0;
-  transform: translate(50%, -50%);
+  transform: translate(50%, -50%) scale(1);
+  opacity: 1;
   min-width: 18px;
   height: 18px;
   padding: 0 6px;
   border-radius: 9px;
   background: var(--fmp-ui-error-color, #d03050);
   box-sizing: border-box;
+  transition:
+    transform 0.22s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    opacity 0.22s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    background-color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-badge__sup--hidden.fmp-scope-SCOPE {
+  transform: translate(50%, -50%) scale(0);
+  opacity: 0;
 }
 .fmp-ui-badge__sup--dot.fmp-scope-SCOPE { min-width: 8px; width: 8px; height: 8px; padding: 0; border-radius: 50%; }
-.fmp-ui-badge__sup--success.fmp-scope-SCOPE { background: var(--fmp-ui-success-color, #18a058); }
-.fmp-ui-badge__sup--info.fmp-scope-SCOPE { background: var(--fmp-ui-info-color, #2080f0); }
-.fmp-ui-badge__sup--warning.fmp-scope-SCOPE { background: var(--fmp-ui-warning-color, #f0a020); }
-.fmp-ui-badge__sup--default.fmp-scope-SCOPE { background: rgb(118, 124, 130); }
-.fmp-ui-badge__text.fmp-scope-SCOPE { color: #fff; font-size: 12px; line-height: 18px; text-align: center; }
+.fmp-ui-badge__sup--success.fmp-scope-SCOPE {
+  --fmp-ui-badge-wave-color: var(--fmp-ui-success-color, #18a058);
+  background: var(--fmp-ui-success-color, #18a058);
+}
+.fmp-ui-badge__sup--info.fmp-scope-SCOPE {
+  --fmp-ui-badge-wave-color: var(--fmp-ui-info-color, #2080f0);
+  background: var(--fmp-ui-info-color, #2080f0);
+}
+.fmp-ui-badge__sup--warning.fmp-scope-SCOPE {
+  --fmp-ui-badge-wave-color: var(--fmp-ui-warning-color, #f0a020);
+  background: var(--fmp-ui-warning-color, #f0a020);
+}
+.fmp-ui-badge__sup--default.fmp-scope-SCOPE {
+  --fmp-ui-badge-wave-color: rgb(118, 124, 130);
+  background: rgb(118, 124, 130);
+}
+.fmp-ui-badge__wave.fmp-scope-SCOPE {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: inherit;
+  animation: fmp-ui-badge-wave 1.8s var(--fmp-ui-bezier-ease-out, cubic-bezier(0, 0, 0.2, 1)) infinite;
+}
+@keyframes fmp-ui-badge-wave {
+  0% { opacity: 0.65; box-shadow: 0 0 0.5px 0 var(--fmp-ui-badge-wave-color, #d03050); }
+  75% { opacity: 0; box-shadow: 0 0 0.5px 5px var(--fmp-ui-badge-wave-color, #d03050); }
+  100% { opacity: 0; box-shadow: 0 0 0.5px 5px var(--fmp-ui-badge-wave-color, #d03050); }
+}
+.fmp-ui-badge__text.fmp-scope-SCOPE { display: block; color: #fff; font-size: 12px; line-height: 18px; text-align: center; }
 
 --- JSON ---
 {
@@ -105,6 +141,10 @@ const componentOptions = {
         type: Boolean,
         value: false
       },
+      processing: {
+        type: Boolean,
+        value: false
+      },
       show: {
         type: Boolean,
         value: true
@@ -128,15 +168,17 @@ const componentOptions = {
   }
   return String(this.properties.value);
   },
-      _computed_visible: function() {
-    if (!this.properties.show) return false;
-  if (this.properties.dot) return true;
+      _computed_hasPayload: function() {
+    if (this.properties.dot) return true;
   if (this.properties.value === '' || this.properties.value == null) return false;
   if ((this.properties.value === 0 || this.properties.value === '0') && !this.properties.showZero) return false;
   return true;
   },
+      _computed_visible: function() {
+    return Boolean(this.properties.show) && this.hasPayload.value
+  },
       _updateComputed: function(changes) {
-    const table = [["numeric",["value"]],["display",["value","max"]],["visible",["show","dot","value","showZero"]]];
+    const table = [["numeric",["value"]],["display",["value","max"]],["hasPayload",["dot","value","showZero"]],["visible",["show","dot","value","showZero"]]];
     const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
     const affected = deps => !deps || writes.some(write => deps.some(dep =>
       dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
@@ -172,12 +214,12 @@ const componentOptions = {
     if (this.__computedReady) this._updateComputed(["dot"]);
     if (typeof this._queueWatchers === 'function') this._queueWatchers();
   },
-      show: function() {
-    if (this.__computedReady) this._updateComputed(["show"]);
-    if (typeof this._queueWatchers === 'function') this._queueWatchers();
-  },
       showZero: function() {
     if (this.__computedReady) this._updateComputed(["showZero"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      show: function() {
+    if (this.__computedReady) this._updateComputed(["show"]);
     if (typeof this._queueWatchers === 'function') this._queueWatchers();
   }
     },
@@ -198,15 +240,18 @@ const componentOptions = {
   return String(this.properties.value);
 }
       }, {
-        name: "visible",
+        name: "hasPayload",
         type: "computed",
         initialValue: function() {
-  if (!this.properties.show) return false;
   if (this.properties.dot) return true;
   if (this.properties.value === '' || this.properties.value == null) return false;
   if ((this.properties.value === 0 || this.properties.value === '0') && !this.properties.showZero) return false;
   return true;
 }
+      }, {
+        name: "visible",
+        type: "computed",
+        initialValue: function() { return Boolean(this.properties.show) && this.hasPayload.value }
       }]
   };
 

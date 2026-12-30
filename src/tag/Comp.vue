@@ -8,7 +8,7 @@
       'fmp-ui-tag--disabled': props.disabled,
       'fmp-ui-tag--checked': props.checkable && checked
     }
-  ]" @tap="onTap">
+  ]" :hover-class="!props.disabled && props.checkable ? 'fmp-ui-tag--pressed' : 'none'" @tap="onTap">
     <slot />
     <text v-if="props.closable" class="fmp-ui-tag__close" @tap.stop="onClose">×</text>
   </view>
@@ -16,6 +16,8 @@
 
 <script setup lang="ts">
 import type { TagProps } from './types'
+
+defineOptions({ name: 'NTag' })
 
 const props = withDefaults(defineProps<TagProps>(), {
   type: 'default', size: 'medium', round: false, bordered: true, closable: false, disabled: false, checkable: false
@@ -48,7 +50,14 @@ function onClose() {
   background: rgb(250, 250, 252);
   color: var(--fmp-ui-text-color, rgb(51, 54, 57));
   font-size: 14px;
+  transition:
+    background-color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    border-color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    opacity 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    transform 0.14s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
+.fmp-ui-tag--pressed { transform: scale(0.97); }
 .fmp-ui-tag--tiny { height: 16px; padding: 0 4px; font-size: 12px; border-radius: 2px; }
 .fmp-ui-tag--small { height: 22px; padding: 0 6px; font-size: 12px; }
 .fmp-ui-tag--large { height: 34px; padding: 0 10px; font-size: 15px; }
@@ -61,5 +70,10 @@ function onClose() {
 .fmp-ui-tag--error { color: #d03050; background: rgba(208, 48, 80, 0.08); border-color: rgba(208, 48, 80, 0.23); }
 .fmp-ui-tag--checked { background: var(--fmp-ui-primary-color, #18a058); border-color: var(--fmp-ui-primary-color, #18a058); color: #fff; }
 .fmp-ui-tag--disabled { opacity: 0.5; }
-.fmp-ui-tag__close { font-size: 14px; line-height: 1; opacity: 0.7; }
+.fmp-ui-tag__close {
+  font-size: 14px;
+  line-height: 1;
+  opacity: 0.7;
+  transition: opacity 0.18s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
 </style>

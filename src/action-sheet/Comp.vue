@@ -1,5 +1,5 @@
 <template fmp-mode="native">
-  <page-container :show="show" position="bottom" :round="true" :overlay="true"
+  <page-container :show="show" :duration="250" position="bottom" :round="true" :overlay="true"
     :close-on-slide-down="props.maskClosable" custom-style="background: transparent;"
     @clickoverlay="onMaskTap" @afterleave="onAfterLeave">
     <view class="fmp-ui-action-sheet" @tap.stop="noop">
@@ -15,6 +15,7 @@
             'fmp-ui-action-sheet__item--' + item.tone,
             { 'fmp-ui-action-sheet__item--disabled': item.disabled }
           ]"
+          :hover-class="item.disabled ? 'none' : 'fmp-ui-action-sheet__item--pressed'"
           :disabled="item.disabled"
           @tap="selectOption(item.key)">
           <text class="fmp-ui-action-sheet__item-label">{{ item.label }}</text>
@@ -138,8 +139,10 @@ function handleCancel() {
   border-radius: 0;
   background: var(--fmp-ui-surface, #fff);
   line-height: 1.35;
+  transition: background-color 0.18s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-action-sheet__item::after { border: 0; }
+.fmp-ui-action-sheet__item--pressed { background: rgba(46, 51, 56, 0.06); }
 .fmp-ui-action-sheet__item-label {
   color: rgb(31, 34, 37);
   font-size: 15px;

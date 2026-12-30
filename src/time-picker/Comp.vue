@@ -21,7 +21,7 @@
       </view>
     </view>
 
-    <page-container :show="show" position="bottom" :round="true" :overlay="true"
+    <page-container :show="show" :duration="240" position="bottom" :round="true" :overlay="true"
       :close-on-slide-down="true" custom-style="background: transparent;"
       @clickoverlay="closeSheet" @afterleave="onSheetLeave">
       <view class="fmp-ui-time-picker-sheet" @tap.stop="noop">
@@ -188,6 +188,10 @@ function clearValue() {
   border: 1px solid var(--fmp-ui-border-color, rgb(224, 224, 230));
   border-radius: var(--fmp-ui-radius, 3px);
   background: var(--fmp-ui-surface, #fff);
+  transition:
+    border-color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    box-shadow 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    background-color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-time-picker--small { min-height: 28px; padding: 0 10px; }
 .fmp-ui-time-picker--large { min-height: 40px; padding: 0 14px; }
@@ -206,6 +210,7 @@ function clearValue() {
   text-overflow: ellipsis;
   font-size: 14px;
   color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+  transition: color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-time-picker--small .fmp-ui-time-picker__label { font-size: 13px; }
 .fmp-ui-time-picker--large .fmp-ui-time-picker__label { font-size: 15px; }
@@ -218,6 +223,7 @@ function clearValue() {
   border-right: 1.5px solid rgb(118, 124, 130);
   border-bottom: 1.5px solid rgb(118, 124, 130);
   transform: rotate(45deg);
+  transition: transform 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-time-picker__arrow--open { transform: rotate(225deg); }
 .fmp-ui-time-picker__clear {

@@ -22,7 +22,7 @@
       :maxlength="props.maxlength" :focus="focusRequested && !props.disabled"
       @input="onInput" @focus="onFocus" @blur="onBlur" />
     <view class="fmp-ui-input__suffix"><slot name="suffix" /></view>
-    <button v-if="showClear" class="fmp-ui-input-clear" aria-label="清空输入"
+    <button v-if="showClear" class="fmp-ui-input-clear" hover-class="fmp-ui-input-clear--pressed" aria-label="清空输入"
       @touchstart.stop="onClearStart" @touchend.stop="clear" @touchcancel.stop="onClearCancel" @tap.stop="clear">
       <text class="fmp-ui-input-clear-icon">×</text>
     </button>
@@ -107,6 +107,10 @@ function onInput(event: Event | { detail: { value: string } }) {
   border: 1px solid var(--fmp-ui-border-color, rgb(224, 224, 230));
   border-radius: var(--fmp-ui-radius, 3px);
   background: var(--fmp-ui-surface, #fff);
+  transition:
+    border-color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    box-shadow 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    background-color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-input-frame--tiny { min-height: 22px; padding: 0 8px; }
 .fmp-ui-input-frame--small { min-height: 28px; padding: 0 10px; }
@@ -119,7 +123,15 @@ function onInput(event: Event | { detail: { value: string } }) {
 }
 .fmp-ui-input-frame--success { border-color: var(--fmp-ui-success-color, #18a058); }
 .fmp-ui-input-frame--warning { border-color: var(--fmp-ui-warning-color, #f0a020); }
+.fmp-ui-input-frame--warning.fmp-ui-input-frame--focused {
+  border-color: var(--fmp-ui-warning-color, #f0a020);
+  box-shadow: 0 0 0 2px rgba(240, 160, 32, 0.2);
+}
 .fmp-ui-input-frame--error { border-color: var(--fmp-ui-error-color, #d03050); }
+.fmp-ui-input-frame--error.fmp-ui-input-frame--focused {
+  border-color: var(--fmp-ui-error-color, #d03050);
+  box-shadow: 0 0 0 2px rgba(208, 48, 80, 0.2);
+}
 .fmp-ui-input-frame--disabled { background: rgb(250, 250, 252); opacity: 0.7; }
 .fmp-ui-input {
   flex: 1;
@@ -151,8 +163,10 @@ function onInput(event: Event | { detail: { value: string } }) {
   margin: 0;
   padding: 0;
   background: transparent;
+  transition: opacity 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-input-clear::after { border: 0; }
+.fmp-ui-input-clear--pressed { opacity: 0.7; }
 .fmp-ui-input-clear-icon {
   width: 16px;
   height: 16px;
@@ -162,6 +176,7 @@ function onInput(event: Event | { detail: { value: string } }) {
   font-size: 12px;
   line-height: 16px;
   text-align: center;
+  transition: background-color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-input__count {
   position: absolute;

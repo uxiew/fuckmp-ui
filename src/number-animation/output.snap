@@ -1,0 +1,247 @@
+--- WXML ---
+<text class="fmp-ui-number-animation fmp-scope-SCOPE">{{formattedValue}}</text>
+
+--- WXSS ---
+:host {
+  display: inline-flex;
+}
+.fmp-ui-number-animation.fmp-scope-SCOPE {
+  font-variant-numeric: tabular-nums;
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "isolated"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: {
+    displayNumber: 0,
+    runSeq: 0
+  },
+    properties: {
+      from: {
+        type: Number,
+        value: 0
+      },
+      to: {
+        type: Number,
+        value: 0
+      },
+      duration: {
+        type: Number,
+        value: 1200
+      },
+      precision: {
+        type: Number,
+        value: 0
+      },
+      showSeparator: {
+        type: Boolean,
+        value: false
+      },
+      active: {
+        type: Boolean,
+        value: true
+      },
+      localeSeparator: {
+        type: String,
+        value: ","
+      }
+    },
+    methods: {
+      easeOutQuint: function(t) {
+  const inv = 1 - t;
+  return 1 - inv * inv * inv * inv * inv;
+},
+      play: function() {
+  const seq = this.runSeq.value + 1;
+  this.runSeq.value = seq;
+  const startVal = Number(this.properties.from) || 0;
+  const endVal = Number(this.properties.to) || 0;
+  const totalMs = Math.max(0, Number(this.properties.duration) || 0);
+  if (totalMs === 0 || startVal === endVal || typeof setTimeout !== 'function') {
+    this.displayNumber.value = endVal;
+    this.triggerEvent('finish');
+    return;
+  }
+  this.displayNumber.value = startVal;
+  const startedAt = Date.now();
+  const step = () => {
+    if (this.runSeq.value !== seq) return;
+    const elapsed = Date.now() - startedAt;
+    const progress = Math.min(1, elapsed / totalMs);
+    this.displayNumber.value = startVal + (endVal - startVal) * this.easeOutQuint(progress);
+    if (progress < 1) {
+      setTimeout(step, 24);
+    } else {
+      this.displayNumber.value = endVal;
+      this.triggerEvent('finish');
+    }
+  };
+  setTimeout(step, 24);
+},
+      _emitFinish: function(detail) { this.triggerEvent('finish', detail) },
+      _computed_formattedValue: function() {
+    const rawNum = this.data.displayNumber;
+  const prec = Math.min(10, Math.max(0, Math.floor(this.properties.precision || 0)));
+  const safe = typeof rawNum === 'number' && rawNum === rawNum ? rawNum : 0;
+  const fixed = safe.toFixed(prec);
+  if (!this.properties.showSeparator) return fixed;
+  const parts = fixed.split('.');
+  const intPart = parts[0] || '0';
+  const decPart = parts[1];
+  const negative = intPart.startsWith('-');
+  const digits = negative ? intPart.slice(1) : intPart;
+  const sep = this.properties.localeSeparator || ',';
+  let grouped = '';
+  for (let i = 0; i < digits.length; i++) {
+    if (i > 0 && (digits.length - i) % 3 === 0) grouped += sep;
+    grouped += digits[i];
+  }
+  const signed = negative ? `-${grouped}` : grouped;
+  return decPart !== undefined ? `${signed}.${decPart}` : signed;
+  },
+      _updateComputed: function(changes) {
+    const table = [["formattedValue",["displayNumber","precision","showSeparator","localeSeparator"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  },
+      _createWatcherEntries: function() { return [{
+      kind: "watch",
+      getter: function() { return (function() {
+  return [this.properties.from, this.properties.to, this.properties.active];
+}).call(this); },
+      triggerRefs: [],
+      cb: function(__newVal, __oldVal, __onCleanup) { return (function([, nextTo, nextActive]) {
+  if (nextActive) {
+    this.play();
+  } else {
+    this.runSeq.value = this.runSeq.value + 1;
+    this.displayNumber.value = Number(nextTo) || 0;
+  }
+}).call(this, __newVal, __oldVal, __onCleanup); },
+      immediate: true,
+      deep: false,
+      sourceDepths: undefined,
+      observedProps: ["from","to","active"],
+      once: false,
+      isMultiSource: false,
+      shallowResult: true,
+      
+      flush: "pre",
+      active: true,
+      cleanups: [],
+      prev: undefined,
+      prevKey: undefined
+    }]; }
+    },
+    observers: {
+      from: function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  },
+      to: function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  },
+      active: function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  },
+      precision: function() {
+    if (this.__computedReady) this._updateComputed(["precision"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      showSeparator: function() {
+    if (this.__computedReady) this._updateComputed(["showSeparator"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      localeSeparator: function() {
+    if (this.__computedReady) this._updateComputed(["localeSeparator"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    lifetimes: {
+      detached: function() {
+    try {
+this.runSeq.value = this.runSeq.value + 1;;
+
+} finally { this._stopAllWatchers(); }
+  },
+      attached: function() {
+    this._initWatchers();
+  }
+    },
+    _reactiveVariables: [{
+        name: "displayNumber",
+        type: "ref",
+        initialValue: 0
+      }, {
+        name: "runSeq",
+        type: "ref",
+        initialValue: 0
+      }, {
+        name: "formattedValue",
+        type: "computed",
+        initialValue: function() {
+  const rawNum = this.displayNumber.value;
+  const prec = Math.min(10, Math.max(0, Math.floor(this.properties.precision || 0)));
+  const safe = typeof rawNum === 'number' && rawNum === rawNum ? rawNum : 0;
+  const fixed = safe.toFixed(prec);
+  if (!this.properties.showSeparator) return fixed;
+  const parts = fixed.split('.');
+  const intPart = parts[0] || '0';
+  const decPart = parts[1];
+  const negative = intPart.startsWith('-');
+  const digits = negative ? intPart.slice(1) : intPart;
+  const sep = this.properties.localeSeparator || ',';
+  let grouped = '';
+  for (let i = 0; i < digits.length; i++) {
+    if (i > 0 && (digits.length - i) % 3 === 0) grouped += sep;
+    grouped += digits[i];
+  }
+  const signed = negative ? `-${grouped}` : grouped;
+  return decPart !== undefined ? `${signed}.${decPart}` : signed;
+}
+      }],
+    behaviors: ["wx://component-export"],
+    export: function() { return __fmpComposition.exportComponent(this, [["play","play"]], "__fmp_packages/PACKAGE-comp.vue"); }
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

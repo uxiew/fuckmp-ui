@@ -28,6 +28,7 @@
 
       <button v-if="canAddMore" class="fmp-ui-upload__trigger"
         :class="{ 'fmp-ui-upload__trigger--disabled': isDisabled }"
+        :hover-class="isDisabled ? 'none' : 'fmp-ui-upload__trigger--pressed'"
         :disabled="isDisabled" @tap="chooseFiles">
         <text class="fmp-ui-upload__plus">＋</text>
         <text class="fmp-ui-upload__trigger-label">{{ props.triggerText }}</text>
@@ -185,6 +186,12 @@ function previewFile(index: number) {
   border: 1px solid var(--fmp-ui-border-color, rgb(224, 224, 230));
   border-radius: 6px;
   background: rgb(247, 248, 250);
+  animation: fmp-ui-upload-in 0.22s var(--fmp-ui-bezier-ease-out, cubic-bezier(0, 0, 0.2, 1)) both;
+  transition: border-color 0.22s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+@keyframes fmp-ui-upload-in {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
 }
 .fmp-ui-upload__card--error {
   border-color: var(--fmp-ui-error-color, #d03050);
@@ -286,6 +293,13 @@ function previewFile(index: number) {
   border-radius: 6px;
   background: rgb(250, 250, 252);
   line-height: 1.25;
+  transition:
+    border-color 0.22s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    background-color 0.22s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-upload__trigger--pressed {
+  border-color: var(--fmp-ui-primary-color, #18a058);
+  background: rgba(24, 160, 88, 0.05);
 }
 .fmp-ui-upload__trigger::after { border: 0; }
 .fmp-ui-upload__plus {

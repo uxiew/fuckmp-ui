@@ -112,6 +112,9 @@ function onStepTap() {
   border: 1.5px solid rgb(194, 198, 206);
   border-radius: 50%;
   background: var(--fmp-ui-surface, #fff);
+  transition:
+    background-color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    border-color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-step--small .fmp-ui-step__circle {
   width: 20px;
@@ -122,6 +125,7 @@ function onStepTap() {
   font-size: 12px;
   font-weight: 600;
   line-height: 1;
+  transition: color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-step--small .fmp-ui-step__indicator {
   font-size: 11px;
@@ -153,6 +157,7 @@ function onStepTap() {
   min-height: 22px;
   margin-top: 4px;
   background: rgb(224, 224, 230);
+  transition: background-color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-step--vertical .fmp-ui-step__line {
   display: block;
@@ -180,6 +185,7 @@ function onStepTap() {
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
+  transition: color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-step--wait .fmp-ui-step__title {
   color: rgb(142, 148, 156);
@@ -193,6 +199,7 @@ function onStepTap() {
   height: 1.5px;
   margin-left: 8px;
   background: rgb(224, 224, 230);
+  transition: background-color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-step--finish .fmp-ui-step__hline {
   background: var(--fmp-ui-primary-color, #18a058);

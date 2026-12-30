@@ -3,11 +3,11 @@
     <text class="demo-eyebrow">反馈</text>
     <text class="demo-heading">Progress 进度条</text>
     <view class="demo-card">
-      <text class="demo-section-title">线形进度</text>
+      <text class="demo-section-title">线形进度、processing 流光与内嵌百分比</text>
       <NSpace :vertical="true">
         <NProgress :percentage="percentage" data-demo-source />
-        <NProgress status="info" :percentage="percentage" />
-        <NProgress status="success" :percentage="percentage" />
+        <NProgress status="info" :percentage="percentage" processing />
+        <NProgress status="success" :percentage="percentage" indicator-placement="inside" />
         <NProgress status="warning" :percentage="percentage" />
         <NProgress status="error" :percentage="percentage" :show-indicator="false" />
       </NSpace>

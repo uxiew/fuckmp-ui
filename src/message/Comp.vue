@@ -1,7 +1,11 @@
 <template fmp-mode="native">
-  <view v-if="show" class="fmp-ui-message-host" :style="hostPositionStyle">
-    <view class="fmp-ui-message" :class="'fmp-ui-message--' + mergedType">
+  <view v-if="isVisible" class="fmp-ui-message-host" :style="hostPositionStyle">
+    <view class="fmp-ui-message" :class="[
+      'fmp-ui-message--' + mergedType,
+      closing ? 'fmp-ui-message--closing' : 'fmp-ui-message--entering'
+    ]">
       <view v-if="mergedType === 'loading'" class="fmp-ui-message__spinner" aria-hidden="true">
+        <view class="fmp-ui-message__spinner-track" />
         <view class="fmp-ui-message__spinner-clip">
           <view class="fmp-ui-message__spinner-ring" />
         </view>
@@ -12,7 +16,8 @@
 
       <text class="fmp-ui-message__content"><slot>{{ props.content }}</slot></text>
 
-      <button v-if="props.closable" class="fmp-ui-message__close" aria-label="关闭消息" @tap.stop="handleClose">
+      <button v-if="props.closable" class="fmp-ui-message__close" hover-class="fmp-ui-message__close--pressed"
+        aria-label="关闭消息" @tap.stop="handleClose">
         <text class="fmp-ui-message__close-icon">×</text>
       </button>
     </view>
@@ -20,7 +25,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import type { MessageProps, MessageType } from './types'
 
 defineOptions({ name: 'NMessage' })
@@ -37,6 +42,10 @@ const show = defineModel<boolean>('show', { default: false })
 const emit = defineEmits<{ close: [] }>()
 
 const statusBarHeight = ref(20)
+const closing = ref(false)
+const leaveSeq = ref(0)
+
+const isVisible = computed(() => show.value || closing.value)
 
 onMounted(() => {
   const host = (globalThis as unknown as { wx?: { getWindowInfo?: () => { statusBarHeight?: number } } }).wx
@@ -46,6 +55,31 @@ onMounted(() => {
       statusBarHeight.value = info.statusBarHeight
     }
   }
+})
+
+watch(show, (next, prev) => {
+  if (next) {
+    leaveSeq.value = leaveSeq.value + 1
+    closing.value = false
+  } else if (prev) {
+    const seq = leaveSeq.value + 1
+    leaveSeq.value = seq
+    if (typeof setTimeout === 'function') {
+      closing.value = true
+      setTimeout(() => {
+        if (leaveSeq.value === seq && !show.value) {
+          closing.value = false
+        }
+      }, 180)
+    } else {
+      closing.value = false
+    }
+  }
+})
+
+onUnmounted(() => {
+  leaveSeq.value = leaveSeq.value + 1
+  closing.value = false
 })
 
 const mergedType = computed<MessageType>(() => props.type || 'info')
@@ -92,6 +126,20 @@ function handleClose() {
   background: var(--fmp-ui-surface, #fff);
   box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
 }
+.fmp-ui-message--entering {
+  animation: fmp-ui-message-in 0.22s var(--fmp-ui-bezier-ease-out, cubic-bezier(0, 0, 0.2, 1)) both;
+}
+.fmp-ui-message--closing {
+  animation: fmp-ui-message-out 0.18s var(--fmp-ui-bezier-ease-in, cubic-bezier(0.4, 0, 1, 1)) both;
+}
+@keyframes fmp-ui-message-in {
+  0% { opacity: 0; transform: translateY(-14px) scale(0.94); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes fmp-ui-message-out {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-12px) scale(0.95); }
+}
 .fmp-ui-message__badge {
   display: flex;
   flex-shrink: 0;
@@ -120,7 +168,21 @@ function handleClose() {
   margin-right: 8px;
   animation: fmp-ui-msg-spin 0.8s linear infinite;
 }
+.fmp-ui-message__spinner-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--fmp-ui-primary-color, #18a058);
+  border-radius: 50%;
+  opacity: 0.22;
+}
 .fmp-ui-message__spinner-clip {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 16px;
   height: 8px;
   overflow: hidden;
@@ -150,9 +212,12 @@ function handleClose() {
   height: 20px;
   margin: 0 0 0 8px;
   padding: 0;
+  border-radius: 3px;
   background: transparent;
+  transition: background-color 0.18s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-message__close::after { border: 0; }
+.fmp-ui-message__close--pressed { background: rgba(46, 51, 56, 0.08); }
 .fmp-ui-message__close-icon {
   color: rgb(142, 148, 156);
   font-size: 15px;

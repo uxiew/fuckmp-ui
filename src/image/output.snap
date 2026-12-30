@@ -1,0 +1,437 @@
+--- WXML ---
+<wxs module="fmpBindings">
+function isArray(value) { return value && value.constructor === 'Array'; }
+function pairs(value) {
+  var text = JSON.stringify(value);
+  var out = [];
+  var depth = 0;
+  var start = -1;
+  var key = true;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (start !== -1) {
+      if (ch.charCodeAt(0) === 92) i++;
+      else if (ch === '"') {
+        if (depth === 1 && key) {
+          var name = JSON.parse(text.slice(start, i + 1));
+          out.push([name, value[name]]);
+          key = false;
+        }
+        start = -1;
+      }
+    } else if (ch === '"') start = i;
+    else if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') depth--;
+    else if (ch === ',' && depth === 1) key = true;
+  }
+  return out;
+}
+
+var unitless = ' animation-iteration-count aspect-ratio border-image-outset border-image-slice border-image-width box-flex box-flex-group box-ordinal-group column-count columns fill-opacity flex flex-grow flex-negative flex-order flex-positive flex-shrink flood-opacity font-weight grid-area grid-column grid-column-end grid-column-span grid-column-start grid-row grid-row-end grid-row-span grid-row-start line-clamp line-height opacity order orphans scale stop-opacity stroke-dasharray stroke-dashoffset stroke-miterlimit stroke-opacity stroke-width tab-size widows z-index zoom ';
+function declaration(name, value) {
+  if (isArray(value)) {
+    var out = '';
+    for (var i = 0; i < value.length; i++) out += declaration(name, value[i]);
+    return out;
+  }
+  if (typeof value !== 'string' && typeof value !== 'number') return '';
+  if (typeof value === 'number' && value !== 0 && name.slice(0, 2) !== '--') {
+    var property = name.replace(getRegExp('^-(webkit|moz|ms|o)-'), '');
+    if (unitless.indexOf(' ' + property + ' ') === -1) value += 'px';
+  }
+  return name + ': ' + value + ';';
+}
+function mergeStyles(value, names, values, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (!value) return;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (var i = 0; i < value.length; i++) mergeStyles(value[i], names, values, kind === 1);
+    return;
+  }
+  var entries = [];
+  if (typeof value === 'string') {
+    var list = value.split(getRegExp(';(?![^(]*[)])'));
+    for (var j = 0; j < list.length; j++) {
+      var colon = list[j].indexOf(':');
+      if (colon !== -1) entries.push([list[j].slice(0, colon).trim(), list[j].slice(colon + 1).trim()]);
+    }
+  } else if (typeof value === 'object') entries = kind === 2 ? value : pairs(value);
+  for (var k = 0; k < entries.length; k++) {
+    if (!entries[k]) continue;
+    var name = entries[k][0];
+    if (name.slice(0, 2) !== '--') {
+      var css = '';
+      for (var c = 0; c < name.length; c++) {
+        var ch = name.charAt(c);
+        css += ch.toLowerCase() === ch ? ch : '-' + ch.toLowerCase();
+      }
+      name = css.slice(0, 3) === 'ms-' ? '-' + css : css;
+    }
+    var index = names.indexOf(name);
+    if (index === -1) {
+      index = names.length;
+      names.push(name);
+    }
+    values[index] = entries[k][1];
+  }
+}
+function styles(value, encoded) {
+  if (encoded && value[0] === 0 && typeof value[1] === 'string') return value[1];
+  if (typeof value === 'string') return value;
+  var names = [], values = [], out = '';
+  mergeStyles(value, names, values, encoded);
+  for (var i = 0; i < names.length; i++) out += declaration(names[i], values[i]);
+  return out;
+}
+module.exports = { styles: styles };
+</wxs>
+<view bind:tap="handleTap" class="{{'fmp-ui-image' + ' ' + (((round ? 'fmp-ui-image--round' : '') + ' ' + (canPreview ? 'fmp-ui-image--previewable' : '')))}} fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (wrapperStyle)], true)}}"><image wx:if="{{activeSrc && !hasFailed}}" src="{{activeSrc}}" mode="{{wechatImageMode}}" lazy-load="{{lazy}}" bind:load="handleLoad" bind:error="handleError" class="{{'fmp-ui-image__img' + ' ' + (isLoaded ? 'fmp-ui-image__img--loaded' : '')}} fmp-scope-SCOPE" /><view wx:if="{{!isLoaded && !hasFailed}}" class="fmp-ui-image__placeholder fmp-scope-SCOPE"><text class="fmp-ui-image__placeholder-text fmp-scope-SCOPE">{{alt || '加载中'}}</text><slot name="placeholder"></slot></view><view wx:if="{{hasFailed}}" class="fmp-ui-image__error fmp-scope-SCOPE"><text class="fmp-ui-image__error-icon fmp-scope-SCOPE">!</text><text class="fmp-ui-image__error-text fmp-scope-SCOPE">{{alt || '加载失败'}}</text><slot name="error"></slot></view></view>
+
+--- WXSS ---
+:host {
+  display: block;
+}
+.fmp-ui-image.fmp-scope-SCOPE {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--fmp-ui-surface-embedded, rgb(244, 244, 248));
+}
+.fmp-ui-image__img.fmp-scope-SCOPE {
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.28s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-image__img--loaded.fmp-scope-SCOPE {
+  opacity: 1;
+}
+.fmp-ui-image__placeholder.fmp-scope-SCOPE, .fmp-ui-image__error.fmp-scope-SCOPE {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  background: var(--fmp-ui-surface-embedded, rgb(244, 244, 248));
+}
+.fmp-ui-image__placeholder-text.fmp-scope-SCOPE, .fmp-ui-image__error-text.fmp-scope-SCOPE {
+  color: var(--fmp-ui-text-muted, rgb(142, 148, 156));
+  font-size: 12px;
+  line-height: 1.3;
+}
+.fmp-ui-image__error-icon.fmp-scope-SCOPE {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-bottom: 4px;
+  border-radius: 10px;
+  background: rgba(208, 48, 80, 0.12);
+  color: var(--fmp-ui-error-color, #d03050);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "apply-shared"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: {
+    isLoaded: false,
+    hasFailed: false,
+    triedFallback: false
+  },
+    properties: {
+      src: {
+        type: String,
+        value: ""
+      },
+      fallbackSrc: {
+        type: String,
+        value: ""
+      },
+      previewSrc: {
+        type: String,
+        value: ""
+      },
+      previewDisabled: {
+        type: Boolean,
+        value: false
+      },
+      objectFit: {
+        type: String,
+        value: "cover"
+      },
+      width: {
+        type: null,
+        value: "120px"
+      },
+      height: {
+        type: null,
+        value: "90px"
+      },
+      round: {
+        type: Boolean,
+        value: false
+      },
+      radius: {
+        type: String,
+        value: "4px"
+      },
+      lazy: {
+        type: Boolean,
+        value: false
+      },
+      alt: {
+        type: String,
+        value: ""
+      }
+    },
+    methods: {
+      handleLoad: function(e) {
+  this.isLoaded.value = true;
+  this.hasFailed.value = false;
+  const detail = e?.detail ?? null;
+  this.triggerEvent('load', detail);
+},
+      handleError: function(e) {
+  if (!this.triedFallback.value && this.properties.fallbackSrc && this.properties.src && this.properties.fallbackSrc !== this.properties.src) {
+    this.triedFallback.value = true;
+    this.isLoaded.value = false;
+    return;
+  }
+  this.isLoaded.value = false;
+  this.hasFailed.value = true;
+  const detail = e?.detail ?? null;
+  this.triggerEvent('error', detail);
+},
+      handleTap: function() {
+  this.triggerEvent('click');
+  if (!this.canPreview.value) return;
+  const targetUrl = this.properties.previewSrc || this.activeSrc.value;
+  if (!targetUrl) return;
+  const g = globalThis;
+  g.wx?.previewImage?.({
+    current: targetUrl,
+    urls: [targetUrl]
+  });
+},
+      _emitLoad: function(detail) { this.triggerEvent('load', detail) },
+      _emitError: function(detail) { this.triggerEvent('error', detail) },
+      _emitClick: function(detail) { this.triggerEvent('click', detail) },
+      _computed_activeSrc: function() {
+    if (this.data.triedFallback && this.properties.fallbackSrc) return this.properties.fallbackSrc;
+  return this.properties.src || this.properties.fallbackSrc || '';
+  },
+      _computed_wechatImageMode: function() {
+    switch (this.properties.objectFit) {
+    case 'fill':
+      return 'scaleToFill';
+    case 'contain':
+    case 'scale-down':
+      return 'aspectFit';
+    case 'none':
+      return 'center';
+    case 'cover':
+    default:
+      return 'aspectFill';
+  }
+  },
+      _computed_wrapperStyle: function() {
+    const rawW = this.properties.width;
+  const rawH = this.properties.height;
+  const w = rawW === undefined || rawW === '' ? '120px' : typeof rawW === 'number' ? `${rawW}px` : rawW;
+  const h = rawH === undefined || rawH === '' ? '90px' : typeof rawH === 'number' ? `${rawH}px` : rawH;
+  const r = this.properties.round ? '9999px' : this.properties.radius || '4px';
+  return `width: ${w}; height: ${h}; border-radius: ${r};`;
+  },
+      _computed_canPreview: function() {
+    return !this.properties.previewDisabled && !this.data.hasFailed && !!(this.properties.previewSrc || this.activeSrc.value)
+  },
+      _updateComputed: function(changes) {
+    const table = [["activeSrc",["triedFallback","fallbackSrc","src"]],["wechatImageMode",["objectFit"]],["wrapperStyle",["width","height","round","radius"]],["canPreview",["previewDisabled","hasFailed","previewSrc","triedFallback","fallbackSrc","src"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  },
+      _createWatcherEntries: function() { return [{
+      kind: "watch",
+      getter: function() { return (function() {
+  return [this.properties.src, this.properties.fallbackSrc];
+}).call(this); },
+      triggerRefs: [],
+      cb: function(__newVal, __oldVal, __onCleanup) { return (function([nextSrc, nextFallback]) {
+  this.isLoaded.value = false;
+  this.triedFallback.value = false;
+  this.hasFailed.value = !nextSrc && !nextFallback;
+}).call(this, __newVal, __oldVal, __onCleanup); },
+      immediate: true,
+      deep: false,
+      sourceDepths: undefined,
+      observedProps: ["src","fallbackSrc"],
+      once: false,
+      isMultiSource: false,
+      shallowResult: true,
+      
+      flush: "pre",
+      active: true,
+      cleanups: [],
+      prev: undefined,
+      prevKey: undefined
+    }]; }
+    },
+    observers: {
+      src: function() {
+    if (this.__computedReady) this._updateComputed(["src"]);
+    (function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  }).apply(this, arguments);
+  },
+      fallbackSrc: function() {
+    if (this.__computedReady) this._updateComputed(["fallbackSrc"]);
+    (function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  }).apply(this, arguments);
+  },
+      objectFit: function() {
+    if (this.__computedReady) this._updateComputed(["objectFit"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      width: function() {
+    if (this.__computedReady) this._updateComputed(["width"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      height: function() {
+    if (this.__computedReady) this._updateComputed(["height"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      round: function() {
+    if (this.__computedReady) this._updateComputed(["round"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      radius: function() {
+    if (this.__computedReady) this._updateComputed(["radius"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      previewSrc: function() {
+    if (this.__computedReady) this._updateComputed(["previewSrc"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      previewDisabled: function() {
+    if (this.__computedReady) this._updateComputed(["previewDisabled"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    lifetimes: {
+      attached: function() {
+    this._initWatchers();
+  },
+      detached: function() {
+    this._stopAllWatchers();
+  }
+    },
+    options: {
+      multipleSlots: true
+    },
+    _reactiveVariables: [{
+        name: "isLoaded",
+        type: "ref",
+        initialValue: false
+      }, {
+        name: "hasFailed",
+        type: "ref",
+        initialValue: false
+      }, {
+        name: "triedFallback",
+        type: "ref",
+        initialValue: false
+      }, {
+        name: "activeSrc",
+        type: "computed",
+        initialValue: function() {
+  if (this.triedFallback.value && this.properties.fallbackSrc) return this.properties.fallbackSrc;
+  return this.properties.src || this.properties.fallbackSrc || '';
+}
+      }, {
+        name: "wechatImageMode",
+        type: "computed",
+        initialValue: function() {
+  switch (this.properties.objectFit) {
+    case 'fill':
+      return 'scaleToFill';
+    case 'contain':
+    case 'scale-down':
+      return 'aspectFit';
+    case 'none':
+      return 'center';
+    case 'cover':
+    default:
+      return 'aspectFill';
+  }
+}
+      }, {
+        name: "wrapperStyle",
+        type: "computed",
+        initialValue: function() {
+  const rawW = this.properties.width;
+  const rawH = this.properties.height;
+  const w = rawW === undefined || rawW === '' ? '120px' : typeof rawW === 'number' ? `${rawW}px` : rawW;
+  const h = rawH === undefined || rawH === '' ? '90px' : typeof rawH === 'number' ? `${rawH}px` : rawH;
+  const r = this.properties.round ? '9999px' : this.properties.radius || '4px';
+  return `width: ${w}; height: ${h}; border-radius: ${r};`;
+}
+      }, {
+        name: "canPreview",
+        type: "computed",
+        initialValue: function() { return !this.properties.previewDisabled && !this.hasFailed.value && !!(this.properties.previewSrc || this.activeSrc.value) }
+      }]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

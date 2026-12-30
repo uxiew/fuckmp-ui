@@ -47,7 +47,7 @@ function classes(value, encoded) {
 
 module.exports = { classes: classes };
 </wxs>
-<page-container show="{{show}}" position="bottom" round="{{true}}" overlay="{{true}}" close-on-slide-down="{{maskClosable}}" custom-style="background: transparent;" bind:clickoverlay="onMaskTap" bind:afterleave="onAfterLeave" class="fmp-scope-SCOPE"><view catch:tap="noop" class="fmp-ui-action-sheet fmp-scope-SCOPE"><view wx:if="{{hasHeader}}" class="fmp-ui-action-sheet__header fmp-scope-SCOPE"><text wx:if="{{title}}" class="fmp-ui-action-sheet__title fmp-scope-SCOPE">{{title}}</text><text wx:if="{{description}}" class="fmp-ui-action-sheet__desc fmp-scope-SCOPE">{{description}}</text></view><view class="fmp-ui-action-sheet__list fmp-scope-SCOPE"><button wx:for="{{normalizedOptions}}" wx:for-item="item" wx:for-index="__fmpIndex621" wx:key="key" disabled="{{item.disabled}}" bind:tap="selectOption" data-arg0="{{item.key}}" data-fmp-args="v" class="{{'fmp-ui-action-sheet__item' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-action-sheet__item--' + item.tone)], [2, [['fmp-ui-action-sheet__item--disabled', item.disabled]]]]], true))}} fmp-scope-SCOPE"><text class="fmp-ui-action-sheet__item-label fmp-scope-SCOPE">{{item.label}}</text><text wx:if="{{item.description}}" class="fmp-ui-action-sheet__item-sub fmp-scope-SCOPE">{{item.description}}</text></button></view><view wx:if="{{showCancel}}" class="fmp-ui-action-sheet__footer fmp-scope-SCOPE"><view class="fmp-ui-action-sheet__gap fmp-scope-SCOPE"></view><button bind:tap="handleCancel" class="fmp-ui-action-sheet__cancel fmp-scope-SCOPE"><text class="fmp-scope-SCOPE">{{cancelText}}</text></button></view></view></page-container>
+<page-container show="{{show}}" duration="{{250}}" position="bottom" round="{{true}}" overlay="{{true}}" close-on-slide-down="{{maskClosable}}" custom-style="background: transparent;" bind:clickoverlay="onMaskTap" bind:afterleave="onAfterLeave" class="fmp-scope-SCOPE"><view catch:tap="noop" class="fmp-ui-action-sheet fmp-scope-SCOPE"><view wx:if="{{hasHeader}}" class="fmp-ui-action-sheet__header fmp-scope-SCOPE"><text wx:if="{{title}}" class="fmp-ui-action-sheet__title fmp-scope-SCOPE">{{title}}</text><text wx:if="{{description}}" class="fmp-ui-action-sheet__desc fmp-scope-SCOPE">{{description}}</text></view><view class="fmp-ui-action-sheet__list fmp-scope-SCOPE"><button wx:for="{{normalizedOptions}}" wx:for-item="item" wx:for-index="__fmpIndex637" wx:key="key" hover-class="{{item.disabled ? 'none' : 'fmp-ui-action-sheet__item--pressed'}}" disabled="{{item.disabled}}" bind:tap="selectOption" data-arg0="{{item.key}}" data-fmp-args="v" class="{{'fmp-ui-action-sheet__item' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-action-sheet__item--' + item.tone)], [2, [['fmp-ui-action-sheet__item--disabled', item.disabled]]]]], true))}} fmp-scope-SCOPE"><text class="fmp-ui-action-sheet__item-label fmp-scope-SCOPE">{{item.label}}</text><text wx:if="{{item.description}}" class="fmp-ui-action-sheet__item-sub fmp-scope-SCOPE">{{item.description}}</text></button></view><view wx:if="{{showCancel}}" class="fmp-ui-action-sheet__footer fmp-scope-SCOPE"><view class="fmp-ui-action-sheet__gap fmp-scope-SCOPE"></view><button bind:tap="handleCancel" class="fmp-ui-action-sheet__cancel fmp-scope-SCOPE"><text class="fmp-scope-SCOPE">{{cancelText}}</text></button></view></view></page-container>
 
 --- WXSS ---
 :host { display: block; width: 100%; }
@@ -92,8 +92,10 @@ module.exports = { classes: classes };
   border-radius: 0;
   background: var(--fmp-ui-surface, #fff);
   line-height: 1.35;
+  transition: background-color 0.18s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-action-sheet__item.fmp-scope-SCOPE::after { border: 0; }
+.fmp-ui-action-sheet__item--pressed.fmp-scope-SCOPE { background: rgba(46, 51, 56, 0.06); }
 .fmp-ui-action-sheet__item-label.fmp-scope-SCOPE {
   color: rgb(31, 34, 37);
   font-size: 15px;

@@ -84,6 +84,9 @@ module.exports = { classes: classes };
   border: 1.5px solid rgb(194, 198, 206);
   border-radius: 50%;
   background: var(--fmp-ui-surface, #fff);
+  transition:
+    background-color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    border-color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-step--small .fmp-ui-step__circle.fmp-scope-SCOPE {
   width: 20px;
@@ -94,6 +97,7 @@ module.exports = { classes: classes };
   font-size: 12px;
   font-weight: 600;
   line-height: 1;
+  transition: color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-step--small .fmp-ui-step__indicator.fmp-scope-SCOPE {
   font-size: 11px;
@@ -125,6 +129,7 @@ module.exports = { classes: classes };
   min-height: 22px;
   margin-top: 4px;
   background: rgb(224, 224, 230);
+  transition: background-color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-step--vertical .fmp-ui-step__line.fmp-scope-SCOPE {
   display: block;
@@ -152,6 +157,7 @@ module.exports = { classes: classes };
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
+  transition: color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-step--wait .fmp-ui-step__title.fmp-scope-SCOPE {
   color: rgb(142, 148, 156);
@@ -165,6 +171,7 @@ module.exports = { classes: classes };
   height: 1.5px;
   margin-left: 8px;
   background: rgb(224, 224, 230);
+  transition: background-color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-step--finish .fmp-ui-step__hline.fmp-scope-SCOPE {
   background: var(--fmp-ui-primary-color, #18a058);

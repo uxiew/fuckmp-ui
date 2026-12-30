@@ -103,7 +103,7 @@ function styles(value, encoded) {
 }
 module.exports = { classes: classes, styles: styles };
 </wxs>
-<view class="{{'fmp-ui-progress' + ' ' + (fmpBindings.classes([0, ('fmp-ui-progress--' + status)], true))}} fmp-scope-SCOPE"><view class="fmp-ui-progress__rail fmp-scope-SCOPE" style="{{fmpBindings.styles([2, [['height', height + 'px'], ['borderRadius', height / 2 + 'px']]], true)}}"><view class="fmp-ui-progress__fill fmp-scope-SCOPE" style="{{fmpBindings.styles([2, [['width', clamped + '%'], ['borderRadius', height / 2 + 'px']]], true)}}"></view></view><text wx:if="{{showIndicator}}" class="fmp-ui-progress__text fmp-scope-SCOPE">{{clamped}}%</text></view>
+<view class="{{'fmp-ui-progress' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-progress--' + status)], [2, [['fmp-ui-progress--processing', processing]]]]], true))}} fmp-scope-SCOPE"><view class="fmp-ui-progress__rail fmp-scope-SCOPE" style="{{fmpBindings.styles([2, [['height', effectiveHeight + 'px'], ['borderRadius', effectiveHeight / 2 + 'px']]], true)}}"><view class="fmp-ui-progress__fill fmp-scope-SCOPE" style="{{fmpBindings.styles([2, [['width', clamped + '%'], ['borderRadius', effectiveHeight / 2 + 'px']]], true)}}"><view wx:if="{{processing && clamped > 0}}" class="fmp-ui-progress__sweep fmp-scope-SCOPE"></view><text wx:if="{{showIndicator && indicatorPlacement === 'inside'}}" class="fmp-ui-progress__inside-text fmp-scope-SCOPE">{{clamped}}% </text></view></view><text wx:if="{{showIndicator && indicatorPlacement !== 'inside'}}" class="fmp-ui-progress__text fmp-scope-SCOPE">{{clamped}}% </text></view>
 
 --- WXSS ---
 /* 自定义组件默认按内容收缩。竖向 Space 又是 flex-start，不写满宽的话轨道会被挤成 0，只剩百分比文字。 */
@@ -116,13 +116,45 @@ module.exports = { classes: classes, styles: styles };
   background: rgb(235, 235, 235);
 }
 .fmp-ui-progress__fill.fmp-scope-SCOPE {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  box-sizing: border-box;
   height: 100%;
+  overflow: hidden;
   background: var(--fmp-ui-info-color, #2080f0);
+  transition:
+    width 0.3s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    background-color 0.3s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-progress--info .fmp-ui-progress__fill.fmp-scope-SCOPE { background: var(--fmp-ui-info-color, #2080f0); }
 .fmp-ui-progress--success .fmp-ui-progress__fill.fmp-scope-SCOPE { background: var(--fmp-ui-success-color, #18a058); }
 .fmp-ui-progress--warning .fmp-ui-progress__fill.fmp-scope-SCOPE { background: var(--fmp-ui-warning-color, #f0a020); }
 .fmp-ui-progress--error .fmp-ui-progress__fill.fmp-scope-SCOPE { background: var(--fmp-ui-error-color, #d03050); }
+.fmp-ui-progress__sweep.fmp-scope-SCOPE {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.34);
+  animation: fmp-ui-progress-sweep 2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)) infinite;
+}
+@keyframes fmp-ui-progress-sweep {
+  0% { opacity: 0.7; transform: translateX(-100%); }
+  65% { opacity: 0.15; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(0); }
+}
+.fmp-ui-progress__inside-text.fmp-scope-SCOPE {
+  position: relative;
+  z-index: 1;
+  padding: 0 6px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
 .fmp-ui-progress__text.fmp-scope-SCOPE { min-width: 36px; color: rgb(51, 54, 57); font-size: 14px; }
 
 --- JSON ---
@@ -156,6 +188,14 @@ const componentOptions = {
         type: String,
         value: "default"
       },
+      processing: {
+        type: Boolean,
+        value: false
+      },
+      indicatorPlacement: {
+        type: String,
+        value: "outside"
+      },
       showIndicator: {
         type: Boolean,
         value: true
@@ -169,8 +209,11 @@ const componentOptions = {
       _computed_clamped: function() {
     return Math.max(0, Math.min(100, Number(this.properties.percentage) || 0))
   },
+      _computed_effectiveHeight: function() {
+    return this.properties.indicatorPlacement === 'inside' && this.properties.height <= 8 ? 16 : this.properties.height
+  },
       _updateComputed: function(changes) {
-    const table = [["clamped",["percentage"]]];
+    const table = [["clamped",["percentage"]],["effectiveHeight",["indicatorPlacement","height"]]];
     const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
     const affected = deps => !deps || writes.some(write => deps.some(dep =>
       dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
@@ -197,12 +240,24 @@ const componentOptions = {
       percentage: function() {
     if (this.__computedReady) this._updateComputed(["percentage"]);
     if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      indicatorPlacement: function() {
+    if (this.__computedReady) this._updateComputed(["indicatorPlacement"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      height: function() {
+    if (this.__computedReady) this._updateComputed(["height"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
   }
     },
     _reactiveVariables: [{
         name: "clamped",
         type: "computed",
         initialValue: function() { return Math.max(0, Math.min(100, Number(this.properties.percentage) || 0)) }
+      }, {
+        name: "effectiveHeight",
+        type: "computed",
+        initialValue: function() { return this.properties.indicatorPlacement === 'inside' && this.properties.height <= 8 ? 16 : this.properties.height }
       }]
   };
 

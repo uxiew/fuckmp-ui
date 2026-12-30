@@ -49,13 +49,17 @@
 - **零隐私入库**：严禁把个人真实 AppID、微信昵称、`openid`、本机绝对路径或主机名写入源码、快照、文档或 commit。仓库内配置统一保持 `touristappid` 占位。
 - **原样产物校验**：联调前后业务产物（`.js` / `.wxml` / `.wxss` / `.wxs` / 业务 `.json`）SHA-256 必须一致，严禁手改 `dist` 凑通过。
 
-## 组件开发规范与已知原生边界
+## 组件开发规范、Naive UI 动效对齐与已知原生边界
+
+`fuckmp-ui` 内部代码逻辑无需与浏览器版 Naive UI 一致，但**对外展现的视觉 UI、过渡/关键帧动效（动效）以及可移植 Props / `v-model` / 插槽习惯必须最大程度对齐 [Naive UI](https://www.naiveui.com/en-US)**，保持用户心智连续性（完整规范见 [`docs/naive-ui-parity-and-motion.md`](docs/naive-ui-parity-and-motion.md)，全量目录见 [`docs/components.md`](docs/components.md)）：
 
 | 维度 | 规范与微信小程序原生边界 |
 | --- | --- |
-| 目录与生成物 | 每个组件位于 `src/<name>/`（`Comp.vue`、`types.ts`、`Demo.vue`、`demo.json`、`README.md`、`demo.md`、`output.snap`）。变更后必须运行 `pnpm generate` 与 `pnpm verify`。 |
-| 编译模式 | 纯布局无状态组件用 `<template fmp-mode="inline">`（零组件实例，如 `Space`）；有状态、`defineModel`、事件或 `provide/inject` 的组件用 `<template fmp-mode="native">`。 |
-| 样式与主题变量 | 使用 `<style scoped fmp-css-vars="preserve">`，主题令牌统一走 `--fmp-ui-*`；块级占宽组件须显式声明 `:host { display: block; width: 100%; }`（注意：行内组件如 `Button` 在 `align-items: flex-start` 弹性容器内开启 `block` 时，宿主 `<n-button>` 仍受父级 flex-item 收缩约束，调用处或容器应使用 `stretch` / 块级包裹）。 |
-| 父子组件通信 | 组组件（`CheckboxGroup` / `RadioGroup`，以及后续 `Form` / `Collapse` / `Tabs`）使用静态 key 的 `provide` / `inject`（编译为原生 `relations`），注入侧只读、写回统一走提供方函数；中间组件自身模板内不跨 slot 透传关系。 |
-| 浮层与函数式组件 | 微信原生无 DOM 与 `Teleport`：`Modal` / `Drawer` / `ActionSheet` / `Picker` 优先基于微信原生 `<page-container>` 或页面根部受控组件封装；`Toast` / `Dialog` / `Message` 优先封装 `wx.showToast` / `wx.showModal` 或提供受控宿主组件 + 本地静态可展开 composable，不走 `createApp` 动态挂载。 |
-| Skyline 兼容约束 | Skyline 页面要求 `window.navigationStyle: "custom"`（需配套自定义导航栏组件）与显式 `<scroll-view type="list" scroll-y>`；Skyline WXSS 中四边异色（如 `border-right-color: transparent`）叠加 `border-radius: 50%` 会退化为直角折线，圆环动画在 Skyline 下应优先用渐变遮罩、双半圆或 SVG data URI。 |
+| 目录、结构化文档与生成物 | 每个组件位于 `src/<name>/`（`Comp.vue`、`types.ts`、`Demo.vue`、`demo.json`、`README.md`、`demo.md`、`output.snap`，可选 `composable.ts`）。`README.md` 必须遵循统一五节结构（`## 导入`、`## 说明与视觉动效`、`## Props 与 v-model`、`## 事件与插槽`、`## 小程序适配与未支持 Web 属性`）并同步登记到 `docs/components.md`，由 `tests/docs-completeness.test.ts` 自动校验 100% 覆盖 `types.ts` 属性、模型、事件、插槽且零过期矛盾声明。变更后必须运行 `pnpm generate` 与 `pnpm verify`。 |
+| 编译模式与原生性能 | 纯布局无状态组件用 `<template fmp-mode="inline">`（零组件实例、零额外 JS，如 `NSpace`、`NDivider`）；有状态、`defineModel`、事件或 `provide/inject` 的组件用 `<template fmp-mode="native">`。按压与点击波纹（如 `NButton`）优先使用视图线程 `hover-class` + CSS `@keyframes`，做到 **0 次** `setData`。 |
+| 动效完整性（严禁无过渡硬切） | 缓动统一采用 `--fmp-ui-bezier`（`cubic-bezier(0.4, 0, 0.2, 1)`）及进出场曲线；勾选/单选/徽标指示节点常驻做 `scale + opacity` 过渡；`NSwitch` 保留滑块位移与 `rubberBand` 按压拉宽；`NTabs` 与 `NCollapseItem` 通过 `useTemplateRef` 实测几何尺寸驱动平滑滑动条与高度展开；`NMessage` / `NAlert` / `NCard` 关闭采用两阶段 `closing` 退场关键帧后再卸载；弹层统一设 `<page-container :duration="240">` 且 `NModal` 中心面板带 `fadeInScaleUp`。 |
+| 样式与主题变量 | 使用 `<style scoped fmp-css-vars="preserve">`，主题令牌统一走 `--fmp-ui-*`；块级占宽组件须显式声明 `:host { display: block; width: 100%; }`，按条件占宽的行内宿主组件（如 `<NButton block>`、`<NStep last>`）使用 `fmp-host-style-expr` 下沉宿主样式。 |
+| 父子组件通信 | 组组件（`CheckboxGroup` / `RadioGroup` / `Collapse` / `Form` / `List` / `Steps`）使用静态 key 的 `provide` / `inject`（编译为原生 `relations`，支持三层及以上同步级联），注入侧只读、写回统一走提供方函数；中间组件自身模板内不跨 slot 透传关系。 |
+| 浮层与命令式反馈 | 微信原生无 DOM 与 `Teleport`：`Modal` / `Drawer` / `ActionSheet` / `Select` / `Cascader` / `DatePicker` / `TimePicker` 基于微信原生 `<page-container>` 封装；`Message` 采用受控 `<NMessage>` 宿主 + `fuckmp-ui/message/composable` 编译期静态展开 `useMessage()`，不走 `createApp` 动态挂载。 |
+| Skyline（`glass-easel`）样式红线 | 严禁使用 `currentColor`（Skyline 边框回退黑色，改用显式 CSS 变量）；严禁 `border-radius: 50%` 搭配非均匀 `border-color`（圆环加载器统一采用双半圆 `overflow: hidden` 裁剪均匀四边色圆环）；严禁 CSS Grid `0fr -> 1fr`、多层逗号分隔 `box-shadow`、`inset: 0`、`pointer-events` 以及 `animation-fill-mode: none \| backwards`（统一用 `both` 或 `forwards`）。 |
+| 自主调研与交付自审 | 扩充或对齐组件时按需自动派发并行子代理与联网核查 Naive UI 及微信双引擎规范；完成编码后严格自审并执行 `pnpm verify` 与 `wcc`/`wcsc` 零 stderr 校验（文档日期统一 `YYYY-MM-DD`，不带时区后缀）。 |

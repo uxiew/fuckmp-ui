@@ -7,10 +7,13 @@
     <view class="demo-card">
       <text class="demo-section-title">基础</text>
       <navigator class="demo-link" url="/pages/button">Button 按钮</navigator>
+      <navigator class="demo-link" url="/pages/config-provider">ConfigProvider 全局配置</navigator>
     </view>
     <view class="demo-card">
       <text class="demo-section-title">布局</text>
       <navigator class="demo-link" url="/pages/divider">Divider 分割线</navigator>
+      <navigator class="demo-link" url="/pages/gi">Gi 栅格项</navigator>
+      <navigator class="demo-link" url="/pages/grid">Grid 栅格</navigator>
       <navigator class="demo-link" url="/pages/space">Space 间距</navigator>
     </view>
     <view class="demo-card">
@@ -36,13 +39,25 @@
       <text class="demo-section-title">数据展示</text>
       <navigator class="demo-link" url="/pages/avatar">Avatar 头像</navigator>
       <navigator class="demo-link" url="/pages/badge">Badge 徽标</navigator>
+      <navigator class="demo-link" url="/pages/calendar">Calendar 日历</navigator>
       <navigator class="demo-link" url="/pages/card">Card 卡片</navigator>
+      <navigator class="demo-link" url="/pages/carousel">Carousel 轮播</navigator>
       <navigator class="demo-link" url="/pages/collapse">Collapse 折叠面板</navigator>
       <navigator class="demo-link" url="/pages/collapse-item">CollapseItem 折叠项</navigator>
+      <navigator class="demo-link" url="/pages/data-table">DataTable 数据表格</navigator>
+      <navigator class="demo-link" url="/pages/descriptions">Descriptions 描述列表</navigator>
+      <navigator class="demo-link" url="/pages/descriptions-item">DescriptionsItem 描述列表项</navigator>
+      <navigator class="demo-link" url="/pages/ellipsis">Ellipsis 文本省略</navigator>
       <navigator class="demo-link" url="/pages/empty">Empty 空状态</navigator>
+      <navigator class="demo-link" url="/pages/image">Image 图片</navigator>
       <navigator class="demo-link" url="/pages/list">List 列表</navigator>
       <navigator class="demo-link" url="/pages/list-item">ListItem 列表项</navigator>
+      <navigator class="demo-link" url="/pages/number-animation">NumberAnimation 数值动画</navigator>
+      <navigator class="demo-link" url="/pages/statistic">Statistic 统计数值</navigator>
       <navigator class="demo-link" url="/pages/tag">Tag 标签</navigator>
+      <navigator class="demo-link" url="/pages/timeline">Timeline 时间线</navigator>
+      <navigator class="demo-link" url="/pages/timeline-item">TimelineItem 时间线项</navigator>
+      <navigator class="demo-link" url="/pages/tree">Tree 树形控件</navigator>
     </view>
     <view class="demo-card">
       <text class="demo-section-title">反馈</text>
@@ -51,13 +66,18 @@
       <navigator class="demo-link" url="/pages/drawer">Drawer 抽屉</navigator>
       <navigator class="demo-link" url="/pages/message">Message 全局提示</navigator>
       <navigator class="demo-link" url="/pages/modal">Modal 模态框</navigator>
+      <navigator class="demo-link" url="/pages/popover">Popover 弹出信息</navigator>
       <navigator class="demo-link" url="/pages/progress">Progress 进度条</navigator>
       <navigator class="demo-link" url="/pages/result">Result 结果页</navigator>
       <navigator class="demo-link" url="/pages/skeleton">Skeleton 骨架屏</navigator>
       <navigator class="demo-link" url="/pages/spin">Spin 加载</navigator>
+      <navigator class="demo-link" url="/pages/watermark">Watermark 水印</navigator>
     </view>
     <view class="demo-card">
       <text class="demo-section-title">导航</text>
+      <navigator class="demo-link" url="/pages/back-top">BackTop 回到顶部</navigator>
+      <navigator class="demo-link" url="/pages/breadcrumb">Breadcrumb 面包屑</navigator>
+      <navigator class="demo-link" url="/pages/breadcrumb-item">BreadcrumbItem 面包屑项</navigator>
       <navigator class="demo-link" url="/pages/nav-bar">NavBar 导航栏</navigator>
       <navigator class="demo-link" url="/pages/pagination">Pagination 分页</navigator>
       <navigator class="demo-link" url="/pages/step">Step 步骤项</navigator>

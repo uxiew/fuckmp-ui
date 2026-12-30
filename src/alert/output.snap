@@ -47,7 +47,7 @@ function classes(value, encoded) {
 
 module.exports = { classes: classes };
 </wxs>
-<view wx:if="{{visible}}" class="{{'fmp-ui-alert' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-alert--' + type)], [2, [['fmp-ui-alert--borderless', !bordered]]]]], true))}} fmp-scope-SCOPE"><view wx:if="{{showIcon}}" class="fmp-ui-alert__icon fmp-scope-SCOPE"><block><block wx:if="{{fmpSlotPresence.s_69636f6e}}"><slot name="icon"></slot></block><block wx:else><text class="fmp-ui-alert__glyph fmp-scope-SCOPE">{{glyph}}</text></block></block></view><view class="fmp-ui-alert__body fmp-scope-SCOPE"><text wx:if="{{title}}" class="fmp-ui-alert__title fmp-scope-SCOPE">{{title}}</text><view class="fmp-ui-alert__content fmp-scope-SCOPE"><slot></slot></view></view><text wx:if="{{closable}}" bind:tap="onClose" class="fmp-ui-alert__close fmp-scope-SCOPE">×</text></view>
+<view wx:if="{{visible || closing}}" class="{{'fmp-ui-alert' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-alert--' + type)], [2, [['fmp-ui-alert--borderless', !bordered], ['fmp-ui-alert--closing', closing]]]]], true))}} fmp-scope-SCOPE"><view wx:if="{{showIcon}}" class="fmp-ui-alert__icon fmp-scope-SCOPE"><block><block wx:if="{{fmpSlotPresence.s_69636f6e}}"><slot name="icon"></slot></block><block wx:else><text class="fmp-ui-alert__glyph fmp-scope-SCOPE">{{glyph}}</text></block></block></view><view class="fmp-ui-alert__body fmp-scope-SCOPE"><text wx:if="{{title}}" class="fmp-ui-alert__title fmp-scope-SCOPE">{{title}}</text><view class="fmp-ui-alert__content fmp-scope-SCOPE"><slot></slot></view></view><text wx:if="{{closable}}" bind:tap="onClose" class="fmp-ui-alert__close fmp-scope-SCOPE">×</text></view>
 
 --- WXSS ---
 :host { display: block; width: 100%; }
@@ -61,6 +61,17 @@ module.exports = { classes: classes };
   border-radius: var(--fmp-ui-radius, 3px);
   background: rgb(250, 250, 252);
   color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+  transition:
+    background-color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    border-color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    opacity 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-alert--closing.fmp-scope-SCOPE {
+  animation: fmp-ui-alert-out 0.18s var(--fmp-ui-bezier-ease-in, cubic-bezier(0.4, 0, 1, 1)) both;
+}
+@keyframes fmp-ui-alert-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.97); }
 }
 .fmp-ui-alert--info.fmp-scope-SCOPE { background: rgba(32, 128, 240, 0.08); border-color: rgba(32, 128, 240, 0.25); }
 .fmp-ui-alert--success.fmp-scope-SCOPE { background: rgba(24, 160, 88, 0.08); border-color: rgba(24, 160, 88, 0.25); }
@@ -78,6 +89,7 @@ module.exports = { classes: classes };
   font-size: 12px;
   line-height: 18px;
   text-align: center;
+  transition: background-color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-alert--info .fmp-ui-alert__glyph.fmp-scope-SCOPE { background: #2080f0; }
 .fmp-ui-alert--success .fmp-ui-alert__glyph.fmp-scope-SCOPE { background: #18a058; }
@@ -86,7 +98,13 @@ module.exports = { classes: classes };
 .fmp-ui-alert__body.fmp-scope-SCOPE { flex: 1; }
 .fmp-ui-alert__title.fmp-scope-SCOPE { display: block; margin-bottom: 4px; font-weight: 500; color: rgb(31, 34, 37); }
 .fmp-ui-alert__content.fmp-scope-SCOPE { font-size: 14px; line-height: 1.6; }
-.fmp-ui-alert__close.fmp-scope-SCOPE { margin-left: 8px; color: rgb(118, 124, 130); font-size: 16px; }
+.fmp-ui-alert__close.fmp-scope-SCOPE {
+  margin-left: 8px;
+  padding: 0 2px;
+  color: rgb(118, 124, 130);
+  font-size: 16px;
+  transition: opacity 0.18s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
 
 --- JSON ---
 {
@@ -108,7 +126,9 @@ const { createComponent, __fmpComposition } = require('../runtime-injection.js')
 // 组件选项
 const componentOptions = {
     data: {
-    visible: true
+    visible: true,
+    closing: false,
+    leaveSeq: 0
   },
     properties: {
       title: {
@@ -138,8 +158,19 @@ const componentOptions = {
     },
     methods: {
       onClose: function() {
+  if (!this.visible.value) return;
   this.visible.value = false;
+  const seq = this.leaveSeq.value + 1;
+  this.leaveSeq.value = seq;
   this.triggerEvent('close');
+  if (typeof setTimeout === 'function') {
+    this.closing.value = true;
+    setTimeout(() => {
+      if (this.leaveSeq.value === seq) {
+        this.closing.value = false;
+      }
+    }, 180);
+  }
 },
       _emitClose: function(detail) { this.triggerEvent('close', detail) },
       _computed_glyph: function() {
@@ -181,6 +212,14 @@ const componentOptions = {
     if (typeof this._queueWatchers === 'function') this._queueWatchers();
   }
     },
+    lifetimes: {
+      detached: function() {
+    (function() {
+  this.leaveSeq.value = this.leaveSeq.value + 1;
+  this.closing.value = false;
+}).call(this, ...arguments);;
+  }
+    },
     options: {
       multipleSlots: true
     },
@@ -188,6 +227,14 @@ const componentOptions = {
         name: "visible",
         type: "ref",
         initialValue: true
+      }, {
+        name: "closing",
+        type: "ref",
+        initialValue: false
+      }, {
+        name: "leaveSeq",
+        type: "ref",
+        initialValue: 0
       }, {
         name: "glyph",
         type: "computed",

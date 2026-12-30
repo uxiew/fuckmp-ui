@@ -47,6 +47,10 @@ const componentOptions = {
         type: Boolean,
         value: true
       },
+      arrowPlacement: {
+        type: String,
+        value: "left"
+      },
       expandedNames: {
         type: null,
         value: []
@@ -94,7 +98,7 @@ const componentOptions = {
 },
       _fmpReadProvide: function(key) {
   switch (key) {
-    case "k_fmp_2d_ui_2d_collapse": return __fmpComposition.providedObject({ "expandedNames": __fmpComposition.providedRef(this, "expandedNames"), "disabled": __fmpComposition.providedRef(this, "mergedDisabled"), "toggleItem": this["toggleItem"].bind(this) });
+    case "k_fmp_2d_ui_2d_collapse": return __fmpComposition.providedObject({ "expandedNames": __fmpComposition.providedRef(this, "expandedNames"), "disabled": __fmpComposition.providedRef(this, "mergedDisabled"), "arrowPlacement": __fmpComposition.providedRef(this, "mergedArrowPlacement"), "toggleItem": this["toggleItem"].bind(this) });
   }
   return undefined;
 },
@@ -103,8 +107,11 @@ const componentOptions = {
       _computed_mergedDisabled: function() {
     return this.properties.disabled === true
   },
+      _computed_mergedArrowPlacement: function() {
+    return this.properties.arrowPlacement === 'right' ? 'right' : 'left'
+  },
       _updateComputed: function(changes) {
-    const table = [["mergedDisabled",["disabled"]]];
+    const table = [["mergedDisabled",["disabled"]],["mergedArrowPlacement",["arrowPlacement"]]];
     const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
     const affected = deps => !deps || writes.some(write => deps.some(dep =>
       dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
@@ -131,6 +138,10 @@ const componentOptions = {
       disabled: function() {
     if (this.__computedReady) this._updateComputed(["disabled"]);
     if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      arrowPlacement: function() {
+    if (this.__computedReady) this._updateComputed(["arrowPlacement"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
   }
     },
     lifetimes: {
@@ -148,6 +159,10 @@ const componentOptions = {
         name: "mergedDisabled",
         type: "computed",
         initialValue: function() { return this.properties.disabled === true }
+      }, {
+        name: "mergedArrowPlacement",
+        type: "computed",
+        initialValue: function() { return this.properties.arrowPlacement === 'right' ? 'right' : 'left' }
       }],
     _fmpProvideKeys: ["k_fmp_2d_ui_2d_collapse"]
   };

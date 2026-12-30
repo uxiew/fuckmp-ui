@@ -6,20 +6,24 @@
 
 <script setup lang="ts">
 import { computed, provide } from 'vue'
-import type { CollapseItemHeaderClickInfo, CollapseName, CollapseProps } from './types'
+import type { CollapseArrowPlacement, CollapseItemHeaderClickInfo, CollapseName, CollapseProps } from './types'
 
 defineOptions({ name: 'NCollapse' })
 
 const props = withDefaults(defineProps<CollapseProps>(), {
   accordion: false,
   disabled: false,
-  bordered: true
+  bordered: true,
+  arrowPlacement: 'left'
 })
 
 const expandedNames = defineModel<CollapseName[]>('expandedNames', { default: () => [] })
 const emit = defineEmits<{ itemHeaderClick: [info: CollapseItemHeaderClickInfo] }>()
 
 const mergedDisabled = computed(() => props.disabled === true)
+const mergedArrowPlacement = computed<CollapseArrowPlacement>(() =>
+  props.arrowPlacement === 'right' ? 'right' : 'left'
+)
 
 function toggleItem(name: CollapseName) {
   if (mergedDisabled.value) return
@@ -40,6 +44,7 @@ function toggleItem(name: CollapseName) {
 provide('fmp-ui-collapse', {
   expandedNames,
   disabled: mergedDisabled,
+  arrowPlacement: mergedArrowPlacement,
   toggleItem
 })
 </script>

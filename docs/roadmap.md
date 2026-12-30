@@ -77,14 +77,17 @@
   - 导航 / 反馈：`NSteps`、`NStep`（基于静态 `provide` / `inject` 原生 `relations` 与 `fmp-host-style-expr` 末项弹性宽度自适应）、`NPagination`（总页数或总条数换算、省略号窗口折叠与精简模式）、`NActionSheet`（对标 Naive `NDropdown` 移动端底部动作面板）
   - 命令式反馈组合：`NMessage` 受控顶部胶囊宿主 + `fuckmp-ui/message/composable` 静态 `useMessage()`（单调序号防竞态自动关闭，可选 `nativeToast` 联动 `wx.showToast`）
 
-### Wave 4：主题系统、网格排版与 Skyline 高性能数据展示（规划 · 新增 8+ 个组件 → 共 50+ 个组件）
+### Wave 4：主题系统、双引擎栅格、高性能树表日历与 Agent Skills（已完成 · 新增 20 个组件 → 共 62 个组件）
 
-- **目标组件**：
-  - 全局配置与布局：`NConfigProvider`（浅色/深色主题 CSS 变量作用域下发）、`NGrid` + `NGi`（`fmp-mode="inline"` 栅格系统）
-  - 数据展示：`NDescriptions` + `NDescriptionsItem`、`NStatistic`、`NTimeline` + `NTimelineItem`、`NImage`（懒加载、加载占位失败兜底、`wx.previewImage` 预览）、`NCarousel`（封装 `<swiper>` 指示器与受控索引）、`NVirtualList`（Skyline `<scroll-view type="list">` 长列表）
-- **配对 `fuckmp` 编译器增强**：
-  1. Skyline 专属原生节点与属性（`<scroll-view type="list">`、`<sticky-section>`、`<sticky-header>`、`<grid-view>`、`<share-element>`）白名单与编译期属性合法性校验。
-  2. 跨分包 UI 组件公共静态资源与 WXS 辅助模块按分包粒度去重打包。
+- **反向驱动 `fuckmp` 编译器与工具链增强**：
+  1. **原生级 `setData` 路径快路径与基准门禁**：O(1) 顶层扁平键解析（零每拍正则分配）、2048 容量嵌套路径缓存、`toNativeSetupData` 基础类型惰性跳过 `WeakSet` 分配，配套 `tests/e2e/performance-benchmark.test.ts` 5,000 次变更亚秒吞吐基准。
+  2. **宿主样式 `:fmp-host-style` 与内联 SFC 算术/比较/模板字面量编译期折叠**：扩展 `compiler-host-style.ts`（含 `<template>` 引号内 `>` 安全解析、`-` / `/` / `%` / 比较 / 一元符号 / `TemplateLiteral` 静态折叠与 ES5 拼接降级）及 `sfc-inline.ts`、`wxml-binding-normalization.ts`，使 `<NGi :span="12" :cols="24">` 与 `<NDescriptionsItem :span="2" :cols="2">` 编译期直接折叠为纯静态百分比 `style`（零 WXS 开销）。
+  3. **开放规范 Agent Skills 与 AI 原生脚手架**：双仓均内置符合 `agentskills.io` 开放规范的 `skills/fuckmp` 与 `skills/fuckmp-ui`（随 npm `"files"` 发布，并带 AST / 组件目录 100% 反漂移测试），`fuckmp create` 自动生成项目级 `AGENTS.md`。
+- **已交付组件（20 个目录，总计 62 个组件）**：
+  - 全局配置与布局（3）：`NConfigProvider`（亮暗双主题 `--fmp-ui-*` CSS 变量与上下文下发）、`NGrid` + `NGi`（`fmp-mode="inline"` 零实例双引擎百分比栅格）
+  - 导航（3）：`NBreadcrumb` + `NBreadcrumbItem`（原生 `relations` 分隔符同步与 `hover-class` 按压反馈）、`NBackTop`（常驻缩放浮现，兼容 `wx.pageScrollTo` 与 Skyline `<scroll-view>`）
+  - 数据展示（12）：`NCarousel`（原生 `<swiper>` + `16px -> 24px` 胶囊指示条过渡）、`NImage`（渐显加载、失败回退与 `wx.previewImage` 预览）、`NDescriptions` + `NDescriptionsItem`（`:fmp-host-style` 跨列详情表）、`NStatistic` + `NNumberAnimation`（五次缓出数字滚动与确定性千分位）、`NTimeline` + `NTimelineItem`（纵向/横向语义圆环时间线）、`NEllipsis`（`<text :max-lines>` 双引擎省略与点击展开）、`NDataTable`（`<scroll-view scroll-x>` 双引擎数据表格）、`NTree`（单层拍平零递归树形控件，支持搜索与复选）、`NCalendar`（纯算术 42 格双引擎交互月历）
+  - 反馈（2）：`NPopover`（同时覆盖亮色 Popover 与 `theme="dark"` Tooltip 两阶段渐隐气泡）、`NWatermark`（`z-index` 底层防遮挡旋转矩阵水印）
 
 ## 4. 每波次统一验收门禁
 

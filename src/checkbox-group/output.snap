@@ -31,6 +31,14 @@ const componentOptions = {
         type: Boolean,
         value: false
       },
+      min: {
+        type: Number,
+        value: 0
+      },
+      max: {
+        type: Number,
+        value: 0
+      },
       value: {
         type: null,
         value: []
@@ -38,6 +46,13 @@ const componentOptions = {
     },
     methods: {
       toggle: function(item, checked) {
+  if (this.mergedDisabled.value) return;
+  if (checked && this.maxLimit.value > 0 && !this.data.value.includes(item) && this.data.value.length >= this.maxLimit.value) {
+    return;
+  }
+  if (!checked && this.minLimit.value > 0 && this.data.value.includes(item) && this.data.value.length <= this.minLimit.value) {
+    return;
+  }
   const next = this.data.value.filter(entry => entry !== item);
   if (checked) next.push(item);
   {
@@ -51,7 +66,7 @@ const componentOptions = {
 },
       _fmpReadProvide: function(key) {
   switch (key) {
-    case "k_fmp_2d_ui_2d_checkbox_2d_group": return __fmpComposition.providedObject({ "value": __fmpComposition.providedRef(this, "value"), "disabled": __fmpComposition.providedRef(this, "mergedDisabled"), "toggle": this["toggle"].bind(this) });
+    case "k_fmp_2d_ui_2d_checkbox_2d_group": return __fmpComposition.providedObject({ "value": __fmpComposition.providedRef(this, "value"), "disabled": __fmpComposition.providedRef(this, "mergedDisabled"), "min": __fmpComposition.providedRef(this, "minLimit"), "max": __fmpComposition.providedRef(this, "maxLimit"), "toggle": this["toggle"].bind(this) });
   }
   return undefined;
 },
@@ -59,8 +74,14 @@ const componentOptions = {
       _computed_mergedDisabled: function() {
     return this.properties.disabled === true
   },
+      _computed_minLimit: function() {
+    return this.properties.min && this.properties.min > 0 ? Math.floor(this.properties.min) : 0
+  },
+      _computed_maxLimit: function() {
+    return this.properties.max && this.properties.max > 0 ? Math.floor(this.properties.max) : 0
+  },
       _updateComputed: function(changes) {
-    const table = [["mergedDisabled",["disabled"]]];
+    const table = [["mergedDisabled",["disabled"]],["minLimit",["min"]],["maxLimit",["max"]]];
     const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
     const affected = deps => !deps || writes.some(write => deps.some(dep =>
       dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
@@ -87,6 +108,14 @@ const componentOptions = {
       disabled: function() {
     if (this.__computedReady) this._updateComputed(["disabled"]);
     if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      min: function() {
+    if (this.__computedReady) this._updateComputed(["min"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      max: function() {
+    if (this.__computedReady) this._updateComputed(["max"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
   }
     },
     lifetimes: {
@@ -104,6 +133,14 @@ const componentOptions = {
         name: "mergedDisabled",
         type: "computed",
         initialValue: function() { return this.properties.disabled === true }
+      }, {
+        name: "minLimit",
+        type: "computed",
+        initialValue: function() { return this.properties.min && this.properties.min > 0 ? Math.floor(this.properties.min) : 0 }
+      }, {
+        name: "maxLimit",
+        type: "computed",
+        initialValue: function() { return this.properties.max && this.properties.max > 0 ? Math.floor(this.properties.max) : 0 }
       }],
     _fmpProvideKeys: ["k_fmp_2d_ui_2d_checkbox_2d_group"]
   };

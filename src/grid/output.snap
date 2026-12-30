@@ -1,0 +1,41 @@
+--- WXML ---
+<view class="demo-page"><text class="demo-eyebrow">布局 · 编译期内联双引擎</text><text class="demo-heading">Grid 栅格</text><view class="demo-card"><text class="demo-section-title">多列弹性换行与行列间距</text><view class="fmp-ui-grid fmp-sfc-SCOPE" style="row-gap: 8px; margin-left: -4px; margin-right: -4px;"><view style="box-sizing: border-box; width: 50%; padding: 0 4px;"><text class="demo-tile" style="display: block; text-align: center;">12 / 24</text></view><view style="box-sizing: border-box; width: 50%; padding: 0 4px;"><text class="demo-tile" style="display: block; text-align: center;">12 / 24</text></view><view style="box-sizing: border-box; width: 33.3333%; padding: 0 4px;"><text class="demo-tile" style="display: block; text-align: center;">8 / 24</text></view><view style="box-sizing: border-box; width: 66.6667%; padding: 0 4px;"><text class="demo-tile" style="display: block; text-align: center;">16 / 24</text></view></view></view><view class="demo-card"><text user-select="{{true}}" class="demo-code">{{snippet}}</text></view></view>
+
+--- WXSS ---
+.fmp-ui-grid.fmp-sfc-SCOPE {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  box-sizing: border-box;
+}
+
+--- JSON ---
+{
+  "usingComponents": {},
+  "navigationBarTitleText": "Grid 栅格",
+  "enablePullDownRefresh": false,
+  "onReachBottomDistance": 50
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createPage, __fmpComposition } = require('../runtime-injection.js');
+
+// 页面选项
+const pageOptions = {
+    data: {
+    snippet: "<NGrid :cols=\"24\" :x-gap=\"8\" :y-gap=\"8\">\n  <view style=\"box-sizing: border-box; width: 50%; padding: 0 4px;\">\n    <text class=\"demo-tile\" style=\"display: block; text-align: center;\">12 / 24</text>\n  </view>\n  <view style=\"box-sizing: border-box; width: 50%; padding: 0 4px;\">\n    <text class=\"demo-tile\" style=\"display: block; text-align: center;\">12 / 24</text>\n  </view>\n  <view style=\"box-sizing: border-box; width: 33.3333%; padding: 0 4px;\">\n    <text class=\"demo-tile\" style=\"display: block; text-align: center;\">8 / 24</text>\n  </view>\n  <view style=\"box-sizing: border-box; width: 66.6667%; padding: 0 4px;\">\n    <text class=\"demo-tile\" style=\"display: block; text-align: center;\">16 / 24</text>\n  </view>\n</NGrid>"
+  },
+    _updateComputed: function() {
+    // 没有计算属性需要更新
+  }
+  };
+
+// 创建页面
+Page(createPage(pageOptions));

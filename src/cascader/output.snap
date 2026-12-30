@@ -48,7 +48,7 @@ function classes(value, encoded) {
 
 module.exports = { classes: classes };
 </wxs>
-<view class="fmp-ui-cascader-root fmp-scope-SCOPE"><view bind:tap="openSheet" class="{{'fmp-ui-cascader' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-cascader--' + mergedSize)], [2, [['fmp-ui-cascader--open', show && !isDisabled], ['fmp-ui-cascader--disabled', isDisabled], ['fmp-ui-cascader--success', mergedStatus === 'success'], ['fmp-ui-cascader--warning', mergedStatus === 'warning'], ['fmp-ui-cascader--error', mergedStatus === 'error']]]]], true))}} fmp-scope-SCOPE"><text class="{{'fmp-ui-cascader__label' + ' ' + (!hasSelection ? 'fmp-ui-cascader__label--placeholder' : '')}} fmp-scope-SCOPE">{{hasSelection ? (checkStrategy === 'child' ? leafLabel : wxsH.join(selectedLabels, separatorText)) : placeholderText}}</text><view class="fmp-ui-cascader__suffix fmp-scope-SCOPE"><button wx:if="{{showClear}}" aria-label="清空级联选择" catch:tap="clearValue" class="fmp-ui-cascader__clear fmp-scope-SCOPE"><text class="fmp-ui-cascader__clear-icon fmp-scope-SCOPE">×</text></button><view wx:else class="{{'fmp-ui-cascader__arrow' + ' ' + (show ? 'fmp-ui-cascader__arrow--open' : '')}} fmp-scope-SCOPE"></view></view></view><page-container show="{{show}}" position="bottom" round="{{true}}" overlay="{{true}}" close-on-slide-down="{{true}}" custom-style="background: transparent;" bind:clickoverlay="closeSheet" bind:afterleave="onSheetLeave" class="fmp-scope-SCOPE"><view catch:tap="noop" class="fmp-ui-cascader-sheet fmp-scope-SCOPE"><view class="fmp-ui-cascader-sheet__header fmp-scope-SCOPE"><text class="fmp-ui-cascader-sheet__title fmp-scope-SCOPE">{{sheetTitle}}</text><button catch:tap="closeSheet" class="fmp-ui-cascader-sheet__close fmp-scope-SCOPE">关闭</button></view><view class="fmp-ui-cascader-sheet__tabs fmp-scope-SCOPE"><view wx:for="{{breadcrumbTabs}}" wx:for-item="tab" wx:for-index="__fmpIndex1651" wx:key="level" bind:tap="switchLevel" data-arg0="{{tab.level}}" data-fmp-args="v" class="{{'fmp-ui-cascader-sheet__tab' + ' ' + (tab.active ? 'fmp-ui-cascader-sheet__tab--active' : '')}} fmp-scope-SCOPE"><text class="fmp-scope-SCOPE">{{tab.label}}</text></view></view><scroll-view scroll-y="" class="fmp-ui-cascader-sheet__list fmp-scope-SCOPE"><view wx:if="{{currentOptions.length === 0}}" class="fmp-ui-cascader-sheet__empty fmp-scope-SCOPE"><text class="fmp-scope-SCOPE">暂无子级选项</text></view><view wx:for="{{currentOptions}}" wx:for-item="item" wx:for-index="__fmpIndex2147" wx:key="value" bind:tap="selectNode" data-arg0="{{item.value}}" data-fmp-args="v" class="{{'fmp-ui-cascader-sheet__option' + ' ' + (((item.selected ? 'fmp-ui-cascader-sheet__option--selected' : '') + ' ' + (item.disabled ? 'fmp-ui-cascader-sheet__option--disabled' : '')))}} fmp-scope-SCOPE"><text class="fmp-ui-cascader-sheet__option-label fmp-scope-SCOPE">{{item.label}}</text><text wx:if="{{item.hasChildren}}" class="fmp-ui-cascader-sheet__chevron fmp-scope-SCOPE">›</text><text wx:elif="{{item.selected}}" class="fmp-ui-cascader-sheet__check fmp-scope-SCOPE">✓</text></view></scroll-view></view></page-container></view>
+<view class="fmp-ui-cascader-root fmp-scope-SCOPE"><view bind:tap="openSheet" class="{{'fmp-ui-cascader' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-cascader--' + mergedSize)], [2, [['fmp-ui-cascader--open', show && !isDisabled], ['fmp-ui-cascader--disabled', isDisabled], ['fmp-ui-cascader--success', mergedStatus === 'success'], ['fmp-ui-cascader--warning', mergedStatus === 'warning'], ['fmp-ui-cascader--error', mergedStatus === 'error']]]]], true))}} fmp-scope-SCOPE"><text class="{{'fmp-ui-cascader__label' + ' ' + (!hasSelection ? 'fmp-ui-cascader__label--placeholder' : '')}} fmp-scope-SCOPE">{{hasSelection ? (checkStrategy === 'child' ? leafLabel : wxsH.join(selectedLabels, separatorText)) : placeholderText}}</text><view class="fmp-ui-cascader__suffix fmp-scope-SCOPE"><button wx:if="{{showClear}}" aria-label="清空级联选择" catch:tap="clearValue" class="fmp-ui-cascader__clear fmp-scope-SCOPE"><text class="fmp-ui-cascader__clear-icon fmp-scope-SCOPE">×</text></button><view wx:else class="{{'fmp-ui-cascader__arrow' + ' ' + (show ? 'fmp-ui-cascader__arrow--open' : '')}} fmp-scope-SCOPE"></view></view></view><page-container show="{{show}}" duration="{{240}}" position="bottom" round="{{true}}" overlay="{{true}}" close-on-slide-down="{{true}}" custom-style="background: transparent;" bind:clickoverlay="closeSheet" bind:afterleave="onSheetLeave" class="fmp-scope-SCOPE"><view catch:tap="noop" class="fmp-ui-cascader-sheet fmp-scope-SCOPE"><view class="fmp-ui-cascader-sheet__header fmp-scope-SCOPE"><text class="fmp-ui-cascader-sheet__title fmp-scope-SCOPE">{{sheetTitle}}</text><button catch:tap="closeSheet" class="fmp-ui-cascader-sheet__close fmp-scope-SCOPE">关闭</button></view><view class="fmp-ui-cascader-sheet__tabs fmp-scope-SCOPE"><view wx:for="{{breadcrumbTabs}}" wx:for-item="tab" wx:for-index="__fmpIndex1667" wx:key="level" bind:tap="switchLevel" data-arg0="{{tab.level}}" data-fmp-args="v" class="{{'fmp-ui-cascader-sheet__tab' + ' ' + (tab.active ? 'fmp-ui-cascader-sheet__tab--active' : '')}} fmp-scope-SCOPE"><text class="fmp-scope-SCOPE">{{tab.label}}</text></view></view><scroll-view scroll-y="" class="fmp-ui-cascader-sheet__list fmp-scope-SCOPE"><view wx:if="{{currentOptions.length === 0}}" class="fmp-ui-cascader-sheet__empty fmp-scope-SCOPE"><text class="fmp-scope-SCOPE">暂无子级选项</text></view><view wx:for="{{currentOptions}}" wx:for-item="item" wx:for-index="__fmpIndex2163" wx:key="value" bind:tap="selectNode" data-arg0="{{item.value}}" data-fmp-args="v" class="{{'fmp-ui-cascader-sheet__option' + ' ' + (((item.selected ? 'fmp-ui-cascader-sheet__option--selected' : '') + ' ' + (item.disabled ? 'fmp-ui-cascader-sheet__option--disabled' : '')))}} fmp-scope-SCOPE"><text class="fmp-ui-cascader-sheet__option-label fmp-scope-SCOPE">{{item.label}}</text><text wx:if="{{item.hasChildren}}" class="fmp-ui-cascader-sheet__chevron fmp-scope-SCOPE">›</text><text wx:elif="{{item.selected}}" class="fmp-ui-cascader-sheet__check fmp-scope-SCOPE">✓</text></view></scroll-view></view></page-container></view>
 
 --- WXSS ---
 :host { display: block; width: 100%; }
@@ -65,6 +65,10 @@ module.exports = { classes: classes };
   border: 1px solid var(--fmp-ui-border-color, rgb(224, 224, 230));
   border-radius: var(--fmp-ui-radius, 3px);
   background: var(--fmp-ui-surface, #fff);
+  transition:
+    border-color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    box-shadow 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    background-color 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-cascader--small.fmp-scope-SCOPE { min-height: 28px; padding: 0 10px; }
 .fmp-ui-cascader--large.fmp-scope-SCOPE { min-height: 40px; padding: 0 14px; }
@@ -83,6 +87,7 @@ module.exports = { classes: classes };
   text-overflow: ellipsis;
   font-size: 14px;
   color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+  transition: color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-cascader--small .fmp-ui-cascader__label.fmp-scope-SCOPE { font-size: 13px; }
 .fmp-ui-cascader--large .fmp-ui-cascader__label.fmp-scope-SCOPE { font-size: 15px; }
@@ -95,6 +100,7 @@ module.exports = { classes: classes };
   border-right: 1.5px solid rgb(118, 124, 130);
   border-bottom: 1.5px solid rgb(118, 124, 130);
   transform: rotate(45deg);
+  transition: transform 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-cascader__arrow--open.fmp-scope-SCOPE { transform: rotate(225deg); }
 .fmp-ui-cascader__clear.fmp-scope-SCOPE {
@@ -155,6 +161,9 @@ module.exports = { classes: classes };
   border-bottom: 2px solid transparent;
   font-size: 14px;
   color: rgb(118, 124, 130);
+  transition:
+    color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    border-color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-cascader-sheet__tab--active.fmp-scope-SCOPE {
   border-bottom-color: var(--fmp-ui-primary-color, #18a058);

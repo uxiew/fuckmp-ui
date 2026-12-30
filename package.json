@@ -36,7 +36,10 @@
     "src/**/composable.ts",
     "src/**/README.md",
     "src/**/demo.md",
+    "skills",
     "docs/authoring.md",
+    "docs/components.md",
+    "docs/naive-ui-parity-and-motion.md",
     "docs/roadmap.md",
     "README.md",
     "LICENSE"
@@ -54,17 +57,37 @@
     "./avatar/types": {
       "types": "./src/avatar/types.ts"
     },
+    "./back-top": "./src/back-top/Comp.vue",
+    "./back-top/types": {
+      "types": "./src/back-top/types.ts"
+    },
     "./badge": "./src/badge/Comp.vue",
     "./badge/types": {
       "types": "./src/badge/types.ts"
+    },
+    "./breadcrumb": "./src/breadcrumb/Comp.vue",
+    "./breadcrumb/types": {
+      "types": "./src/breadcrumb/types.ts"
+    },
+    "./breadcrumb-item": "./src/breadcrumb-item/Comp.vue",
+    "./breadcrumb-item/types": {
+      "types": "./src/breadcrumb-item/types.ts"
     },
     "./button": "./src/button/Comp.vue",
     "./button/types": {
       "types": "./src/button/types.ts"
     },
+    "./calendar": "./src/calendar/Comp.vue",
+    "./calendar/types": {
+      "types": "./src/calendar/types.ts"
+    },
     "./card": "./src/card/Comp.vue",
     "./card/types": {
       "types": "./src/card/types.ts"
+    },
+    "./carousel": "./src/carousel/Comp.vue",
+    "./carousel/types": {
+      "types": "./src/carousel/types.ts"
     },
     "./cascader": "./src/cascader/Comp.vue",
     "./cascader/types": {
@@ -86,9 +109,25 @@
     "./collapse-item/types": {
       "types": "./src/collapse-item/types.ts"
     },
+    "./config-provider": "./src/config-provider/Comp.vue",
+    "./config-provider/types": {
+      "types": "./src/config-provider/types.ts"
+    },
+    "./data-table": "./src/data-table/Comp.vue",
+    "./data-table/types": {
+      "types": "./src/data-table/types.ts"
+    },
     "./date-picker": "./src/date-picker/Comp.vue",
     "./date-picker/types": {
       "types": "./src/date-picker/types.ts"
+    },
+    "./descriptions": "./src/descriptions/Comp.vue",
+    "./descriptions/types": {
+      "types": "./src/descriptions/types.ts"
+    },
+    "./descriptions-item": "./src/descriptions-item/Comp.vue",
+    "./descriptions-item/types": {
+      "types": "./src/descriptions-item/types.ts"
     },
     "./divider": "./src/divider/Comp.vue",
     "./divider/types": {
@@ -97,6 +136,10 @@
     "./drawer": "./src/drawer/Comp.vue",
     "./drawer/types": {
       "types": "./src/drawer/types.ts"
+    },
+    "./ellipsis": "./src/ellipsis/Comp.vue",
+    "./ellipsis/types": {
+      "types": "./src/ellipsis/types.ts"
     },
     "./empty": "./src/empty/Comp.vue",
     "./empty/types": {
@@ -109,6 +152,18 @@
     "./form-item": "./src/form-item/Comp.vue",
     "./form-item/types": {
       "types": "./src/form-item/types.ts"
+    },
+    "./gi": "./src/gi/Comp.vue",
+    "./gi/types": {
+      "types": "./src/gi/types.ts"
+    },
+    "./grid": "./src/grid/Comp.vue",
+    "./grid/types": {
+      "types": "./src/grid/types.ts"
+    },
+    "./image": "./src/image/Comp.vue",
+    "./image/types": {
+      "types": "./src/image/types.ts"
     },
     "./input": "./src/input/Comp.vue",
     "./input/types": {
@@ -142,9 +197,17 @@
     "./nav-bar/types": {
       "types": "./src/nav-bar/types.ts"
     },
+    "./number-animation": "./src/number-animation/Comp.vue",
+    "./number-animation/types": {
+      "types": "./src/number-animation/types.ts"
+    },
     "./pagination": "./src/pagination/Comp.vue",
     "./pagination/types": {
       "types": "./src/pagination/types.ts"
+    },
+    "./popover": "./src/popover/Comp.vue",
+    "./popover/types": {
+      "types": "./src/popover/types.ts"
     },
     "./progress": "./src/progress/Comp.vue",
     "./progress/types": {
@@ -186,6 +249,10 @@
     "./spin/types": {
       "types": "./src/spin/types.ts"
     },
+    "./statistic": "./src/statistic/Comp.vue",
+    "./statistic/types": {
+      "types": "./src/statistic/types.ts"
+    },
     "./step": "./src/step/Comp.vue",
     "./step/types": {
       "types": "./src/step/types.ts"
@@ -210,9 +277,25 @@
     "./time-picker/types": {
       "types": "./src/time-picker/types.ts"
     },
+    "./timeline": "./src/timeline/Comp.vue",
+    "./timeline/types": {
+      "types": "./src/timeline/types.ts"
+    },
+    "./timeline-item": "./src/timeline-item/Comp.vue",
+    "./timeline-item/types": {
+      "types": "./src/timeline-item/types.ts"
+    },
+    "./tree": "./src/tree/Comp.vue",
+    "./tree/types": {
+      "types": "./src/tree/types.ts"
+    },
     "./upload": "./src/upload/Comp.vue",
     "./upload/types": {
       "types": "./src/upload/types.ts"
+    },
+    "./watermark": "./src/watermark/Comp.vue",
+    "./watermark/types": {
+      "types": "./src/watermark/types.ts"
     },
     "./package.json": "./package.json"
   },

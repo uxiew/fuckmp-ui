@@ -1,0 +1,257 @@
+--- WXML ---
+<wxs module="fmpBindings">
+function isArray(value) { return value && value.constructor === 'Array'; }
+function pairs(value) {
+  var text = JSON.stringify(value);
+  var out = [];
+  var depth = 0;
+  var start = -1;
+  var key = true;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (start !== -1) {
+      if (ch.charCodeAt(0) === 92) i++;
+      else if (ch === '"') {
+        if (depth === 1 && key) {
+          var name = JSON.parse(text.slice(start, i + 1));
+          out.push([name, value[name]]);
+          key = false;
+        }
+        start = -1;
+      }
+    } else if (ch === '"') start = i;
+    else if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') depth--;
+    else if (ch === ',' && depth === 1) key = true;
+  }
+  return out;
+}
+function classes(value, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (typeof value === 'string') return value.trim();
+  if (!value || typeof value !== 'object') return '';
+  var out = [];
+  var i;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (i = 0; i < value.length; i++) {
+      var entry = classes(value[i], kind === 1);
+      if (entry) out.push(entry);
+    }
+  } else {
+    var entries = kind === 2 ? value : pairs(value);
+    for (i = 0; i < entries.length; i++) if (entries[i] && entries[i][1]) out.push(entries[i][0]);
+  }
+  return out.join(' ').trim();
+}
+
+module.exports = { classes: classes };
+</wxs>
+<view class="{{'fmp-ui-descriptions' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-descriptions--' + (size || 'medium'))], [2, [['fmp-ui-descriptions--bordered', bordered]]]]], true))}} fmp-scope-SCOPE"><view wx:if="{{title}}" class="fmp-ui-descriptions__header fmp-scope-SCOPE"><text class="fmp-ui-descriptions__title fmp-scope-SCOPE">{{title}}</text><slot name="header"></slot></view><view class="fmp-ui-descriptions__body fmp-scope-SCOPE"><slot></slot></view></view>
+
+--- WXSS ---
+:host {
+  display: block;
+  width: 100%;
+}
+.fmp-ui-descriptions.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+}
+.fmp-ui-descriptions__header.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.fmp-ui-descriptions__title.fmp-scope-SCOPE {
+  color: var(--fmp-ui-text-color, rgb(31, 34, 37));
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.fmp-ui-descriptions__body.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  box-sizing: border-box;
+  width: 100%;
+}
+.fmp-ui-descriptions--bordered .fmp-ui-descriptions__body.fmp-scope-SCOPE {
+  overflow: hidden;
+  border-top: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
+  border-left: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
+  border-radius: var(--fmp-ui-radius, 6px);
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "apply-shared"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: {
+    fmpProvide_k_fmp_2d_ui_2d_descriptions: null
+  },
+    properties: {
+      title: {
+        type: String,
+        value: ""
+      },
+      column: {
+        type: Number,
+        value: 2
+      },
+      bordered: {
+        type: Boolean,
+        value: false
+      },
+      labelPlacement: {
+        type: String,
+        value: "top"
+      },
+      labelAlign: {
+        type: String,
+        value: "left"
+      },
+      size: {
+        type: String,
+        value: "medium"
+      },
+      separator: {
+        type: String,
+        value: ":"
+      }
+    },
+    methods: {
+      _fmpReadProvide: function(key) {
+  switch (key) {
+    case "k_fmp_2d_ui_2d_descriptions": return __fmpComposition.providedObject({ "column": __fmpComposition.providedRef(this, "_fmpProvide"), "bordered": __fmpComposition.providedRef(this, "_fmpProvide2"), "labelPlacement": __fmpComposition.providedRef(this, "_fmpProvide3"), "labelAlign": __fmpComposition.providedRef(this, "_fmpProvide4"), "size": __fmpComposition.providedRef(this, "_fmpProvide5"), "separator": __fmpComposition.providedRef(this, "_fmpProvide6") });
+  }
+  return undefined;
+},
+      _computed__fmpProvide: function() {
+    return this.properties['column'] ?? 2
+  },
+      _computed__fmpProvide2: function() {
+    return this.properties['bordered'] ?? false
+  },
+      _computed__fmpProvide3: function() {
+    return this.properties['labelPlacement'] ?? 'top'
+  },
+      _computed__fmpProvide4: function() {
+    return this.properties['labelAlign'] ?? 'left'
+  },
+      _computed__fmpProvide5: function() {
+    return this.properties['size'] ?? 'medium'
+  },
+      _computed__fmpProvide6: function() {
+    return this.properties['separator'] ?? ':'
+  },
+      _updateComputed: function(changes) {
+    const table = [["_fmpProvide",["column"]],["_fmpProvide2",["bordered"]],["_fmpProvide3",["labelPlacement"]],["_fmpProvide4",["labelAlign"]],["_fmpProvide5",["size"]],["_fmpProvide6",["separator"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  }
+    },
+    observers: {
+      column: function() {
+    if (this.__computedReady) this._updateComputed(["column"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      bordered: function() {
+    if (this.__computedReady) this._updateComputed(["bordered"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      labelPlacement: function() {
+    if (this.__computedReady) this._updateComputed(["labelPlacement"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      labelAlign: function() {
+    if (this.__computedReady) this._updateComputed(["labelAlign"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      size: function() {
+    if (this.__computedReady) this._updateComputed(["size"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      separator: function() {
+    if (this.__computedReady) this._updateComputed(["separator"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    lifetimes: {
+      attached: function() {
+    __fmpComposition.registerProviderTokens(this, ["fmpProvide_k_fmp_2d_ui_2d_descriptions"]);
+  },
+      detached: function() {
+    __fmpComposition.unregisterProvides(this, ["fmpProvide_k_fmp_2d_ui_2d_descriptions"]);
+  }
+    },
+    options: {
+      multipleSlots: true
+    },
+    _reactiveVariables: [{
+        name: "_fmpProvide",
+        type: "computed",
+        initialValue: function() { return this.properties['column'] ?? 2 }
+      }, {
+        name: "_fmpProvide2",
+        type: "computed",
+        initialValue: function() { return this.properties['bordered'] ?? false }
+      }, {
+        name: "_fmpProvide3",
+        type: "computed",
+        initialValue: function() { return this.properties['labelPlacement'] ?? 'top' }
+      }, {
+        name: "_fmpProvide4",
+        type: "computed",
+        initialValue: function() { return this.properties['labelAlign'] ?? 'left' }
+      }, {
+        name: "_fmpProvide5",
+        type: "computed",
+        initialValue: function() { return this.properties['size'] ?? 'medium' }
+      }, {
+        name: "_fmpProvide6",
+        type: "computed",
+        initialValue: function() { return this.properties['separator'] ?? ':' }
+      }],
+    _fmpProvideKeys: ["k_fmp_2d_ui_2d_descriptions"]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

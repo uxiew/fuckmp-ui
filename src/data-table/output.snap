@@ -1,0 +1,477 @@
+--- WXML ---
+<wxs module="fmpBindings">
+function isArray(value) { return value && value.constructor === 'Array'; }
+function pairs(value) {
+  var text = JSON.stringify(value);
+  var out = [];
+  var depth = 0;
+  var start = -1;
+  var key = true;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (start !== -1) {
+      if (ch.charCodeAt(0) === 92) i++;
+      else if (ch === '"') {
+        if (depth === 1 && key) {
+          var name = JSON.parse(text.slice(start, i + 1));
+          out.push([name, value[name]]);
+          key = false;
+        }
+        start = -1;
+      }
+    } else if (ch === '"') start = i;
+    else if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') depth--;
+    else if (ch === ',' && depth === 1) key = true;
+  }
+  return out;
+}
+function classes(value, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (typeof value === 'string') return value.trim();
+  if (!value || typeof value !== 'object') return '';
+  var out = [];
+  var i;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (i = 0; i < value.length; i++) {
+      var entry = classes(value[i], kind === 1);
+      if (entry) out.push(entry);
+    }
+  } else {
+    var entries = kind === 2 ? value : pairs(value);
+    for (i = 0; i < entries.length; i++) if (entries[i] && entries[i][1]) out.push(entries[i][0]);
+  }
+  return out.join(' ').trim();
+}
+var unitless = ' animation-iteration-count aspect-ratio border-image-outset border-image-slice border-image-width box-flex box-flex-group box-ordinal-group column-count columns fill-opacity flex flex-grow flex-negative flex-order flex-positive flex-shrink flood-opacity font-weight grid-area grid-column grid-column-end grid-column-span grid-column-start grid-row grid-row-end grid-row-span grid-row-start line-clamp line-height opacity order orphans scale stop-opacity stroke-dasharray stroke-dashoffset stroke-miterlimit stroke-opacity stroke-width tab-size widows z-index zoom ';
+function declaration(name, value) {
+  if (isArray(value)) {
+    var out = '';
+    for (var i = 0; i < value.length; i++) out += declaration(name, value[i]);
+    return out;
+  }
+  if (typeof value !== 'string' && typeof value !== 'number') return '';
+  if (typeof value === 'number' && value !== 0 && name.slice(0, 2) !== '--') {
+    var property = name.replace(getRegExp('^-(webkit|moz|ms|o)-'), '');
+    if (unitless.indexOf(' ' + property + ' ') === -1) value += 'px';
+  }
+  return name + ': ' + value + ';';
+}
+function mergeStyles(value, names, values, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (!value) return;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (var i = 0; i < value.length; i++) mergeStyles(value[i], names, values, kind === 1);
+    return;
+  }
+  var entries = [];
+  if (typeof value === 'string') {
+    var list = value.split(getRegExp(';(?![^(]*[)])'));
+    for (var j = 0; j < list.length; j++) {
+      var colon = list[j].indexOf(':');
+      if (colon !== -1) entries.push([list[j].slice(0, colon).trim(), list[j].slice(colon + 1).trim()]);
+    }
+  } else if (typeof value === 'object') entries = kind === 2 ? value : pairs(value);
+  for (var k = 0; k < entries.length; k++) {
+    if (!entries[k]) continue;
+    var name = entries[k][0];
+    if (name.slice(0, 2) !== '--') {
+      var css = '';
+      for (var c = 0; c < name.length; c++) {
+        var ch = name.charAt(c);
+        css += ch.toLowerCase() === ch ? ch : '-' + ch.toLowerCase();
+      }
+      name = css.slice(0, 3) === 'ms-' ? '-' + css : css;
+    }
+    var index = names.indexOf(name);
+    if (index === -1) {
+      index = names.length;
+      names.push(name);
+    }
+    values[index] = entries[k][1];
+  }
+}
+function styles(value, encoded) {
+  if (encoded && value[0] === 0 && typeof value[1] === 'string') return value[1];
+  if (typeof value === 'string') return value;
+  var names = [], values = [], out = '';
+  mergeStyles(value, names, values, encoded);
+  for (var i = 0; i < names.length; i++) out += declaration(names[i], values[i]);
+  return out;
+}
+module.exports = { classes: classes, styles: styles };
+</wxs>
+<view class="{{'fmp-ui-data-table' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-data-table--' + (size || 'medium'))], [2, [['fmp-ui-data-table--bordered', bordered], ['fmp-ui-data-table--single-line', singleLine]]]]], true))}} fmp-scope-SCOPE"><scroll-view scroll-x="" enable-flex="" class="fmp-ui-data-table__scroll fmp-scope-SCOPE"><view class="fmp-ui-data-table__inner fmp-scope-SCOPE"><view class="fmp-ui-data-table__head fmp-scope-SCOPE"><view wx:for="{{normalizedColumns}}" wx:for-item="col" wx:for-index="__fmpIndex444" wx:key="key" class="{{'fmp-ui-data-table__th' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-data-table__cell--' + col.align)], [2, [['fmp-ui-data-table__cell--last', col.isLast]]]]], true))}} fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (col.cellStyle)], true)}}"><text class="fmp-ui-data-table__th-text fmp-scope-SCOPE">{{col.title}}</text></view></view><scroll-view wx:if="{{maxHeight && normalizedRows.length > 0}}" scroll-y="" class="fmp-ui-data-table__body-scroll fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (bodyMaxHeightStyle)], true)}}"><view wx:for="{{normalizedRows}}" wx:for-item="row" wx:for-index="rIdx" wx:key="id" hover-class="fmp-ui-data-table__tr--pressed" hover-stay-time="{{100}}" bind:tap="onRowTap" data-arg0="{{rIdx}}" data-fmp-args="v" class="{{'fmp-ui-data-table__tr' + ' ' + (((striped && rIdx % 2 === 1 ? 'fmp-ui-data-table__tr--striped' : '') + ' ' + (row.isLast ? 'fmp-ui-data-table__tr--last' : '')))}} fmp-scope-SCOPE"><view wx:for="{{row.cells}}" wx:for-item="cell" wx:for-index="__fmpIndex1535" wx:key="colKey" class="{{'fmp-ui-data-table__td' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-data-table__cell--' + cell.align)], [2, [['fmp-ui-data-table__cell--last', cell.isLast]]]]], true))}} fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (cell.cellStyle)], true)}}"><text max-lines="{{cell.ellipsis ? 1 : 99}}" class="{{'fmp-ui-data-table__td-text' + ' ' + (cell.ellipsis ? 'fmp-ui-data-table__td-text--ellipsis' : '')}} fmp-scope-SCOPE">{{cell.text}}</text></view></view></scroll-view><view wx:elif="{{normalizedRows.length > 0}}" class="fmp-ui-data-table__body fmp-scope-SCOPE"><view wx:for="{{normalizedRows}}" wx:for-item="row" wx:for-index="rIdx" wx:key="id" hover-class="fmp-ui-data-table__tr--pressed" hover-stay-time="{{100}}" bind:tap="onRowTap" data-arg0="{{rIdx}}" data-fmp-args="v" class="{{'fmp-ui-data-table__tr' + ' ' + (((striped && rIdx % 2 === 1 ? 'fmp-ui-data-table__tr--striped' : '') + ' ' + (row.isLast ? 'fmp-ui-data-table__tr--last' : '')))}} fmp-scope-SCOPE"><view wx:for="{{row.cells}}" wx:for-item="cell" wx:for-index="__fmpIndex2723" wx:key="colKey" class="{{'fmp-ui-data-table__td' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-data-table__cell--' + cell.align)], [2, [['fmp-ui-data-table__cell--last', cell.isLast]]]]], true))}} fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (cell.cellStyle)], true)}}"><text max-lines="{{cell.ellipsis ? 1 : 99}}" class="{{'fmp-ui-data-table__td-text' + ' ' + (cell.ellipsis ? 'fmp-ui-data-table__td-text--ellipsis' : '')}} fmp-scope-SCOPE">{{cell.text}}</text></view></view></view><view wx:else class="fmp-ui-data-table__empty fmp-scope-SCOPE"><text class="fmp-ui-data-table__empty-text fmp-scope-SCOPE">{{emptyText}}</text><slot name="empty"></slot></view></view></scroll-view><slot></slot><view wx:if="{{loading}}" class="fmp-ui-data-table__loading fmp-scope-SCOPE"><view class="fmp-ui-data-table__spinner fmp-scope-SCOPE"><view class="fmp-ui-data-table__spinner-ring fmp-scope-SCOPE"></view></view></view></view>
+
+--- WXSS ---
+:host {
+  display: block;
+  width: 100%;
+}
+.fmp-ui-data-table.fmp-scope-SCOPE {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--fmp-ui-radius, 6px);
+  background: var(--fmp-ui-surface, #ffffff);
+}
+.fmp-ui-data-table--bordered.fmp-scope-SCOPE {
+  border: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
+}
+.fmp-ui-data-table__scroll.fmp-scope-SCOPE {
+  width: 100%;
+}
+.fmp-ui-data-table__inner.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: column;
+  min-width: 100%;
+}
+.fmp-ui-data-table__head.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  border-bottom: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
+  background: var(--fmp-ui-surface-embedded, rgb(250, 250, 252));
+}
+.fmp-ui-data-table__body.fmp-scope-SCOPE, .fmp-ui-data-table__body-scroll.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+.fmp-ui-data-table__tr.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  border-bottom: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
+  background: var(--fmp-ui-surface, #ffffff);
+  transition: background-color 0.18s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-data-table--bordered .fmp-ui-data-table__tr--last.fmp-scope-SCOPE {
+  border-bottom: 0;
+}
+.fmp-ui-data-table__tr--striped.fmp-scope-SCOPE {
+  background: rgb(250, 250, 252);
+}
+.fmp-ui-data-table__tr--pressed.fmp-scope-SCOPE {
+  background: rgba(24, 160, 88, 0.08);
+}
+.fmp-ui-data-table__th.fmp-scope-SCOPE, .fmp-ui-data-table__td.fmp-scope-SCOPE {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 10px 12px;
+}
+.fmp-ui-data-table--small .fmp-ui-data-table__th.fmp-scope-SCOPE, .fmp-ui-data-table--small .fmp-ui-data-table__td.fmp-scope-SCOPE {
+  padding: 7px 10px;
+}
+.fmp-ui-data-table--large .fmp-ui-data-table__th.fmp-scope-SCOPE, .fmp-ui-data-table--large .fmp-ui-data-table__td.fmp-scope-SCOPE {
+  padding: 13px 16px;
+}
+.fmp-ui-data-table:not(.fmp-ui-data-table--single-line) .fmp-ui-data-table__th.fmp-scope-SCOPE:not(.fmp-ui-data-table__cell--last), .fmp-ui-data-table:not(.fmp-ui-data-table--single-line) .fmp-ui-data-table__td.fmp-scope-SCOPE:not(.fmp-ui-data-table__cell--last) {
+  border-right: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
+}
+.fmp-ui-data-table__cell--center.fmp-scope-SCOPE {
+  justify-content: center;
+}
+.fmp-ui-data-table__cell--right.fmp-scope-SCOPE {
+  justify-content: flex-end;
+}
+.fmp-ui-data-table__th-text.fmp-scope-SCOPE {
+  color: var(--fmp-ui-text-color, rgb(31, 34, 37));
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.fmp-ui-data-table__td-text.fmp-scope-SCOPE {
+  color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+  font-size: 13px;
+  line-height: 1.45;
+  word-break: break-all;
+}
+.fmp-ui-data-table__td-text--ellipsis.fmp-scope-SCOPE {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fmp-ui-data-table__empty.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 16px;
+}
+.fmp-ui-data-table__empty-text.fmp-scope-SCOPE {
+  color: var(--fmp-ui-text-muted, rgb(142, 148, 156));
+  font-size: 13px;
+}
+.fmp-ui-data-table__loading.fmp-scope-SCOPE {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.64);
+}
+.fmp-ui-data-table__spinner.fmp-scope-SCOPE {
+  width: 22px;
+  height: 11px;
+  overflow: hidden;
+  transform-origin: 50% 100%;
+  animation: fmpTableSpin 0.85s linear infinite both;
+}
+.fmp-ui-data-table__spinner-ring.fmp-scope-SCOPE {
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--fmp-ui-primary-color, #18a058);
+  border-radius: 50%;
+}
+@keyframes fmpTableSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "apply-shared"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: function() {
+            return {};
+          },
+    properties: {
+      columns: {
+        type: Array,
+        value: []
+      },
+      data: {
+        type: Array,
+        value: []
+      },
+      rowKey: {
+        type: String,
+        value: "key"
+      },
+      bordered: {
+        type: Boolean,
+        value: true
+      },
+      striped: {
+        type: Boolean,
+        value: false
+      },
+      singleLine: {
+        type: Boolean,
+        value: true
+      },
+      size: {
+        type: String,
+        value: "medium"
+      },
+      loading: {
+        type: Boolean,
+        value: false
+      },
+      emptyText: {
+        type: String,
+        value: "暂无数据"
+      },
+      maxHeight: {
+        type: String,
+        value: ""
+      }
+    },
+    methods: {
+      onRowTap: function(event) {
+    const dataset = event && event.currentTarget && event.currentTarget.dataset;
+    const types = dataset && dataset.fmpArgs;
+    const handler = (function(rowIndex) {
+  const row = (this.properties.data || [])[rowIndex];
+  if (!row) return;
+  this.triggerEvent('rowClick', {
+    row,
+    rowIndex
+  });
+});
+    if (typeof types !== 'string' || !types.length) {
+      
+      return handler.apply(this, arguments);
+    }
+    const args = Array.from(types, (type, index) => {
+      const value = dataset['arg' + index];
+      if (type === 'n') return Number(value);
+      if (type === 'b') return value === true || value === 'true';
+      if (type === 'l') return null;
+      if (type === 'u') return undefined;
+      return value;
+    });
+    return handler.apply(this, args);
+  },
+      _emitRowClick: function(detail) { this.triggerEvent('rowClick', detail) },
+      _computed_normalizedColumns: function() {
+    const cols = this.properties.columns || [];
+  return cols.map((col, idx) => {
+    const w = col.width;
+    const cellStyle = w === undefined || w === '' ? 'flex: 1 0 100px; min-width: 100px;' : typeof w === 'number' ? `flex: 0 0 ${w}px; width: ${w}px;` : `flex: 0 0 ${w}; width: ${w};`;
+    return {
+      key: col.key,
+      title: col.title,
+      align: col.align || 'left',
+      ellipsis: !!col.ellipsis,
+      cellStyle,
+      isLast: idx === cols.length - 1
+    };
+  });
+  },
+      _computed_normalizedRows: function() {
+    const rows = this.properties.data || [];
+  const cols = this.normalizedColumns.value;
+  const keyField = this.properties.rowKey || 'key';
+  return rows.map((record, rIdx) => {
+    const rawKey = record?.[keyField];
+    const id = rawKey !== undefined && rawKey !== null ? `${rawKey}` : `row-${rIdx}`;
+    return {
+      id,
+      isLast: rIdx === rows.length - 1,
+      cells: cols.map(col => {
+        const val = record?.[col.key];
+        return {
+          colKey: col.key,
+          text: val === undefined || val === null ? '' : `${val}`,
+          align: col.align,
+          ellipsis: col.ellipsis,
+          cellStyle: col.cellStyle,
+          isLast: col.isLast
+        };
+      })
+    };
+  });
+  },
+      _computed_bodyMaxHeightStyle: function() {
+    return this.properties.maxHeight ? `max-height: ${this.properties.maxHeight};` : ''
+  },
+      _updateComputed: function(changes) {
+    const table = [["normalizedColumns",["columns"]],["normalizedRows",["data","rowKey","columns"]],["bodyMaxHeightStyle",["maxHeight"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  }
+    },
+    observers: {
+      columns: function() {
+    if (this.__computedReady) this._updateComputed(["columns"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      data: function() {
+    if (this.__computedReady) this._updateComputed(["data"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      rowKey: function() {
+    if (this.__computedReady) this._updateComputed(["rowKey"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      maxHeight: function() {
+    if (this.__computedReady) this._updateComputed(["maxHeight"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    options: {
+      multipleSlots: true
+    },
+    _reactiveVariables: [{
+        name: "normalizedColumns",
+        type: "computed",
+        initialValue: function() {
+  const cols = this.properties.columns || [];
+  return cols.map((col, idx) => {
+    const w = col.width;
+    const cellStyle = w === undefined || w === '' ? 'flex: 1 0 100px; min-width: 100px;' : typeof w === 'number' ? `flex: 0 0 ${w}px; width: ${w}px;` : `flex: 0 0 ${w}; width: ${w};`;
+    return {
+      key: col.key,
+      title: col.title,
+      align: col.align || 'left',
+      ellipsis: !!col.ellipsis,
+      cellStyle,
+      isLast: idx === cols.length - 1
+    };
+  });
+}
+      }, {
+        name: "normalizedRows",
+        type: "computed",
+        initialValue: function() {
+  const rows = this.properties.data || [];
+  const cols = this.normalizedColumns.value;
+  const keyField = this.properties.rowKey || 'key';
+  return rows.map((record, rIdx) => {
+    const rawKey = record?.[keyField];
+    const id = rawKey !== undefined && rawKey !== null ? `${rawKey}` : `row-${rIdx}`;
+    return {
+      id,
+      isLast: rIdx === rows.length - 1,
+      cells: cols.map(col => {
+        const val = record?.[col.key];
+        return {
+          colKey: col.key,
+          text: val === undefined || val === null ? '' : `${val}`,
+          align: col.align,
+          ellipsis: col.ellipsis,
+          cellStyle: col.cellStyle,
+          isLast: col.isLast
+        };
+      })
+    };
+  });
+}
+      }, {
+        name: "bodyMaxHeightStyle",
+        type: "computed",
+        initialValue: function() { return this.properties.maxHeight ? `max-height: ${this.properties.maxHeight};` : '' }
+      }]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

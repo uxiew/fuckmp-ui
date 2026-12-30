@@ -1,0 +1,583 @@
+--- WXML ---
+<view class="fmp-ui-calendar fmp-scope-SCOPE"><view class="fmp-ui-calendar__header fmp-scope-SCOPE"><text class="fmp-ui-calendar__title fmp-scope-SCOPE">{{panelTitle}}</text><view class="fmp-ui-calendar__nav fmp-scope-SCOPE"><slot name="header"></slot><view hover-class="fmp-ui-calendar__btn--pressed" hover-stay-time="{{100}}" bind:tap="shiftMonth" data-arg0="-1" data-fmp-args="n" class="fmp-ui-calendar__btn fmp-scope-SCOPE"><text class="fmp-ui-calendar__btn-text fmp-scope-SCOPE">‹</text></view><view wx:if="{{showTodayButton}}" hover-class="fmp-ui-calendar__btn--pressed" hover-stay-time="{{100}}" bind:tap="jumpToToday" class="fmp-ui-calendar__btn fmp-ui-calendar__btn--today fmp-scope-SCOPE"><text class="fmp-ui-calendar__btn-today-text fmp-scope-SCOPE">{{todayText}}</text></view><view hover-class="fmp-ui-calendar__btn--pressed" hover-stay-time="{{100}}" bind:tap="shiftMonth" data-arg0="1" data-fmp-args="n" class="fmp-ui-calendar__btn fmp-scope-SCOPE"><text class="fmp-ui-calendar__btn-text fmp-scope-SCOPE">›</text></view></view></view><view class="fmp-ui-calendar__weekdays fmp-scope-SCOPE"><view wx:for="{{weekdayLabels}}" wx:for-item="wd" wx:for-index="__fmpIndex1161" wx:key="*this" class="fmp-ui-calendar__weekday fmp-scope-SCOPE"><text class="fmp-ui-calendar__weekday-text fmp-scope-SCOPE">{{wd}}</text></view></view><view class="fmp-ui-calendar__grid fmp-scope-SCOPE"><view wx:for="{{calendarCells}}" wx:for-item="cell" wx:for-index="__fmpIndex1389" wx:key="date" hover-class="{{cell.disabled || readonly ? 'none' : 'fmp-ui-calendar__cell--pressed'}}" hover-stay-time="{{100}}" bind:tap="selectDate" data-arg0="{{cell.date}}" data-arg1="{{cell.disabled}}" data-arg2="{{cell.year}}" data-arg3="{{cell.month}}" data-fmp-args="vvvv" class="{{'fmp-ui-calendar__cell' + ' ' + (((!cell.inCurrentMonth ? 'fmp-ui-calendar__cell--outside' : '') + ' ' + (cell.isToday ? 'fmp-ui-calendar__cell--today' : '') + ' ' + (cell.isSelected ? 'fmp-ui-calendar__cell--selected' : '') + ' ' + (cell.disabled ? 'fmp-ui-calendar__cell--disabled' : '')))}} fmp-scope-SCOPE"><view class="fmp-ui-calendar__day-pill fmp-scope-SCOPE"><text class="fmp-ui-calendar__day-num fmp-scope-SCOPE">{{cell.day}}</text></view><view wx:if="{{cell.isToday}}" class="fmp-ui-calendar__today-dot fmp-scope-SCOPE"></view></view></view><slot></slot></view>
+
+--- WXSS ---
+:host {
+  display: block;
+  width: 100%;
+}
+.fmp-ui-calendar.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
+  border-radius: var(--fmp-ui-radius, 8px);
+  background: var(--fmp-ui-surface, #ffffff);
+}
+.fmp-ui-calendar__header.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.fmp-ui-calendar__title.fmp-scope-SCOPE {
+  color: var(--fmp-ui-text-color, rgb(31, 34, 37));
+  font-size: 16px;
+  font-weight: 600;
+}
+.fmp-ui-calendar__nav.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+.fmp-ui-calendar__btn.fmp-scope-SCOPE {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--fmp-ui-border-color, rgb(224, 224, 230));
+  border-radius: 4px;
+  background: var(--fmp-ui-surface, #ffffff);
+  color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+  transition:
+    border-color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-calendar__btn--pressed.fmp-scope-SCOPE {
+  border-color: var(--fmp-ui-primary-color, #18a058);
+  color: var(--fmp-ui-primary-color, #18a058);
+}
+.fmp-ui-calendar__btn-text.fmp-scope-SCOPE {
+  font-size: 16px;
+  line-height: 1;
+}
+.fmp-ui-calendar__btn-today-text.fmp-scope-SCOPE {
+  font-size: 12px;
+  line-height: 1;
+}
+.fmp-ui-calendar__weekdays.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--fmp-ui-border-color, rgb(239, 239, 245));
+}
+.fmp-ui-calendar__weekday.fmp-scope-SCOPE {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14.2857%;
+  height: 28px;
+}
+.fmp-ui-calendar__weekday-text.fmp-scope-SCOPE {
+  color: var(--fmp-ui-text-muted, rgb(142, 148, 156));
+  font-size: 12px;
+}
+.fmp-ui-calendar__grid.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  padding-top: 6px;
+}
+.fmp-ui-calendar__cell.fmp-scope-SCOPE {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 14.2857%;
+  height: 42px;
+  border-radius: 6px;
+  transition: background-color 0.18s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-calendar__cell--pressed.fmp-scope-SCOPE {
+  background: rgb(243, 243, 245);
+}
+.fmp-ui-calendar__day-pill.fmp-scope-SCOPE {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 15px;
+  transition:
+    background-color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-calendar__day-num.fmp-scope-SCOPE {
+  color: var(--fmp-ui-text-color, rgb(31, 34, 37));
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.fmp-ui-calendar__cell--outside .fmp-ui-calendar__day-num.fmp-scope-SCOPE {
+  color: rgb(194, 198, 206);
+}
+.fmp-ui-calendar__cell--today .fmp-ui-calendar__day-num.fmp-scope-SCOPE {
+  color: var(--fmp-ui-primary-color, #18a058);
+  font-weight: 600;
+}
+.fmp-ui-calendar__cell--selected .fmp-ui-calendar__day-pill.fmp-scope-SCOPE {
+  background: var(--fmp-ui-primary-color, #18a058);
+}
+.fmp-ui-calendar__cell--selected .fmp-ui-calendar__day-num.fmp-scope-SCOPE {
+  color: #ffffff;
+  font-weight: 600;
+}
+.fmp-ui-calendar__cell--disabled.fmp-scope-SCOPE {
+  opacity: 0.35;
+}
+.fmp-ui-calendar__today-dot.fmp-scope-SCOPE {
+  position: absolute;
+  bottom: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--fmp-ui-primary-color, #18a058);
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "apply-shared"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: {
+    viewYear: 2026,
+    viewMonth: 12,
+    todayYmd: ""
+  },
+    properties: {
+      minDate: {
+        type: String,
+        value: ""
+      },
+      maxDate: {
+        type: String,
+        value: ""
+      },
+      readonly: {
+        type: Boolean,
+        value: false
+      },
+      showTodayButton: {
+        type: Boolean,
+        value: true
+      },
+      firstDayOfWeek: {
+        type: Number,
+        value: 1
+      },
+      todayText: {
+        type: String,
+        value: "今天"
+      },
+      value: {
+        type: null,
+        value: ""
+      }
+    },
+    methods: {
+      getLocalToday: function() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth() + 1;
+  const day = now.getDate();
+  const mStr = month < 10 ? `0${month}` : `${month}`;
+  const dStr = day < 10 ? `0${day}` : `${day}`;
+  return {
+    year,
+    month,
+    day,
+    ymd: `${year}-${mStr}-${dStr}`
+  };
+},
+      parseYmd: function(raw) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((raw || '').trim());
+  if (!m) return null;
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  const day = Number(m[3]);
+  if (month < 1 || month > 12 || day < 1) return null;
+  const isLeap = year % 4 === 0 && year % 100 !== 0 || year % 400 === 0;
+  const maxDay = month === 2 ? isLeap ? 29 : 28 : month === 4 || month === 6 || month === 9 || month === 11 ? 30 : 31;
+  if (day > maxDay) return null;
+  return {
+    year,
+    month,
+    day
+  };
+},
+      shiftMonth: function(event) {
+    const dataset = event && event.currentTarget && event.currentTarget.dataset;
+    const types = dataset && dataset.fmpArgs;
+    const handler = (function(delta) {
+  let nextM = this.viewMonth.value + delta;
+  let nextY = this.viewYear.value;
+  while (nextM < 1) {
+    nextM += 12;
+    nextY -= 1;
+  }
+  while (nextM > 12) {
+    nextM -= 12;
+    nextY += 1;
+  }
+  this.viewYear.value = nextY;
+  this.viewMonth.value = nextM;
+  this.triggerEvent('panelChange', {
+    year: nextY,
+    month: nextM
+  });
+});
+    if (typeof types !== 'string' || !types.length) {
+      
+      return handler.apply(this, arguments);
+    }
+    const args = Array.from(types, (type, index) => {
+      const value = dataset['arg' + index];
+      if (type === 'n') return Number(value);
+      if (type === 'b') return value === true || value === 'true';
+      if (type === 'l') return null;
+      if (type === 'u') return undefined;
+      return value;
+    });
+    return handler.apply(this, args);
+  },
+      jumpToToday: function() {
+  const today = this.getLocalToday();
+  this.todayYmd.value = today.ymd;
+  const changedPanel = this.viewYear.value !== today.year || this.viewMonth.value !== today.month;
+  this.viewYear.value = today.year;
+  this.viewMonth.value = today.month;
+  if (changedPanel) {
+    this.triggerEvent('panelChange', {
+      year: today.year,
+      month: today.month
+    });
+  }
+  if (!this.properties.readonly) {
+    const beforeMin = Boolean(this.properties.minDate && today.ymd < this.properties.minDate);
+    const afterMax = Boolean(this.properties.maxDate && today.ymd > this.properties.maxDate);
+    if (!beforeMin && !afterMax && this.data.value !== today.ymd) {
+      {
+        const _modelValue = today.ymd;
+        this.setData({
+          'value': _modelValue
+        });
+        this._updateComputed();
+        this.triggerEvent('update:value', _modelValue);
+      }
+      this.triggerEvent('change', today.ymd);
+    }
+  }
+},
+      selectDate: function(event) {
+    const dataset = event && event.currentTarget && event.currentTarget.dataset;
+    const types = dataset && dataset.fmpArgs;
+    const handler = (function(dateStr, isDisabled, cellYear, cellMonth) {
+  if (this.properties.readonly || isDisabled) return;
+  if (cellYear !== this.viewYear.value || cellMonth !== this.viewMonth.value) {
+    this.viewYear.value = cellYear;
+    this.viewMonth.value = cellMonth;
+    this.triggerEvent('panelChange', {
+      year: cellYear,
+      month: cellMonth
+    });
+  }
+  if (this.data.value !== dateStr) {
+    {
+      const _modelValue2 = dateStr;
+      this.setData({
+        'value': _modelValue2
+      });
+      this._updateComputed();
+      this.triggerEvent('update:value', _modelValue2);
+    }
+    this.triggerEvent('change', dateStr);
+  }
+});
+    if (typeof types !== 'string' || !types.length) {
+      
+      return handler.apply(this, arguments);
+    }
+    const args = Array.from(types, (type, index) => {
+      const value = dataset['arg' + index];
+      if (type === 'n') return Number(value);
+      if (type === 'b') return value === true || value === 'true';
+      if (type === 'l') return null;
+      if (type === 'u') return undefined;
+      return value;
+    });
+    return handler.apply(this, args);
+  },
+      _emitChange: function(detail) { this.triggerEvent('change', detail) },
+      _emitPanelChange: function(detail) { this.triggerEvent('panelChange', detail) },
+      _emitUpdateValue: function(detail) { this.triggerEvent('update:value', detail) },
+      _computed_panelTitle: function() {
+    const m = this.data.viewMonth;
+  const mText = m < 10 ? `0${m}` : `${m}`;
+  return `${this.data.viewYear} 年 ${mText} 月`;
+  },
+      _computed_weekdayLabels: function() {
+    return this.properties.firstDayOfWeek === 0 ? ['日', '一', '二', '三', '四', '五', '六'] : ['一', '二', '三', '四', '五', '六', '日']
+  },
+      _computed_calendarCells: function() {
+    const year = this.data.viewYear;
+  const month = this.data.viewMonth;
+  const currentToday = this.data.todayYmd;
+  const selectedVal = this.data.value;
+  const minVal = this.properties.minDate || '';
+  const maxVal = this.properties.maxDate || '';
+  const monthOffsets = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4];
+  const adjY = month < 3 ? year - 1 : year;
+  const firstDow = (adjY + Math.floor(adjY / 4) - Math.floor(adjY / 100) + Math.floor(adjY / 400) + monthOffsets[month - 1] + 1) % 7;
+  const startOffset = this.properties.firstDayOfWeek === 0 ? firstDow : (firstDow + 6) % 7;
+  const prevYear = month === 1 ? year - 1 : year;
+  const prevMonth = month === 1 ? 12 : month - 1;
+  const nextYear = month === 12 ? year + 1 : year;
+  const nextMonth = month === 12 ? 1 : month + 1;
+  const prevLeap = prevYear % 4 === 0 && prevYear % 100 !== 0 || prevYear % 400 === 0;
+  const prevTotal = prevMonth === 2 ? prevLeap ? 29 : 28 : prevMonth === 4 || prevMonth === 6 || prevMonth === 9 || prevMonth === 11 ? 30 : 31;
+  const curLeap = year % 4 === 0 && year % 100 !== 0 || year % 400 === 0;
+  const curTotal = month === 2 ? curLeap ? 29 : 28 : month === 4 || month === 6 || month === 9 || month === 11 ? 30 : 31;
+  const cells = [];
+  for (let i = 0; i < 42; i++) {
+    let cYear = year;
+    let cMonth = month;
+    let cDay = 1;
+    let inCurrent = true;
+    if (i < startOffset) {
+      cYear = prevYear;
+      cMonth = prevMonth;
+      cDay = prevTotal - startOffset + i + 1;
+      inCurrent = false;
+    } else if (i >= startOffset + curTotal) {
+      cYear = nextYear;
+      cMonth = nextMonth;
+      cDay = i - startOffset - curTotal + 1;
+      inCurrent = false;
+    } else {
+      cDay = i - startOffset + 1;
+    }
+    const mText = cMonth < 10 ? `0${cMonth}` : `${cMonth}`;
+    const dText = cDay < 10 ? `0${cDay}` : `${cDay}`;
+    const dateStr = `${cYear}-${mText}-${dText}`;
+    const beforeMin = minVal !== '' && dateStr < minVal;
+    const afterMax = maxVal !== '' && dateStr > maxVal;
+    cells.push({
+      date: dateStr,
+      year: cYear,
+      month: cMonth,
+      day: cDay,
+      inCurrentMonth: inCurrent,
+      isToday: currentToday !== '' && dateStr === currentToday,
+      isSelected: selectedVal === dateStr,
+      disabled: beforeMin || afterMax
+    });
+  }
+  return cells;
+  },
+      _updateComputed: function(changes) {
+    const table = [["panelTitle",["viewMonth","viewYear"]],["weekdayLabels",["firstDayOfWeek"]],["calendarCells",["viewYear","viewMonth","todayYmd","value","minDate","maxDate","firstDayOfWeek"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  },
+      _createWatcherEntries: function() { return [{
+      kind: "watch",
+      getter: function() { return (function() {
+  return this.data.value;
+}).call(this); },
+      triggerRefs: [],
+      cb: function(__newVal, __oldVal, __onCleanup) { return (function(next) {
+  const parsed = this.parseYmd(next);
+  if (parsed && (parsed.year !== this.viewYear.value || parsed.month !== this.viewMonth.value)) {
+    this.viewYear.value = parsed.year;
+    this.viewMonth.value = parsed.month;
+  }
+}).call(this, __newVal, __oldVal, __onCleanup); },
+      immediate: true,
+      deep: false,
+      sourceDepths: undefined,
+      observedProps: ["value"],
+      once: false,
+      isMultiSource: false,
+      shallowResult: false,
+      
+      flush: "pre",
+      active: true,
+      cleanups: [],
+      prev: undefined,
+      prevKey: undefined
+    }]; }
+    },
+    observers: {
+      value: function() {
+    if (this.__computedReady) this._updateComputed(["value"]);
+    (function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  }).apply(this, arguments);
+  },
+      firstDayOfWeek: function() {
+    if (this.__computedReady) this._updateComputed(["firstDayOfWeek"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      minDate: function() {
+    if (this.__computedReady) this._updateComputed(["minDate"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      maxDate: function() {
+    if (this.__computedReady) this._updateComputed(["maxDate"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    lifetimes: {
+      ready: function() {
+    (function() {
+  const today = this.getLocalToday();
+  this.todayYmd.value = today.ymd;
+  const parsed = this.parseYmd(this.data.value);
+  if (parsed) {
+    this.viewYear.value = parsed.year;
+    this.viewMonth.value = parsed.month;
+  } else {
+    this.viewYear.value = today.year;
+    this.viewMonth.value = today.month;
+  }
+}).call(this, ...arguments);;
+  },
+      attached: function() {
+    this._initWatchers();
+  },
+      detached: function() {
+    this._stopAllWatchers();
+  }
+    },
+    options: {
+      multipleSlots: true
+    },
+    _reactiveVariables: [{
+        name: "viewYear",
+        type: "ref",
+        initialValue: 2026
+      }, {
+        name: "viewMonth",
+        type: "ref",
+        initialValue: 12
+      }, {
+        name: "todayYmd",
+        type: "ref",
+        initialValue: ""
+      }, {
+        name: "panelTitle",
+        type: "computed",
+        initialValue: function() {
+  const m = this.viewMonth.value;
+  const mText = m < 10 ? `0${m}` : `${m}`;
+  return `${this.viewYear.value} 年 ${mText} 月`;
+}
+      }, {
+        name: "weekdayLabels",
+        type: "computed",
+        initialValue: function() { return this.properties.firstDayOfWeek === 0 ? ['日', '一', '二', '三', '四', '五', '六'] : ['一', '二', '三', '四', '五', '六', '日'] }
+      }, {
+        name: "calendarCells",
+        type: "computed",
+        initialValue: function() {
+  const year = this.viewYear.value;
+  const month = this.viewMonth.value;
+  const currentToday = this.todayYmd.value;
+  const selectedVal = this.data.value;
+  const minVal = this.properties.minDate || '';
+  const maxVal = this.properties.maxDate || '';
+  const monthOffsets = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4];
+  const adjY = month < 3 ? year - 1 : year;
+  const firstDow = (adjY + Math.floor(adjY / 4) - Math.floor(adjY / 100) + Math.floor(adjY / 400) + monthOffsets[month - 1] + 1) % 7;
+  const startOffset = this.properties.firstDayOfWeek === 0 ? firstDow : (firstDow + 6) % 7;
+  const prevYear = month === 1 ? year - 1 : year;
+  const prevMonth = month === 1 ? 12 : month - 1;
+  const nextYear = month === 12 ? year + 1 : year;
+  const nextMonth = month === 12 ? 1 : month + 1;
+  const prevLeap = prevYear % 4 === 0 && prevYear % 100 !== 0 || prevYear % 400 === 0;
+  const prevTotal = prevMonth === 2 ? prevLeap ? 29 : 28 : prevMonth === 4 || prevMonth === 6 || prevMonth === 9 || prevMonth === 11 ? 30 : 31;
+  const curLeap = year % 4 === 0 && year % 100 !== 0 || year % 400 === 0;
+  const curTotal = month === 2 ? curLeap ? 29 : 28 : month === 4 || month === 6 || month === 9 || month === 11 ? 30 : 31;
+  const cells = [];
+  for (let i = 0; i < 42; i++) {
+    let cYear = year;
+    let cMonth = month;
+    let cDay = 1;
+    let inCurrent = true;
+    if (i < startOffset) {
+      cYear = prevYear;
+      cMonth = prevMonth;
+      cDay = prevTotal - startOffset + i + 1;
+      inCurrent = false;
+    } else if (i >= startOffset + curTotal) {
+      cYear = nextYear;
+      cMonth = nextMonth;
+      cDay = i - startOffset - curTotal + 1;
+      inCurrent = false;
+    } else {
+      cDay = i - startOffset + 1;
+    }
+    const mText = cMonth < 10 ? `0${cMonth}` : `${cMonth}`;
+    const dText = cDay < 10 ? `0${cDay}` : `${cDay}`;
+    const dateStr = `${cYear}-${mText}-${dText}`;
+    const beforeMin = minVal !== '' && dateStr < minVal;
+    const afterMax = maxVal !== '' && dateStr > maxVal;
+    cells.push({
+      date: dateStr,
+      year: cYear,
+      month: cMonth,
+      day: cDay,
+      inCurrentMonth: inCurrent,
+      isToday: currentToday !== '' && dateStr === currentToday,
+      isSelected: selectedVal === dateStr,
+      disabled: beforeMin || afterMax
+    });
+  }
+  return cells;
+}
+      }]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

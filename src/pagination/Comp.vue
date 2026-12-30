@@ -5,6 +5,7 @@
   ]">
     <button class="fmp-ui-pagination__btn"
       :class="{ 'fmp-ui-pagination__btn--disabled': !canPrev }"
+      :hover-class="canPrev ? 'fmp-ui-pagination__btn--pressed' : 'none'"
       :disabled="!canPrev" aria-label="上一页" @tap="prevPage">
       <text>{{ props.prevText }}</text>
     </button>
@@ -22,6 +23,7 @@
           'fmp-ui-pagination__item--active': entry.active,
           'fmp-ui-pagination__item--ellipsis': entry.ellipsis
         }"
+        :hover-class="props.disabled ? 'none' : 'fmp-ui-pagination__item--pressed'"
         :disabled="props.disabled"
         @tap="goToPage(entry.target)">
         <text>{{ entry.label }}</text>
@@ -30,6 +32,7 @@
 
     <button class="fmp-ui-pagination__btn"
       :class="{ 'fmp-ui-pagination__btn--disabled': !canNext }"
+      :hover-class="canNext ? 'fmp-ui-pagination__btn--pressed' : 'none'"
       :disabled="!canNext" aria-label="下一页" @tap="nextPage">
       <text>{{ props.nextText }}</text>
     </button>
@@ -172,6 +175,17 @@ function nextPage() {
   color: var(--fmp-ui-text-color, rgb(51, 54, 57));
   font-size: 13px;
   line-height: 1;
+  transition:
+    background-color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    border-color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    transform 0.14s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-pagination__btn--pressed,
+.fmp-ui-pagination__item--pressed {
+  border-color: var(--fmp-ui-primary-color, #18a058);
+  color: var(--fmp-ui-primary-color, #18a058);
+  transform: scale(0.96);
 }
 .fmp-ui-pagination--small .fmp-ui-pagination__btn,
 .fmp-ui-pagination--small .fmp-ui-pagination__item {

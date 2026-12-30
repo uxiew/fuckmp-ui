@@ -23,6 +23,9 @@ const props = withDefaults(defineProps<SpinProps>(), { show: true, size: 'medium
 
 <style scoped fmp-css-vars="preserve">
 .fmp-ui-spin { position: relative; }
+.fmp-ui-spin__content {
+  transition: opacity 0.25s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
 .fmp-ui-spin__content--masked { opacity: 0.5; }
 .fmp-ui-spin__body {
   position: absolute;
@@ -32,6 +35,11 @@ const props = withDefaults(defineProps<SpinProps>(), { show: true, size: 'medium
   display: flex;
   flex-direction: column;
   align-items: center;
+  animation: fmp-ui-spin-fade 0.2s var(--fmp-ui-bezier-ease-out, cubic-bezier(0, 0, 0.2, 1)) both;
+}
+@keyframes fmp-ui-spin-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 /* 采用四边全等边框轨道 + 半圆裁剪圆弧，保证 WebView 与 Skyline 双引擎下均为平滑真圆环 */
 .fmp-ui-spin__icon {

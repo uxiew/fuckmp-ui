@@ -244,6 +244,12 @@ provide('fmp-ui-form-item', {
   font-size: 12px;
   line-height: 1.4;
   color: rgb(118, 124, 130);
+  animation: fmp-ui-feedback-in 0.2s var(--fmp-ui-bezier-ease-out, cubic-bezier(0, 0, 0.2, 1)) both;
+  transition: color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+@keyframes fmp-ui-feedback-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 .fmp-ui-form-item__feedback--error {
   color: var(--fmp-ui-error-color, #d03050);

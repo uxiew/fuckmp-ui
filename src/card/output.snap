@@ -47,7 +47,7 @@ function classes(value, encoded) {
 
 module.exports = { classes: classes };
 </wxs>
-<view wx:if="{{visible}}" class="{{'fmp-ui-card' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-card--' + size)], [2, [['fmp-ui-card--borderless', !bordered], ['fmp-ui-card--embedded', embedded]]]]], true))}} fmp-scope-SCOPE"><view wx:if="{{title || closable}}" class="fmp-ui-card__header fmp-scope-SCOPE"><text class="fmp-ui-card__title fmp-scope-SCOPE">{{title}}</text><slot name="header-extra"></slot><text wx:if="{{closable}}" bind:tap="onClose" class="fmp-ui-card__close fmp-scope-SCOPE">×</text></view><view class="fmp-ui-card__cover fmp-scope-SCOPE"><slot name="cover"></slot></view><view class="fmp-ui-card__content fmp-scope-SCOPE"><slot></slot></view><view class="fmp-ui-card__footer fmp-scope-SCOPE"><slot name="footer"></slot></view><view class="fmp-ui-card__action fmp-scope-SCOPE"><slot name="action"></slot></view></view>
+<view wx:if="{{visible || closing}}" class="{{'fmp-ui-card' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-card--' + size)], [2, [['fmp-ui-card--borderless', !bordered], ['fmp-ui-card--embedded', embedded], ['fmp-ui-card--closing', closing]]]]], true))}} fmp-scope-SCOPE"><view wx:if="{{title || closable}}" class="fmp-ui-card__header fmp-scope-SCOPE"><text class="fmp-ui-card__title fmp-scope-SCOPE">{{title}}</text><slot name="header-extra"></slot><text wx:if="{{closable}}" bind:tap="onClose" class="fmp-ui-card__close fmp-scope-SCOPE">×</text></view><view class="fmp-ui-card__cover fmp-scope-SCOPE"><slot name="cover"></slot></view><view class="fmp-ui-card__content fmp-scope-SCOPE"><slot></slot></view><view class="fmp-ui-card__footer fmp-scope-SCOPE"><slot name="footer"></slot></view><view class="fmp-ui-card__action fmp-scope-SCOPE"><slot name="action"></slot></view></view>
 
 --- WXSS ---
 :host { display: block; width: 100%; }
@@ -58,6 +58,17 @@ module.exports = { classes: classes };
   border-radius: var(--fmp-ui-radius, 3px);
   background: var(--fmp-ui-surface, #fff);
   color: var(--fmp-ui-text-color, rgb(51, 54, 57));
+  transition:
+    border-color 0.3s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    background-color 0.3s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    box-shadow 0.3s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-card--closing.fmp-scope-SCOPE {
+  animation: fmp-ui-card-out 0.18s var(--fmp-ui-bezier-ease-in, cubic-bezier(0.4, 0, 1, 1)) both;
+}
+@keyframes fmp-ui-card-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.98); }
 }
 .fmp-ui-card--borderless.fmp-scope-SCOPE { border-color: transparent; }
 .fmp-ui-card--embedded.fmp-scope-SCOPE { background: rgb(250, 250, 252); }
@@ -71,7 +82,12 @@ module.exports = { classes: classes };
 .fmp-ui-card--huge .fmp-ui-card__header.fmp-scope-SCOPE { padding: 27px 32px 0; }
 .fmp-ui-card__title.fmp-scope-SCOPE { flex: 1; font-size: 18px; font-weight: 500; color: rgb(31, 34, 37); }
 .fmp-ui-card--small .fmp-ui-card__title.fmp-scope-SCOPE { font-size: 16px; }
-.fmp-ui-card__close.fmp-scope-SCOPE { padding-left: 8px; color: rgb(118, 124, 130); font-size: 18px; }
+.fmp-ui-card__close.fmp-scope-SCOPE {
+  padding-left: 8px;
+  color: rgb(118, 124, 130);
+  font-size: 18px;
+  transition: opacity 0.18s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
 .fmp-ui-card__content.fmp-scope-SCOPE { padding: 19px 24px 20px; font-size: 14px; line-height: 1.6; }
 .fmp-ui-card--small .fmp-ui-card__content.fmp-scope-SCOPE { padding: 12px 16px 16px; }
 .fmp-ui-card--large .fmp-ui-card__content.fmp-scope-SCOPE { padding: 23px 28px 24px; }
@@ -98,7 +114,9 @@ const { createComponent, __fmpComposition } = require('../runtime-injection.js')
 // 组件选项
 const componentOptions = {
     data: {
-    visible: true
+    visible: true,
+    closing: false,
+    leaveSeq: 0
   },
     properties: {
       title: {
@@ -124,12 +142,31 @@ const componentOptions = {
     },
     methods: {
       onClose: function() {
+  if (!this.visible.value) return;
   this.visible.value = false;
+  const seq = this.leaveSeq.value + 1;
+  this.leaveSeq.value = seq;
   this.triggerEvent('close');
+  if (typeof setTimeout === 'function') {
+    this.closing.value = true;
+    setTimeout(() => {
+      if (this.leaveSeq.value === seq) {
+        this.closing.value = false;
+      }
+    }, 180);
+  }
 },
       _emitClose: function(detail) { this.triggerEvent('close', detail) },
       _updateComputed: function() {
     // 没有计算属性需要更新
+  }
+    },
+    lifetimes: {
+      detached: function() {
+    (function() {
+  this.leaveSeq.value = this.leaveSeq.value + 1;
+  this.closing.value = false;
+}).call(this, ...arguments);;
   }
     },
     options: {
@@ -139,6 +176,14 @@ const componentOptions = {
         name: "visible",
         type: "ref",
         initialValue: true
+      }, {
+        name: "closing",
+        type: "ref",
+        initialValue: false
+      }, {
+        name: "leaveSeq",
+        type: "ref",
+        initialValue: 0
       }]
   };
 

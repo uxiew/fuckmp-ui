@@ -10,7 +10,7 @@
 
 - `Comp.vue`：组件入口，使用 Vue 3 `<script setup lang="ts">`。
 - `types.ts`：props 和公开类型，通过 `fuckmp-ui/<name>/types` 做类型导入。
-- `README.md` 和 `demo.md`：API、限制与最小用法。README **必须列出未支持的 Naive UI props**。
+- `README.md` 和 `demo.md`：统一结构化 API 文档与最小用法（包含 `## 导入`、`## 说明与视觉动效`、`## Props 与 v-model`、`## 事件与插槽`、`## 小程序适配与未支持 Web 属性` 五节，并附 `./demo.md` 与展示页链接；由 `tests/docs-completeness.test.ts` 自动校验所有 `types.ts` 属性、模型、事件、插槽均已覆盖且无与「未支持的 Naive UI props」自相矛盾的过期声明）。视觉令牌、缓动曲线与 Skyline 安全样式红线详见 [Naive UI 视觉、动效与小程序双引擎适配规范](./naive-ui-parity-and-motion.md)，全组件清单见 [组件总览索引](./components.md)。
 - `Demo.vue` 和 `demo.json`：可运行示例、标题和分类（`basic`、`layout`、`form`、`display`、`feedback` 或 `navigation`）。在真实示例元素上标记一次 `data-demo-source`，生成器从该元素提取代码片段，不另写字符串。示例通过公开包名导入组件；组件标签采用 `N` 加目录名的 PascalCase（如 `checkbox-group` 对应 `NCheckboxGroup`）。
 - `output.snap`：原生 WXML、WXSS、JSON 和相关 JS 契约，由 `tests/native-output.test.ts` 验证。使用 `pnpm test -- --update` 更新并审查快照。
 

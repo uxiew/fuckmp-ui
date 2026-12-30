@@ -87,6 +87,8 @@ async function loadCompiledComponent(
 
   const sandbox: Record<string, unknown> = {
     console,
+    setTimeout,
+    clearTimeout,
     module: runtimeModule,
     Behavior: (def: Record<string, unknown>) => ({ ...def }),
     Component: (opts: WeChatComponentOptions) => {
@@ -1016,5 +1018,194 @@ describe('fuckmp-ui 原生组件运行时行为回归', () => {
     await flushMicrotasks()
     expect(msg.viewData.show).toBe(false)
     expect(msg.triggerEvent).toHaveBeenCalledWith('close')
+  })
+
+  it('Naive UI 动效状态机、Skyline 兼容令牌与高频可移植 Props 对齐符合预期', async () => {
+    // 1) Button 自定义品牌色、文字色与 Skyline 安全显式 spinner 颜色令牌
+    const { instance: customBtn, wxml: btnWxml } = await createUiInstance('n-button', {
+      color: '#8a2be2',
+      textColor: '#fff8dc',
+      secondary: false,
+      strong: true,
+      iconPlacement: 'right'
+    })
+    expect(btnWxml).toContain('fmp-ui-button__wave')
+    expect(String(customBtn.viewData.customButtonStyle)).toContain('background: #8a2be2')
+    expect(String(customBtn.viewData.customButtonStyle)).toContain('--fmp-ui-btn-spinner-color: #fff8dc')
+
+    // 2) Switch rubberBand 橡皮筋按压反馈与自定义 checkedValue / uncheckedValue
+    const { instance: customSw } = await createUiInstance('n-switch', {
+      value: 'webview',
+      checkedValue: 'skyline',
+      uncheckedValue: 'webview',
+      rubberBand: true
+    })
+    expect(customSw.viewData.isChecked).toBe(false)
+    ;(customSw.onPressStart as () => void).call(customSw)
+    await flushMicrotasks()
+    expect(customSw.viewData.pressing).toBe(true)
+    ;(customSw.toggle as () => void).call(customSw)
+    await flushMicrotasks()
+    expect(customSw.viewData.pressing).toBe(false)
+    expect(customSw.viewData.value).toBe('skyline')
+    expect(customSw.viewData.isChecked).toBe(true)
+
+    // 3) CheckboxGroup min / max 上下界联动禁用
+    const { instance: boundedGroup } = await createUiInstance('n-checkbox-group', {
+      value: ['a'],
+      min: 1,
+      max: 2
+    })
+    const { instance: boxA } = await createUiInstance('n-checkbox', { value: 'a', label: 'A' })
+    const { instance: boxB } = await createUiInstance('n-checkbox', { value: 'b', label: 'B' })
+    const { instance: boxC } = await createUiInstance('n-checkbox', { value: 'c', label: 'C' })
+    const uA = linkRelations(boxA, [boundedGroup])
+    const uB = linkRelations(boxB, [boundedGroup])
+    const uC = linkRelations(boxC, [boundedGroup])
+    await flushMicrotasks()
+    expect(boxA.viewData.isDisabled).toBe(true)
+    expect(boxB.viewData.isDisabled).toBe(false)
+    ;(boxB.onTap as () => void).call(boxB)
+    await flushMicrotasks()
+    expect(boundedGroup.viewData.value).toEqual(['a', 'b'])
+    expect(boxC.viewData.isDisabled).toBe(true)
+    expect(boxA.viewData.isDisabled).toBe(false)
+    uA()
+    uB()
+    uC()
+
+    const { instance: customCb } = await createUiInstance('n-checkbox', {
+      checked: 'off',
+      checkedValue: 'on',
+      uncheckedValue: 'off',
+      label: '自定义勾选值'
+    })
+    expect(customCb.viewData.isChecked).toBe(false)
+    ;(customCb.onTap as () => void).call(customCb)
+    await flushMicrotasks()
+    expect(customCb.viewData.checked).toBe('on')
+    expect(customCb.viewData.isChecked).toBe(true)
+
+    const { wxml: bothStepperWxml } = await createUiInstance('n-input-number', {
+      value: 2,
+      buttonPlacement: 'both'
+    })
+    expect(bothStepperWxml).toContain("buttonPlacement === 'both'")
+
+    // 4) Rate allowHalf 半星选择与点击回弹动画相位切换
+    const { instance: halfRate } = await createUiInstance('n-rate', {
+      value: 0,
+      count: 5,
+      allowHalf: true,
+      clearable: true
+    })
+    ;(halfRate.selectHalf as (e: unknown) => void).call(halfRate, {
+      currentTarget: { dataset: { arg0: 4, fmpArgs: 'n' } }
+    })
+    await flushMicrotasks()
+    expect(halfRate.viewData.value).toBe(3.5)
+    expect(halfRate.viewData.lastTapped).toBe(4)
+    expect(halfRate.viewData.popPhase).toBe(1)
+    ;(halfRate.selectStar as (e: unknown) => void).call(halfRate, {
+      currentTarget: { dataset: { arg0: 4, fmpArgs: 'n' } }
+    })
+    await flushMicrotasks()
+    expect(halfRate.viewData.value).toBe(4)
+    expect(halfRate.viewData.popPhase).toBe(2)
+
+    // 5) Tabs segment / disabled 守卫 / 面板切换动效相位
+    const { instance: segTabs } = await createUiInstance('n-tabs', {
+      value: 'a',
+      type: 'segment',
+      size: 'large',
+      animated: true,
+      options: [
+        { name: 'a', tab: 'A' },
+        { name: 'b', tab: 'B', disabled: true },
+        { name: 'c', tab: 'C' }
+      ]
+    })
+    expect(segTabs.viewData.mergedType).toBe('segment')
+    ;(segTabs.select as (n: string) => void).call(segTabs, 'b')
+    await flushMicrotasks()
+    expect(segTabs.viewData.value).toBe('a')
+    ;(segTabs.select as (n: string) => void).call(segTabs, 'c')
+    await flushMicrotasks()
+    expect(segTabs.viewData.value).toBe('c')
+    expect(segTabs.viewData.panePhase).toBe(1)
+
+    // 6) Collapse + CollapseItem arrowPlacement='right' 透传与平滑高度过渡样式
+    const { instance: rightCollapse } = await createUiInstance('n-collapse', {
+      expandedNames: [],
+      arrowPlacement: 'right'
+    })
+    const { instance: colItem } = await createUiInstance('n-collapse-item', {
+      name: 'x',
+      title: '折叠项'
+    })
+    const uCol = linkRelations(colItem, [rightCollapse])
+    await flushMicrotasks()
+    expect(colItem.viewData.mergedArrowPlacement).toBe('right')
+    expect(colItem.viewData.bodyWrapStyle).toBe('max-height: 0px; opacity: 0;')
+    ;(colItem.onHeaderTap as () => void).call(colItem)
+    await flushMicrotasks()
+    expect(colItem.viewData.isExpanded).toBe(true)
+    expect(String(colItem.viewData.bodyWrapStyle)).toContain('opacity: 1;')
+    uCol()
+
+    // 7) Modal 状态图标、bordered 与 loading 防重复提交
+    const { instance: warnModal } = await createUiInstance('n-modal', {
+      show: true,
+      type: 'warning',
+      bordered: true,
+      loading: true,
+      positiveText: '提交'
+    })
+    expect(warnModal.viewData.statusGlyph).toBe('!')
+    ;(warnModal.handlePositive as () => void).call(warnModal)
+    await flushMicrotasks()
+    expect(warnModal.viewData.show).toBe(true)
+    updateProps(warnModal, { loading: false })
+    ;(warnModal.handlePositive as () => void).call(warnModal)
+    await flushMicrotasks()
+    expect(warnModal.viewData.show).toBe(false)
+
+    // 8) Message 两阶段退场动画（show 立即置 false，closing 维持退场帧后归零）
+    const { instance: animMsg } = await createUiInstance('n-message', {
+      show: true,
+      type: 'info',
+      content: '平滑退场'
+    })
+    expect(animMsg.viewData.isVisible).toBe(true)
+    ;(animMsg.handleClose as () => void).call(animMsg)
+    await flushMicrotasks()
+    expect(animMsg.viewData.show).toBe(false)
+    expect(animMsg.viewData.closing).toBe(true)
+    expect(animMsg.viewData.isVisible).toBe(true)
+    await new Promise<void>(resolveWait => setTimeout(resolveWait, 220))
+    await flushMicrotasks()
+    expect(animMsg.viewData.closing).toBe(false)
+    expect(animMsg.viewData.isVisible).toBe(false)
+
+    // 9) Progress processing + indicatorPlacement='inside' 自适应轨道高度 & Badge processing 缩放隐藏
+    const { instance: insideProg } = await createUiInstance('n-progress', {
+      percentage: 64,
+      processing: true,
+      indicatorPlacement: 'inside',
+      height: 8
+    })
+    expect(insideProg.viewData.effectiveHeight).toBe(16)
+
+    const { instance: procBadge } = await createUiInstance('n-badge', {
+      value: 9,
+      processing: true,
+      show: true
+    })
+    expect(procBadge.viewData.hasPayload).toBe(true)
+    expect(procBadge.viewData.visible).toBe(true)
+    updateProps(procBadge, { show: false })
+    await flushMicrotasks()
+    expect(procBadge.viewData.hasPayload).toBe(true)
+    expect(procBadge.viewData.visible).toBe(false)
   })
 })

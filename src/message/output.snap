@@ -103,7 +103,7 @@ function styles(value, encoded) {
 }
 module.exports = { styles: styles, classes: classes };
 </wxs>
-<view wx:if="{{show}}" class="fmp-ui-message-host fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (hostPositionStyle)], true)}}"><view class="{{'fmp-ui-message' + ' ' + (fmpBindings.classes([0, ('fmp-ui-message--' + mergedType)], true))}} fmp-scope-SCOPE"><view wx:if="{{mergedType === 'loading'}}" aria-hidden="true" class="fmp-ui-message__spinner fmp-scope-SCOPE"><view class="fmp-ui-message__spinner-clip fmp-scope-SCOPE"><view class="fmp-ui-message__spinner-ring fmp-scope-SCOPE"></view></view></view><view wx:else class="{{'fmp-ui-message__badge' + ' ' + (fmpBindings.classes([0, ('fmp-ui-message__badge--' + mergedType)], true))}} fmp-scope-SCOPE"><text class="fmp-ui-message__glyph fmp-scope-SCOPE">{{glyph}}</text></view><text class="fmp-ui-message__content fmp-scope-SCOPE"><block><block wx:if="{{fmpSlotPresence.s_64656661756c74}}"><slot></slot></block><block wx:else>{{content}}</block></block></text><button wx:if="{{closable}}" aria-label="关闭消息" catch:tap="handleClose" class="fmp-ui-message__close fmp-scope-SCOPE"><text class="fmp-ui-message__close-icon fmp-scope-SCOPE">×</text></button></view></view>
+<view wx:if="{{isVisible}}" class="fmp-ui-message-host fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (hostPositionStyle)], true)}}"><view class="{{'fmp-ui-message' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-message--' + mergedType)], [0, (closing ? 'fmp-ui-message--closing' : 'fmp-ui-message--entering')]]], true))}} fmp-scope-SCOPE"><view wx:if="{{mergedType === 'loading'}}" aria-hidden="true" class="fmp-ui-message__spinner fmp-scope-SCOPE"><view class="fmp-ui-message__spinner-track fmp-scope-SCOPE"></view><view class="fmp-ui-message__spinner-clip fmp-scope-SCOPE"><view class="fmp-ui-message__spinner-ring fmp-scope-SCOPE"></view></view></view><view wx:else class="{{'fmp-ui-message__badge' + ' ' + (fmpBindings.classes([0, ('fmp-ui-message__badge--' + mergedType)], true))}} fmp-scope-SCOPE"><text class="fmp-ui-message__glyph fmp-scope-SCOPE">{{glyph}}</text></view><text class="fmp-ui-message__content fmp-scope-SCOPE"><block><block wx:if="{{fmpSlotPresence.s_64656661756c74}}"><slot></slot></block><block wx:else>{{content}}</block></block></text><button wx:if="{{closable}}" hover-class="fmp-ui-message__close--pressed" aria-label="关闭消息" catch:tap="handleClose" class="fmp-ui-message__close fmp-scope-SCOPE"><text class="fmp-ui-message__close-icon fmp-scope-SCOPE">×</text></button></view></view>
 
 --- WXSS ---
 :host { display: block; width: 100%; }
@@ -126,6 +126,20 @@ module.exports = { styles: styles, classes: classes };
   border-radius: 6px;
   background: var(--fmp-ui-surface, #fff);
   box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+}
+.fmp-ui-message--entering.fmp-scope-SCOPE {
+  animation: fmp-ui-message-in 0.22s var(--fmp-ui-bezier-ease-out, cubic-bezier(0, 0, 0.2, 1)) both;
+}
+.fmp-ui-message--closing.fmp-scope-SCOPE {
+  animation: fmp-ui-message-out 0.18s var(--fmp-ui-bezier-ease-in, cubic-bezier(0.4, 0, 1, 1)) both;
+}
+@keyframes fmp-ui-message-in {
+  0% { opacity: 0; transform: translateY(-14px) scale(0.94); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes fmp-ui-message-out {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-12px) scale(0.95); }
 }
 .fmp-ui-message__badge.fmp-scope-SCOPE {
   display: flex;
@@ -155,7 +169,21 @@ module.exports = { styles: styles, classes: classes };
   margin-right: 8px;
   animation: fmp-ui-msg-spin 0.8s linear infinite;
 }
+.fmp-ui-message__spinner-track.fmp-scope-SCOPE {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--fmp-ui-primary-color, #18a058);
+  border-radius: 50%;
+  opacity: 0.22;
+}
 .fmp-ui-message__spinner-clip.fmp-scope-SCOPE {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 16px;
   height: 8px;
   overflow: hidden;
@@ -185,9 +213,12 @@ module.exports = { styles: styles, classes: classes };
   height: 20px;
   margin: 0 0 0 8px;
   padding: 0;
+  border-radius: 3px;
   background: transparent;
+  transition: background-color 0.18s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-message__close.fmp-scope-SCOPE::after { border: 0; }
+.fmp-ui-message__close--pressed.fmp-scope-SCOPE { background: rgba(46, 51, 56, 0.08); }
 .fmp-ui-message__close-icon.fmp-scope-SCOPE {
   color: rgb(142, 148, 156);
   font-size: 15px;
@@ -214,7 +245,9 @@ const { createComponent, __fmpComposition } = require('../runtime-injection.js')
 // 组件选项
 const componentOptions = {
     data: {
-    statusBarHeight: 20
+    statusBarHeight: 20,
+    closing: false,
+    leaveSeq: 0
   },
     properties: {
       type: {
@@ -260,6 +293,9 @@ const componentOptions = {
 },
       _emitClose: function(detail) { this.triggerEvent('close', detail) },
       _emitUpdateShow: function(detail) { this.triggerEvent('update:show', detail) },
+      _computed_isVisible: function() {
+    return this.data.show || this.data.closing
+  },
       _computed_mergedType: function() {
     return this.properties.type || 'info'
   },
@@ -276,7 +312,7 @@ const componentOptions = {
   return `top: ${topPx}px;`;
   },
       _updateComputed: function(changes) {
-    const table = [["mergedType",["type"]],["glyph",["type"]],["hostPositionStyle",["topOffset","safeAreaInsetTop","statusBarHeight"]]];
+    const table = [["isVisible",["show","closing"]],["mergedType",["type"]],["glyph",["type"]],["hostPositionStyle",["topOffset","safeAreaInsetTop","statusBarHeight"]]];
     const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
     const affected = deps => !deps || writes.some(write => deps.some(dep =>
       dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
@@ -297,9 +333,56 @@ const componentOptions = {
       }
     }
     if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  },
+      _createWatcherEntries: function() { return [{
+      kind: "watch",
+      getter: function() { return (function() {
+  return this.data.show;
+}).call(this); },
+      triggerRefs: [],
+      cb: function(__newVal, __oldVal, __onCleanup) { return (function(next, prev) {
+  if (next) {
+    this.leaveSeq.value = this.leaveSeq.value + 1;
+    this.closing.value = false;
+  } else if (prev) {
+    const seq = this.leaveSeq.value + 1;
+    this.leaveSeq.value = seq;
+    if (typeof setTimeout === 'function') {
+      this.closing.value = true;
+      setTimeout(() => {
+        if (this.leaveSeq.value === seq && !this.data.show) {
+          this.closing.value = false;
+        }
+      }, 180);
+    } else {
+      this.closing.value = false;
+    }
   }
+}).call(this, __newVal, __oldVal, __onCleanup); },
+      immediate: false,
+      deep: false,
+      sourceDepths: undefined,
+      observedProps: ["show"],
+      once: false,
+      isMultiSource: false,
+      shallowResult: false,
+      
+      flush: "pre",
+      active: true,
+      cleanups: [],
+      prev: undefined,
+      prevKey: undefined
+    }]; }
     },
     observers: {
+      show: function() {
+    if (this.__computedReady) this._updateComputed(["show"]);
+    (function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  }).apply(this, arguments);
+  },
       type: function() {
     if (this.__computedReady) this._updateComputed(["type"]);
     if (typeof this._queueWatchers === 'function') this._queueWatchers();
@@ -324,6 +407,18 @@ const componentOptions = {
     }
   }
 }).call(this, ...arguments);;
+  },
+      detached: function() {
+    try {
+(function() {
+  this.leaveSeq.value = this.leaveSeq.value + 1;
+  this.closing.value = false;
+}).call(this, ...arguments);;
+
+} finally { this._stopAllWatchers(); }
+  },
+      attached: function() {
+    this._initWatchers();
   }
     },
     options: {
@@ -333,6 +428,18 @@ const componentOptions = {
         name: "statusBarHeight",
         type: "ref",
         initialValue: 20
+      }, {
+        name: "closing",
+        type: "ref",
+        initialValue: false
+      }, {
+        name: "leaveSeq",
+        type: "ref",
+        initialValue: 0
+      }, {
+        name: "isVisible",
+        type: "computed",
+        initialValue: function() { return this.data.show || this.closing.value }
       }, {
         name: "mergedType",
         type: "computed",

@@ -1,5 +1,5 @@
 <template fmp-mode="native">
-  <page-container :show="show" :position="containerPosition" :round="props.round" :overlay="true"
+  <page-container :show="show" :duration="260" :position="containerPosition" :round="props.round" :overlay="true"
     :close-on-slide-down="false" custom-style="background: transparent;"
     @clickoverlay="onMaskTap" @afterleave="onAfterLeave">
     <view class="fmp-ui-drawer-shell" :class="'fmp-ui-drawer-shell--' + props.placement" @tap="onMaskTap">
@@ -9,7 +9,8 @@
             <text v-if="props.title" class="fmp-ui-drawer__title">{{ props.title }}</text>
             <slot v-else name="header" />
           </view>
-          <button v-if="props.closable" class="fmp-ui-drawer__close" aria-label="关闭抽屉" @tap.stop="closeDrawer">
+          <button v-if="props.closable" class="fmp-ui-drawer__close" hover-class="fmp-ui-drawer__close--pressed"
+            aria-label="关闭抽屉" @tap.stop="closeDrawer">
             <text class="fmp-ui-drawer__close-icon">×</text>
           </button>
         </view>
@@ -113,6 +114,13 @@ function onAfterLeave() {
 .fmp-ui-drawer--top {
   border-radius: 0 0 14px 14px;
 }
+.fmp-ui-drawer--left {
+  animation: fmp-ui-drawer-left-in 0.25s var(--fmp-ui-bezier-ease-out, cubic-bezier(0, 0, 0.2, 1)) both;
+}
+@keyframes fmp-ui-drawer-left-in {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
 .fmp-ui-drawer__header {
   display: flex;
   flex-direction: row;
@@ -137,10 +145,13 @@ function onAfterLeave() {
   height: 24px;
   margin: 0;
   padding: 0;
+  border-radius: 3px;
   background: transparent;
   color: rgb(118, 124, 130);
+  transition: background-color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-drawer__close::after { border: 0; }
+.fmp-ui-drawer__close--pressed { background: rgba(46, 51, 56, 0.08); }
 .fmp-ui-drawer__close-icon {
   font-size: 18px;
   line-height: 1;

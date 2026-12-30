@@ -1,0 +1,696 @@
+--- WXML ---
+<wxs module="fmpBindings">
+function isArray(value) { return value && value.constructor === 'Array'; }
+function pairs(value) {
+  var text = JSON.stringify(value);
+  var out = [];
+  var depth = 0;
+  var start = -1;
+  var key = true;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (start !== -1) {
+      if (ch.charCodeAt(0) === 92) i++;
+      else if (ch === '"') {
+        if (depth === 1 && key) {
+          var name = JSON.parse(text.slice(start, i + 1));
+          out.push([name, value[name]]);
+          key = false;
+        }
+        start = -1;
+      }
+    } else if (ch === '"') start = i;
+    else if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') depth--;
+    else if (ch === ',' && depth === 1) key = true;
+  }
+  return out;
+}
+
+var unitless = ' animation-iteration-count aspect-ratio border-image-outset border-image-slice border-image-width box-flex box-flex-group box-ordinal-group column-count columns fill-opacity flex flex-grow flex-negative flex-order flex-positive flex-shrink flood-opacity font-weight grid-area grid-column grid-column-end grid-column-span grid-column-start grid-row grid-row-end grid-row-span grid-row-start line-clamp line-height opacity order orphans scale stop-opacity stroke-dasharray stroke-dashoffset stroke-miterlimit stroke-opacity stroke-width tab-size widows z-index zoom ';
+function declaration(name, value) {
+  if (isArray(value)) {
+    var out = '';
+    for (var i = 0; i < value.length; i++) out += declaration(name, value[i]);
+    return out;
+  }
+  if (typeof value !== 'string' && typeof value !== 'number') return '';
+  if (typeof value === 'number' && value !== 0 && name.slice(0, 2) !== '--') {
+    var property = name.replace(getRegExp('^-(webkit|moz|ms|o)-'), '');
+    if (unitless.indexOf(' ' + property + ' ') === -1) value += 'px';
+  }
+  return name + ': ' + value + ';';
+}
+function mergeStyles(value, names, values, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (!value) return;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (var i = 0; i < value.length; i++) mergeStyles(value[i], names, values, kind === 1);
+    return;
+  }
+  var entries = [];
+  if (typeof value === 'string') {
+    var list = value.split(getRegExp(';(?![^(]*[)])'));
+    for (var j = 0; j < list.length; j++) {
+      var colon = list[j].indexOf(':');
+      if (colon !== -1) entries.push([list[j].slice(0, colon).trim(), list[j].slice(colon + 1).trim()]);
+    }
+  } else if (typeof value === 'object') entries = kind === 2 ? value : pairs(value);
+  for (var k = 0; k < entries.length; k++) {
+    if (!entries[k]) continue;
+    var name = entries[k][0];
+    if (name.slice(0, 2) !== '--') {
+      var css = '';
+      for (var c = 0; c < name.length; c++) {
+        var ch = name.charAt(c);
+        css += ch.toLowerCase() === ch ? ch : '-' + ch.toLowerCase();
+      }
+      name = css.slice(0, 3) === 'ms-' ? '-' + css : css;
+    }
+    var index = names.indexOf(name);
+    if (index === -1) {
+      index = names.length;
+      names.push(name);
+    }
+    values[index] = entries[k][1];
+  }
+}
+function styles(value, encoded) {
+  if (encoded && value[0] === 0 && typeof value[1] === 'string') return value[1];
+  if (typeof value === 'string') return value;
+  var names = [], values = [], out = '';
+  mergeStyles(value, names, values, encoded);
+  for (var i = 0; i < names.length; i++) out += declaration(names[i], values[i]);
+  return out;
+}
+module.exports = { styles: styles };
+</wxs>
+<view class="{{'fmp-ui-tree' + ' ' + (blockLine ? 'fmp-ui-tree--block-line' : '')}} fmp-scope-SCOPE"><block wx:if="{{visibleNodes.length > 0}}"><view wx:for="{{visibleNodes}}" wx:for-item="item" wx:for-index="__fmpIndex149" wx:key="id" hover-class="{{item.disabled ? 'none' : 'fmp-ui-tree__node--pressed'}}" hover-stay-time="{{100}}" bind:tap="onRowTap" data-arg0="{{item.rawKey}}" data-fmp-args="v" class="{{'fmp-ui-tree__node' + ' ' + (((item.selected ? 'fmp-ui-tree__node--selected' : '') + ' ' + (item.disabled ? 'fmp-ui-tree__node--disabled' : '')))}} fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (item.padStyle)], true)}}"><view catch:tap="onSwitcherTap" data-arg0="{{item.rawKey}}" data-fmp-args="v" class="{{'fmp-ui-tree__switcher' + ' ' + (((item.expanded ? 'fmp-ui-tree__switcher--expanded' : '') + ' ' + (!item.hasChildren ? 'fmp-ui-tree__switcher--leaf' : '')))}} fmp-scope-SCOPE"><text wx:if="{{item.hasChildren}}" class="fmp-ui-tree__arrow fmp-scope-SCOPE">▸</text></view><view wx:if="{{checkable}}" catch:tap="onCheckboxTap" data-arg0="{{item.rawKey}}" data-fmp-args="v" class="{{'fmp-ui-tree__checkbox' + ' ' + (((item.checked ? 'fmp-ui-tree__checkbox--checked' : '') + ' ' + (item.disabled ? 'fmp-ui-tree__checkbox--disabled' : '')))}} fmp-scope-SCOPE"><text class="fmp-ui-tree__checkmark fmp-scope-SCOPE">✓</text></view><text class="fmp-ui-tree__label fmp-scope-SCOPE">{{item.label}}</text></view></block><view wx:else class="fmp-ui-tree__empty fmp-scope-SCOPE"><text class="fmp-ui-tree__empty-text fmp-scope-SCOPE">{{emptyText}}</text><slot name="empty"></slot></view><slot></slot></view>
+
+--- WXSS ---
+:host {
+  display: block;
+  width: 100%;
+}
+.fmp-ui-tree.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+}
+.fmp-ui-tree__node.fmp-scope-SCOPE {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 34px;
+  margin-bottom: 2px;
+  padding-top: 5px;
+  padding-right: 10px;
+  padding-bottom: 5px;
+  border-radius: var(--fmp-ui-radius, 4px);
+  transition:
+    background-color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-tree__node--pressed.fmp-scope-SCOPE {
+  background: rgb(243, 243, 245);
+}
+.fmp-ui-tree__node--selected.fmp-scope-SCOPE {
+  background: rgba(24, 160, 88, 0.12);
+  color: var(--fmp-ui-primary-color, #18a058);
+}
+.fmp-ui-tree__node--disabled.fmp-scope-SCOPE {
+  opacity: 0.45;
+}
+.fmp-ui-tree__switcher.fmp-scope-SCOPE {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 4px;
+  color: rgb(118, 124, 130);
+  transform: rotate(0deg);
+  transition: transform 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-tree__switcher--expanded.fmp-scope-SCOPE {
+  transform: rotate(90deg);
+}
+.fmp-ui-tree__arrow.fmp-scope-SCOPE {
+  font-size: 13px;
+  line-height: 1;
+}
+.fmp-ui-tree__checkbox.fmp-scope-SCOPE {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  border: 1px solid rgb(208, 208, 214);
+  border-radius: 3px;
+  background: var(--fmp-ui-surface, #ffffff);
+  transition:
+    background-color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    border-color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-tree__checkbox--checked.fmp-scope-SCOPE {
+  border-color: var(--fmp-ui-primary-color, #18a058);
+  background: var(--fmp-ui-primary-color, #18a058);
+}
+.fmp-ui-tree__checkmark.fmp-scope-SCOPE {
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0;
+  transform: scale(0.5);
+  transition:
+    opacity 0.18s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    transform 0.18s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-tree__checkbox--checked .fmp-ui-tree__checkmark.fmp-scope-SCOPE {
+  opacity: 1;
+  transform: scale(1);
+}
+.fmp-ui-tree__label.fmp-scope-SCOPE {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.fmp-ui-tree__empty.fmp-scope-SCOPE {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 12px;
+}
+.fmp-ui-tree__empty-text.fmp-scope-SCOPE {
+  color: var(--fmp-ui-text-muted, rgb(142, 148, 156));
+  font-size: 13px;
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "apply-shared"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: {
+    initializedExpandAll: false
+  },
+    properties: {
+      data: {
+        type: Array,
+        value: []
+      },
+      selectable: {
+        type: Boolean,
+        value: true
+      },
+      multiple: {
+        type: Boolean,
+        value: false
+      },
+      checkable: {
+        type: Boolean,
+        value: false
+      },
+      accordion: {
+        type: Boolean,
+        value: false
+      },
+      blockLine: {
+        type: Boolean,
+        value: true
+      },
+      defaultExpandAll: {
+        type: Boolean,
+        value: false
+      },
+      indent: {
+        type: Number,
+        value: 20
+      },
+      pattern: {
+        type: String,
+        value: ""
+      },
+      emptyText: {
+        type: String,
+        value: "暂无节点"
+      },
+      expandedKeys: {
+        type: null,
+        value: []
+      },
+      selectedKeys: {
+        type: null,
+        value: []
+      },
+      checkedKeys: {
+        type: null,
+        value: []
+      }
+    },
+    methods: {
+      collectAllBranchKeys: function(nodes) {
+  const keys = [];
+  const seen = new Set();
+  const walk = (list, depth) => {
+    if (depth > 32) return;
+    for (const item of list) {
+      if (seen.has(item.key)) continue;
+      seen.add(item.key);
+      if (item.children && item.children.length > 0) {
+        keys.push(item.key);
+        walk(item.children, depth + 1);
+      }
+    }
+  };
+  walk(nodes, 0);
+  return keys;
+},
+      onSwitcherTap: function(event) {
+    const dataset = event && event.currentTarget && event.currentTarget.dataset;
+    const types = dataset && dataset.fmpArgs;
+    const handler = (function(key) {
+  const entry = this.nodeLookup.value.get(key);
+  if (!entry || !entry.node.children || entry.node.children.length === 0) return;
+  const cur = new Set(this.data.expandedKeys || []);
+  if (cur.has(key)) {
+    cur.delete(key);
+  } else {
+    if (this.properties.accordion) {
+      for (const sib of entry.siblingBranchKeys) {
+        cur.delete(sib);
+      }
+    }
+    cur.add(key);
+  }
+  const next = [...cur];
+  {
+    const _modelValue2 = next;
+    this.setData({
+      'expandedKeys': _modelValue2
+    });
+    this._updateComputed();
+    this.triggerEvent('update:expandedKeys', _modelValue2);
+  }
+  this.triggerEvent('expand', next);
+});
+    if (typeof types !== 'string' || !types.length) {
+      
+      return handler.apply(this, arguments);
+    }
+    const args = Array.from(types, (type, index) => {
+      const value = dataset['arg' + index];
+      if (type === 'n') return Number(value);
+      if (type === 'b') return value === true || value === 'true';
+      if (type === 'l') return null;
+      if (type === 'u') return undefined;
+      return value;
+    });
+    return handler.apply(this, args);
+  },
+      onCheckboxTap: function(event) {
+    const dataset = event && event.currentTarget && event.currentTarget.dataset;
+    const types = dataset && dataset.fmpArgs;
+    const handler = (function(key) {
+  const entry = this.nodeLookup.value.get(key);
+  if (!entry || entry.node.disabled) return;
+  const cur = new Set(this.data.checkedKeys || []);
+  if (cur.has(key)) cur.delete(key);else cur.add(key);
+  const next = [...cur];
+  {
+    const _modelValue3 = next;
+    this.setData({
+      'checkedKeys': _modelValue3
+    });
+    this._updateComputed();
+    this.triggerEvent('update:checkedKeys', _modelValue3);
+  }
+  this.triggerEvent('check', next);
+});
+    if (typeof types !== 'string' || !types.length) {
+      
+      return handler.apply(this, arguments);
+    }
+    const args = Array.from(types, (type, index) => {
+      const value = dataset['arg' + index];
+      if (type === 'n') return Number(value);
+      if (type === 'b') return value === true || value === 'true';
+      if (type === 'l') return null;
+      if (type === 'u') return undefined;
+      return value;
+    });
+    return handler.apply(this, args);
+  },
+      onRowTap: function(event) {
+    const dataset = event && event.currentTarget && event.currentTarget.dataset;
+    const types = dataset && dataset.fmpArgs;
+    const handler = (function(key) {
+  const entry = this.nodeLookup.value.get(key);
+  if (!entry || entry.node.disabled) return;
+  if (!this.properties.selectable) {
+    if (entry.node.children && entry.node.children.length > 0) {
+      this.onSwitcherTap(key);
+    }
+    return;
+  }
+  const cur = new Set(this.data.selectedKeys || []);
+  let next;
+  if (this.properties.multiple) {
+    if (cur.has(key)) cur.delete(key);else cur.add(key);
+    next = [...cur];
+  } else {
+    next = cur.has(key) ? [] : [key];
+  }
+  {
+    const _modelValue4 = next;
+    this.setData({
+      'selectedKeys': _modelValue4
+    });
+    this._updateComputed();
+    this.triggerEvent('update:selectedKeys', _modelValue4);
+  }
+  this.triggerEvent('select', next);
+});
+    if (typeof types !== 'string' || !types.length) {
+      
+      return handler.apply(this, arguments);
+    }
+    const args = Array.from(types, (type, index) => {
+      const value = dataset['arg' + index];
+      if (type === 'n') return Number(value);
+      if (type === 'b') return value === true || value === 'true';
+      if (type === 'l') return null;
+      if (type === 'u') return undefined;
+      return value;
+    });
+    return handler.apply(this, args);
+  },
+      _emitExpand: function(detail) { this.triggerEvent('expand', detail) },
+      _emitSelect: function(detail) { this.triggerEvent('select', detail) },
+      _emitCheck: function(detail) { this.triggerEvent('check', detail) },
+      _emitUpdateExpandedKeys: function(detail) { this.triggerEvent('update:expandedKeys', detail) },
+      _emitUpdateSelectedKeys: function(detail) { this.triggerEvent('update:selectedKeys', detail) },
+      _emitUpdateCheckedKeys: function(detail) { this.triggerEvent('update:checkedKeys', detail) },
+      _computed_nodeLookup: function() {
+    const map = new Map();
+  const walk = (list, depth) => {
+    if (depth > 32) return;
+    const branchSiblings = list.filter(item => item.children && item.children.length > 0).map(item => item.key);
+    for (const item of list) {
+      if (map.has(item.key)) continue;
+      map.set(item.key, {
+        node: item,
+        siblingBranchKeys: branchSiblings
+      });
+      if (item.children && item.children.length > 0) {
+        walk(item.children, depth + 1);
+      }
+    }
+  };
+  walk(this.properties.data || [], 0);
+  return map;
+  },
+      _computed_visibleNodes: function() {
+    const query = (this.properties.pattern || '').trim().toLowerCase();
+  const expandedSet = new Set(this.data.expandedKeys || []);
+  const selectedSet = new Set(this.data.selectedKeys || []);
+  const checkedSet = new Set(this.data.checkedKeys || []);
+  const stepPx = Math.max(8, Number(this.properties.indent) || 20);
+  const matchedKeys = new Set();
+  const forceExpandKeys = new Set();
+  if (query) {
+    const visitedFilter = new Set();
+    const checkSubtree = (node, depth) => {
+      if (depth > 32 || visitedFilter.has(node.key)) return false;
+      visitedFilter.add(node.key);
+      const selfMatch = (node.label || '').toLowerCase().includes(query);
+      let childMatch = false;
+      for (const child of node.children || []) {
+        if (checkSubtree(child, depth + 1)) childMatch = true;
+      }
+      if (selfMatch || childMatch) {
+        matchedKeys.add(node.key);
+        if (childMatch) forceExpandKeys.add(node.key);
+        return true;
+      }
+      return false;
+    };
+    for (const root of this.properties.data || []) {
+      checkSubtree(root, 0);
+    }
+  }
+  const out = [];
+  const visitedFlat = new Set();
+  const flatten = (list, depth) => {
+    if (depth > 32 || out.length >= 500) return;
+    const siblingBranches = list.filter(item => item.children && item.children.length > 0).map(item => item.key);
+    for (const item of list) {
+      if (out.length >= 500) break;
+      if (visitedFlat.has(item.key)) continue;
+      if (query && !matchedKeys.has(item.key)) continue;
+      visitedFlat.add(item.key);
+      const hasChildren = Boolean(item.children && item.children.length > 0);
+      const isExpanded = hasChildren && (query ? forceExpandKeys.has(item.key) || expandedSet.has(item.key) : expandedSet.has(item.key));
+      out.push({
+        id: `${item.key}`,
+        rawKey: item.key,
+        label: item.label || '',
+        depth,
+        padStyle: `padding-left: ${8 + depth * stepPx}px;`,
+        hasChildren,
+        expanded: isExpanded,
+        selected: selectedSet.has(item.key),
+        checked: checkedSet.has(item.key),
+        disabled: Boolean(item.disabled),
+        siblingBranchKeys: siblingBranches
+      });
+      if (hasChildren && isExpanded) {
+        flatten(item.children, depth + 1);
+      }
+    }
+  };
+  flatten(this.properties.data || [], 0);
+  return out;
+  },
+      _updateComputed: function(changes) {
+    const table = [["nodeLookup",["data"]],["visibleNodes",["pattern","expandedKeys","selectedKeys","checkedKeys","indent","data"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  },
+      _createWatcherEntries: function() { return [{
+      kind: "watch",
+      getter: function() { return (function() {
+  return [this.properties.defaultExpandAll, this.properties.data];
+}).call(this); },
+      triggerRefs: [],
+      cb: function(__newVal, __oldVal, __onCleanup) { return (function([expandAll, nodes]) {
+  if (expandAll && !this.initializedExpandAll.value && (this.data.expandedKeys || []).length === 0 && (nodes || []).length > 0) {
+    this.initializedExpandAll.value = true;
+    {
+      const _modelValue = this.collectAllBranchKeys(nodes);
+      this.setData({
+        'expandedKeys': _modelValue
+      });
+      this._updateComputed();
+      this.triggerEvent('update:expandedKeys', _modelValue);
+    }
+  }
+}).call(this, __newVal, __oldVal, __onCleanup); },
+      immediate: true,
+      deep: false,
+      sourceDepths: undefined,
+      observedProps: ["defaultExpandAll","data"],
+      once: false,
+      isMultiSource: false,
+      shallowResult: true,
+      
+      flush: "pre",
+      active: true,
+      cleanups: [],
+      prev: undefined,
+      prevKey: undefined
+    }]; }
+    },
+    observers: {
+      defaultExpandAll: function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  },
+      data: function() {
+    if (this.__computedReady) this._updateComputed(["data"]);
+    (function() {
+    if (typeof this._queueWatchers === 'function') {
+      this._queueWatchers();
+    }
+  }).apply(this, arguments);
+  },
+      indent: function() {
+    if (this.__computedReady) this._updateComputed(["indent"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      pattern: function() {
+    if (this.__computedReady) this._updateComputed(["pattern"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      expandedKeys: function() {
+    if (this.__computedReady) this._updateComputed(["expandedKeys"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      selectedKeys: function() {
+    if (this.__computedReady) this._updateComputed(["selectedKeys"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      checkedKeys: function() {
+    if (this.__computedReady) this._updateComputed(["checkedKeys"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    lifetimes: {
+      attached: function() {
+    this._initWatchers();
+  },
+      detached: function() {
+    this._stopAllWatchers();
+  }
+    },
+    options: {
+      multipleSlots: true
+    },
+    _reactiveVariables: [{
+        name: "initializedExpandAll",
+        type: "ref",
+        initialValue: false
+      }, {
+        name: "nodeLookup",
+        type: "computed",
+        initialValue: function() {
+  const map = new Map();
+  const walk = (list, depth) => {
+    if (depth > 32) return;
+    const branchSiblings = list.filter(item => item.children && item.children.length > 0).map(item => item.key);
+    for (const item of list) {
+      if (map.has(item.key)) continue;
+      map.set(item.key, {
+        node: item,
+        siblingBranchKeys: branchSiblings
+      });
+      if (item.children && item.children.length > 0) {
+        walk(item.children, depth + 1);
+      }
+    }
+  };
+  walk(this.properties.data || [], 0);
+  return map;
+}
+      }, {
+        name: "visibleNodes",
+        type: "computed",
+        initialValue: function() {
+  const query = (this.properties.pattern || '').trim().toLowerCase();
+  const expandedSet = new Set(this.data.expandedKeys || []);
+  const selectedSet = new Set(this.data.selectedKeys || []);
+  const checkedSet = new Set(this.data.checkedKeys || []);
+  const stepPx = Math.max(8, Number(this.properties.indent) || 20);
+  const matchedKeys = new Set();
+  const forceExpandKeys = new Set();
+  if (query) {
+    const visitedFilter = new Set();
+    const checkSubtree = (node, depth) => {
+      if (depth > 32 || visitedFilter.has(node.key)) return false;
+      visitedFilter.add(node.key);
+      const selfMatch = (node.label || '').toLowerCase().includes(query);
+      let childMatch = false;
+      for (const child of node.children || []) {
+        if (checkSubtree(child, depth + 1)) childMatch = true;
+      }
+      if (selfMatch || childMatch) {
+        matchedKeys.add(node.key);
+        if (childMatch) forceExpandKeys.add(node.key);
+        return true;
+      }
+      return false;
+    };
+    for (const root of this.properties.data || []) {
+      checkSubtree(root, 0);
+    }
+  }
+  const out = [];
+  const visitedFlat = new Set();
+  const flatten = (list, depth) => {
+    if (depth > 32 || out.length >= 500) return;
+    const siblingBranches = list.filter(item => item.children && item.children.length > 0).map(item => item.key);
+    for (const item of list) {
+      if (out.length >= 500) break;
+      if (visitedFlat.has(item.key)) continue;
+      if (query && !matchedKeys.has(item.key)) continue;
+      visitedFlat.add(item.key);
+      const hasChildren = Boolean(item.children && item.children.length > 0);
+      const isExpanded = hasChildren && (query ? forceExpandKeys.has(item.key) || expandedSet.has(item.key) : expandedSet.has(item.key));
+      out.push({
+        id: `${item.key}`,
+        rawKey: item.key,
+        label: item.label || '',
+        depth,
+        padStyle: `padding-left: ${8 + depth * stepPx}px;`,
+        hasChildren,
+        expanded: isExpanded,
+        selected: selectedSet.has(item.key),
+        checked: checkedSet.has(item.key),
+        disabled: Boolean(item.disabled),
+        siblingBranchKeys: siblingBranches
+      });
+      if (hasChildren && isExpanded) {
+        flatten(item.children, depth + 1);
+      }
+    }
+  };
+  flatten(this.properties.data || [], 0);
+  return out;
+}
+      }]
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

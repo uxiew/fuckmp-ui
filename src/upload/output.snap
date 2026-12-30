@@ -1,6 +1,6 @@
 --- WXML ---
 <wxs src="../helpers.wxs" module="wxsH" />
-<view class="{{'fmp-ui-upload' + ' ' + (isDisabled ? 'fmp-ui-upload--disabled' : '')}} fmp-scope-SCOPE"><view class="fmp-ui-upload__grid fmp-scope-SCOPE"><view wx:for="{{fileList}}" wx:for-item="item" wx:for-index="idx" wx:key="id" bind:tap="previewFile" data-arg0="{{idx}}" data-fmp-args="v" class="{{'fmp-ui-upload__card' + ' ' + (((item.status === 'error' ? 'fmp-ui-upload__card--error' : '') + ' ' + (item.status === 'uploading' ? 'fmp-ui-upload__card--uploading' : '')))}} fmp-scope-SCOPE"><image wx:if="{{item.url}}" src="{{item.url}}" mode="aspectFill" class="fmp-ui-upload__thumb fmp-scope-SCOPE" /><view wx:else class="fmp-ui-upload__placeholder fmp-scope-SCOPE"><text class="fmp-ui-upload__ext fmp-scope-SCOPE">FILE</text></view><view class="fmp-ui-upload__footer fmp-scope-SCOPE"><text class="fmp-ui-upload__name fmp-scope-SCOPE">{{wxsH.slice(wxsH.trim(item.name), -12)}}</text></view><view wx:if="{{item.status === 'uploading'}}" class="fmp-ui-upload__mask fmp-scope-SCOPE"><text class="fmp-ui-upload__mask-text fmp-scope-SCOPE">{{item.percentage || 0}}%</text></view><view wx:elif="{{item.status === 'error'}}" class="fmp-ui-upload__status-badge fmp-scope-SCOPE"><text class="fmp-ui-upload__status-text fmp-scope-SCOPE">失败</text></view><button wx:if="{{showRemoveButton && !isDisabled}}" aria-label="移除文件" catch:tap="removeAt" data-arg0="{{idx}}" data-fmp-args="v" class="fmp-ui-upload__remove fmp-scope-SCOPE"><text class="fmp-ui-upload__remove-icon fmp-scope-SCOPE">×</text></button></view><button wx:if="{{canAddMore}}" disabled="{{isDisabled}}" bind:tap="chooseFiles" class="{{'fmp-ui-upload__trigger' + ' ' + (isDisabled ? 'fmp-ui-upload__trigger--disabled' : '')}} fmp-scope-SCOPE"><text class="fmp-ui-upload__plus fmp-scope-SCOPE">＋</text><text class="fmp-ui-upload__trigger-label fmp-scope-SCOPE">{{triggerText}}</text><text class="fmp-ui-upload__quota fmp-scope-SCOPE">{{fileList.length}}/{{maxCount}}</text></button></view></view>
+<view class="{{'fmp-ui-upload' + ' ' + (isDisabled ? 'fmp-ui-upload--disabled' : '')}} fmp-scope-SCOPE"><view class="fmp-ui-upload__grid fmp-scope-SCOPE"><view wx:for="{{fileList}}" wx:for-item="item" wx:for-index="idx" wx:key="id" bind:tap="previewFile" data-arg0="{{idx}}" data-fmp-args="v" class="{{'fmp-ui-upload__card' + ' ' + (((item.status === 'error' ? 'fmp-ui-upload__card--error' : '') + ' ' + (item.status === 'uploading' ? 'fmp-ui-upload__card--uploading' : '')))}} fmp-scope-SCOPE"><image wx:if="{{item.url}}" src="{{item.url}}" mode="aspectFill" class="fmp-ui-upload__thumb fmp-scope-SCOPE" /><view wx:else class="fmp-ui-upload__placeholder fmp-scope-SCOPE"><text class="fmp-ui-upload__ext fmp-scope-SCOPE">FILE</text></view><view class="fmp-ui-upload__footer fmp-scope-SCOPE"><text class="fmp-ui-upload__name fmp-scope-SCOPE">{{wxsH.slice(wxsH.trim(item.name), -12)}}</text></view><view wx:if="{{item.status === 'uploading'}}" class="fmp-ui-upload__mask fmp-scope-SCOPE"><text class="fmp-ui-upload__mask-text fmp-scope-SCOPE">{{item.percentage || 0}}%</text></view><view wx:elif="{{item.status === 'error'}}" class="fmp-ui-upload__status-badge fmp-scope-SCOPE"><text class="fmp-ui-upload__status-text fmp-scope-SCOPE">失败</text></view><button wx:if="{{showRemoveButton && !isDisabled}}" aria-label="移除文件" catch:tap="removeAt" data-arg0="{{idx}}" data-fmp-args="v" class="fmp-ui-upload__remove fmp-scope-SCOPE"><text class="fmp-ui-upload__remove-icon fmp-scope-SCOPE">×</text></button></view><button wx:if="{{canAddMore}}" hover-class="{{isDisabled ? 'none' : 'fmp-ui-upload__trigger--pressed'}}" disabled="{{isDisabled}}" bind:tap="chooseFiles" class="{{'fmp-ui-upload__trigger' + ' ' + (isDisabled ? 'fmp-ui-upload__trigger--disabled' : '')}} fmp-scope-SCOPE"><text class="fmp-ui-upload__plus fmp-scope-SCOPE">＋</text><text class="fmp-ui-upload__trigger-label fmp-scope-SCOPE">{{triggerText}}</text><text class="fmp-ui-upload__quota fmp-scope-SCOPE">{{fileList.length}}/{{maxCount}}</text></button></view></view>
 
 --- WXSS ---
 :host { display: block; width: 100%; }
@@ -24,6 +24,12 @@
   border: 1px solid var(--fmp-ui-border-color, rgb(224, 224, 230));
   border-radius: 6px;
   background: rgb(247, 248, 250);
+  animation: fmp-ui-upload-in 0.22s var(--fmp-ui-bezier-ease-out, cubic-bezier(0, 0, 0.2, 1)) both;
+  transition: border-color 0.22s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+@keyframes fmp-ui-upload-in {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
 }
 .fmp-ui-upload__card--error.fmp-scope-SCOPE {
   border-color: var(--fmp-ui-error-color, #d03050);
@@ -125,6 +131,13 @@
   border-radius: 6px;
   background: rgb(250, 250, 252);
   line-height: 1.25;
+  transition:
+    border-color 0.22s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    background-color 0.22s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-upload__trigger--pressed.fmp-scope-SCOPE {
+  border-color: var(--fmp-ui-primary-color, #18a058);
+  background: rgba(24, 160, 88, 0.05);
 }
 .fmp-ui-upload__trigger.fmp-scope-SCOPE::after { border: 0; }
 .fmp-ui-upload__plus.fmp-scope-SCOPE {

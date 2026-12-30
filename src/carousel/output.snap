@@ -1,0 +1,530 @@
+--- WXML ---
+<wxs module="fmpBindings">
+function isArray(value) { return value && value.constructor === 'Array'; }
+function pairs(value) {
+  var text = JSON.stringify(value);
+  var out = [];
+  var depth = 0;
+  var start = -1;
+  var key = true;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (start !== -1) {
+      if (ch.charCodeAt(0) === 92) i++;
+      else if (ch === '"') {
+        if (depth === 1 && key) {
+          var name = JSON.parse(text.slice(start, i + 1));
+          out.push([name, value[name]]);
+          key = false;
+        }
+        start = -1;
+      }
+    } else if (ch === '"') start = i;
+    else if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') depth--;
+    else if (ch === ',' && depth === 1) key = true;
+  }
+  return out;
+}
+function classes(value, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (typeof value === 'string') return value.trim();
+  if (!value || typeof value !== 'object') return '';
+  var out = [];
+  var i;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (i = 0; i < value.length; i++) {
+      var entry = classes(value[i], kind === 1);
+      if (entry) out.push(entry);
+    }
+  } else {
+    var entries = kind === 2 ? value : pairs(value);
+    for (i = 0; i < entries.length; i++) if (entries[i] && entries[i][1]) out.push(entries[i][0]);
+  }
+  return out.join(' ').trim();
+}
+var unitless = ' animation-iteration-count aspect-ratio border-image-outset border-image-slice border-image-width box-flex box-flex-group box-ordinal-group column-count columns fill-opacity flex flex-grow flex-negative flex-order flex-positive flex-shrink flood-opacity font-weight grid-area grid-column grid-column-end grid-column-span grid-column-start grid-row grid-row-end grid-row-span grid-row-start line-clamp line-height opacity order orphans scale stop-opacity stroke-dasharray stroke-dashoffset stroke-miterlimit stroke-opacity stroke-width tab-size widows z-index zoom ';
+function declaration(name, value) {
+  if (isArray(value)) {
+    var out = '';
+    for (var i = 0; i < value.length; i++) out += declaration(name, value[i]);
+    return out;
+  }
+  if (typeof value !== 'string' && typeof value !== 'number') return '';
+  if (typeof value === 'number' && value !== 0 && name.slice(0, 2) !== '--') {
+    var property = name.replace(getRegExp('^-(webkit|moz|ms|o)-'), '');
+    if (unitless.indexOf(' ' + property + ' ') === -1) value += 'px';
+  }
+  return name + ': ' + value + ';';
+}
+function mergeStyles(value, names, values, encoded) {
+  var kind = encoded ? value[0] : 0;
+  if (encoded) value = value[1];
+  if (!value) return;
+  if (kind === 1 || (kind === 0 && isArray(value))) {
+    for (var i = 0; i < value.length; i++) mergeStyles(value[i], names, values, kind === 1);
+    return;
+  }
+  var entries = [];
+  if (typeof value === 'string') {
+    var list = value.split(getRegExp(';(?![^(]*[)])'));
+    for (var j = 0; j < list.length; j++) {
+      var colon = list[j].indexOf(':');
+      if (colon !== -1) entries.push([list[j].slice(0, colon).trim(), list[j].slice(colon + 1).trim()]);
+    }
+  } else if (typeof value === 'object') entries = kind === 2 ? value : pairs(value);
+  for (var k = 0; k < entries.length; k++) {
+    if (!entries[k]) continue;
+    var name = entries[k][0];
+    if (name.slice(0, 2) !== '--') {
+      var css = '';
+      for (var c = 0; c < name.length; c++) {
+        var ch = name.charAt(c);
+        css += ch.toLowerCase() === ch ? ch : '-' + ch.toLowerCase();
+      }
+      name = css.slice(0, 3) === 'ms-' ? '-' + css : css;
+    }
+    var index = names.indexOf(name);
+    if (index === -1) {
+      index = names.length;
+      names.push(name);
+    }
+    values[index] = entries[k][1];
+  }
+}
+function styles(value, encoded) {
+  if (encoded && value[0] === 0 && typeof value[1] === 'string') return value[1];
+  if (typeof value === 'string') return value;
+  var names = [], values = [], out = '';
+  mergeStyles(value, names, values, encoded);
+  for (var i = 0; i < names.length; i++) out += declaration(names[i], values[i]);
+  return out;
+}
+module.exports = { styles: styles, classes: classes };
+</wxs>
+<view class="fmp-ui-carousel fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (containerStyle)], true)}}"><swiper wx:if="{{normalizedSlides.length > 0}}" current="{{clampedIndex}}" autoplay="{{autoplay}}" interval="{{interval}}" duration="{{duration}}" circular="{{loop}}" vertical="{{direction === 'vertical'}}" disable-touch="{{!touchable}}" indicator-dots="{{false}}" bind:change="onSwiperChange" class="fmp-ui-carousel__swiper fmp-scope-SCOPE"><swiper-item wx:for="{{normalizedSlides}}" wx:for-item="slide" wx:for-index="idx" wx:key="key" bind:tap="onSlideTap" data-arg0="{{idx}}" data-fmp-args="v" class="fmp-ui-carousel__item fmp-scope-SCOPE"><view class="fmp-ui-carousel__card fmp-scope-SCOPE" style="{{fmpBindings.styles([0, (slide.bgStyle)], true)}}"><image wx:if="{{slide.src}}" src="{{slide.src}}" mode="aspectFill" class="fmp-ui-carousel__image fmp-scope-SCOPE" /><view wx:if="{{slide.title || slide.description}}" class="fmp-ui-carousel__caption fmp-scope-SCOPE"><text wx:if="{{slide.title}}" class="fmp-ui-carousel__title fmp-scope-SCOPE">{{slide.title}}</text><text wx:if="{{slide.description}}" class="fmp-ui-carousel__desc fmp-scope-SCOPE">{{slide.description}}</text></view></view></swiper-item></swiper><view wx:else class="fmp-ui-carousel__fallback fmp-scope-SCOPE"><slot></slot></view><view wx:if="{{showArrow && normalizedSlides.length > 1}}" class="fmp-ui-carousel__arrows fmp-scope-SCOPE"><view hover-class="fmp-ui-carousel__arrow--pressed" hover-stay-time="{{120}}" catch:tap="prev" class="fmp-ui-carousel__arrow fmp-ui-carousel__arrow--prev fmp-scope-SCOPE"><text class="fmp-ui-carousel__arrow-icon fmp-scope-SCOPE">‹</text></view><view hover-class="fmp-ui-carousel__arrow--pressed" hover-stay-time="{{120}}" catch:tap="next" class="fmp-ui-carousel__arrow fmp-ui-carousel__arrow--next fmp-scope-SCOPE"><text class="fmp-ui-carousel__arrow-icon fmp-scope-SCOPE">›</text></view><slot name="arrow"></slot></view><view wx:if="{{showDots && normalizedSlides.length > 1}}" class="{{'fmp-ui-carousel__dots' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-carousel__dots--' + (dotPlacement || 'bottom'))], [0, ('fmp-ui-carousel__dots--' + (dotType || 'dot'))]]], true))}} fmp-scope-SCOPE"><view wx:for="{{normalizedSlides}}" wx:for-item="slide" wx:for-index="idx" wx:key="key" catch:tap="to" data-arg0="{{idx}}" data-fmp-args="v" class="{{'fmp-ui-carousel__dot' + ' ' + (idx === clampedIndex ? 'fmp-ui-carousel__dot--active' : '')}} fmp-scope-SCOPE"></view><slot name="dots"></slot></view></view>
+
+--- WXSS ---
+:host {
+  display: block;
+  width: 100%;
+}
+.fmp-ui-carousel.fmp-scope-SCOPE {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  overflow: hidden;
+  background: var(--fmp-ui-surface-embedded, #f4f4f8);
+}
+.fmp-ui-carousel__swiper.fmp-scope-SCOPE {
+  width: 100%;
+  height: 100%;
+}
+.fmp-ui-carousel__item.fmp-scope-SCOPE {
+  width: 100%;
+  height: 100%;
+}
+.fmp-ui-carousel__card.fmp-scope-SCOPE {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+}
+.fmp-ui-carousel__image.fmp-scope-SCOPE {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.fmp-ui-carousel__caption.fmp-scope-SCOPE {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 16px 28px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.42) 100%);
+}
+.fmp-ui-carousel__title.fmp-scope-SCOPE {
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.fmp-ui-carousel__desc.fmp-scope-SCOPE {
+  margin-top: 4px;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.fmp-ui-carousel__fallback.fmp-scope-SCOPE {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+.fmp-ui-carousel__arrows.fmp-scope-SCOPE {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  left: 10px;
+  z-index: 2;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  transform: translateY(-50%);
+}
+.fmp-ui-carousel__arrow.fmp-scope-SCOPE {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  transition:
+    background-color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    transform 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-carousel__arrow--pressed.fmp-scope-SCOPE {
+  background: rgba(255, 255, 255, 0.42);
+  transform: scale(0.92);
+}
+.fmp-ui-carousel__arrow-icon.fmp-scope-SCOPE {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+}
+.fmp-ui-carousel__dots.fmp-scope-SCOPE {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.fmp-ui-carousel__dots--bottom.fmp-scope-SCOPE {
+  right: 0;
+  bottom: 10px;
+  left: 0;
+  flex-direction: row;
+}
+.fmp-ui-carousel__dots--top.fmp-scope-SCOPE {
+  top: 10px;
+  right: 0;
+  left: 0;
+  flex-direction: row;
+}
+.fmp-ui-carousel__dots--left.fmp-scope-SCOPE {
+  top: 0;
+  bottom: 0;
+  left: 10px;
+  flex-direction: column;
+}
+.fmp-ui-carousel__dots--right.fmp-scope-SCOPE {
+  top: 0;
+  right: 10px;
+  bottom: 0;
+  flex-direction: column;
+}
+.fmp-ui-carousel__dot.fmp-scope-SCOPE {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.42);
+  transition:
+    width 0.3s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    height 0.3s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    background-color 0.3s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    transform 0.3s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-carousel__dot--active.fmp-scope-SCOPE {
+  background: #ffffff;
+  transform: scale(1.12);
+}
+.fmp-ui-carousel__dots--line .fmp-ui-carousel__dot.fmp-scope-SCOPE {
+  width: 16px;
+  height: 4px;
+  border-radius: 2px;
+}
+.fmp-ui-carousel__dots--line .fmp-ui-carousel__dot--active.fmp-scope-SCOPE {
+  width: 24px;
+  background: #ffffff;
+  transform: none;
+}
+.fmp-ui-carousel__dots--left.fmp-ui-carousel__dots--line .fmp-ui-carousel__dot.fmp-scope-SCOPE, .fmp-ui-carousel__dots--right.fmp-ui-carousel__dots--line .fmp-ui-carousel__dot.fmp-scope-SCOPE {
+  width: 4px;
+  height: 16px;
+}
+.fmp-ui-carousel__dots--left.fmp-ui-carousel__dots--line .fmp-ui-carousel__dot--active.fmp-scope-SCOPE, .fmp-ui-carousel__dots--right.fmp-ui-carousel__dots--line .fmp-ui-carousel__dot--active.fmp-scope-SCOPE {
+  width: 4px;
+  height: 24px;
+}
+
+--- JSON ---
+{
+  "component": true,
+  "usingComponents": {},
+  "styleIsolation": "apply-shared"
+}
+
+--- JS ---
+// 由 Vue3 微信小程序编译器自动生成
+// 运行时版本: VERSION
+// 目标平台: wechat
+'use strict';
+
+
+// 引入运行时
+const { createComponent, __fmpComposition } = require('../runtime-injection.js');
+
+// 组件选项
+const componentOptions = {
+    data: function() {
+            return {};
+          },
+    properties: {
+      slides: {
+        type: Array,
+        value: []
+      },
+      autoplay: {
+        type: Boolean,
+        value: false
+      },
+      interval: {
+        type: Number,
+        value: 5000
+      },
+      duration: {
+        type: Number,
+        value: 320
+      },
+      loop: {
+        type: Boolean,
+        value: true
+      },
+      direction: {
+        type: String,
+        value: "horizontal"
+      },
+      showDots: {
+        type: Boolean,
+        value: true
+      },
+      dotType: {
+        type: String,
+        value: "dot"
+      },
+      dotPlacement: {
+        type: String,
+        value: "bottom"
+      },
+      showArrow: {
+        type: Boolean,
+        value: false
+      },
+      height: {
+        type: String,
+        value: "180px"
+      },
+      borderRadius: {
+        type: String,
+        value: "8px"
+      },
+      touchable: {
+        type: Boolean,
+        value: true
+      },
+      currentIndex: {
+        type: null,
+        value: 0
+      }
+    },
+    methods: {
+      to: function(event) {
+    const dataset = event && event.currentTarget && event.currentTarget.dataset;
+    const types = dataset && dataset.fmpArgs;
+    const handler = (function(targetIndex) {
+  const total = this.normalizedSlides.value.length;
+  if (total <= 1) return;
+  let nextIdx = targetIndex;
+  if (this.properties.loop) {
+    nextIdx = (targetIndex % total + total) % total;
+  } else {
+    nextIdx = Math.min(total - 1, Math.max(0, targetIndex));
+  }
+  const prevIdx = this.clampedIndex.value;
+  if (nextIdx === prevIdx) return;
+  {
+    const _modelValue = nextIdx;
+    this.setData({
+      'currentIndex': _modelValue
+    });
+    this._updateComputed();
+    this.triggerEvent('update:currentIndex', _modelValue);
+  }
+  this.triggerEvent('change', nextIdx);
+});
+    if (typeof types !== 'string' || !types.length) {
+      
+      return handler.apply(this, arguments);
+    }
+    const args = Array.from(types, (type, index) => {
+      const value = dataset['arg' + index];
+      if (type === 'n') return Number(value);
+      if (type === 'b') return value === true || value === 'true';
+      if (type === 'l') return null;
+      if (type === 'u') return undefined;
+      return value;
+    });
+    return handler.apply(this, args);
+  },
+      prev: function() {
+  this.to(this.clampedIndex.value - 1);
+},
+      next: function() {
+  this.to(this.clampedIndex.value + 1);
+},
+      onSwiperChange: function(e) {
+  const nextIdx = typeof e?.detail?.current === 'number' ? e.detail.current : 0;
+  const prevIdx = this.clampedIndex.value;
+  if (nextIdx === prevIdx) return;
+  {
+    const _modelValue2 = nextIdx;
+    this.setData({
+      'currentIndex': _modelValue2
+    });
+    this._updateComputed();
+    this.triggerEvent('update:currentIndex', _modelValue2);
+  }
+  this.triggerEvent('change', nextIdx);
+},
+      onSlideTap: function(event) {
+    const dataset = event && event.currentTarget && event.currentTarget.dataset;
+    const types = dataset && dataset.fmpArgs;
+    const handler = (function(idx) {
+  this.triggerEvent('slideClick', idx);
+});
+    if (typeof types !== 'string' || !types.length) {
+      
+      return handler.apply(this, arguments);
+    }
+    const args = Array.from(types, (type, index) => {
+      const value = dataset['arg' + index];
+      if (type === 'n') return Number(value);
+      if (type === 'b') return value === true || value === 'true';
+      if (type === 'l') return null;
+      if (type === 'u') return undefined;
+      return value;
+    });
+    return handler.apply(this, args);
+  },
+      _emitChange: function(detail) { this.triggerEvent('change', detail) },
+      _emitSlideClick: function(detail) { this.triggerEvent('slideClick', detail) },
+      _emitUpdateCurrentIndex: function(detail) { this.triggerEvent('update:currentIndex', detail) },
+      _computed_normalizedSlides: function() {
+    const palette = ['#18a058', '#2080f0', '#f0a020', '#d03050'];
+  return (this.properties.slides || []).map((slide, idx) => ({
+    key: slide.key ?? idx,
+    src: slide.src ?? '',
+    title: slide.title ?? '',
+    description: slide.description ?? '',
+    bgStyle: `background: ${slide.background || palette[idx % 4]};`
+  }));
+  },
+      _computed_clampedIndex: function() {
+    const total = this.normalizedSlides.value.length;
+  if (total === 0) return 0;
+  const raw = Math.floor(this.data.currentIndex || 0);
+  return Math.min(total - 1, Math.max(0, raw));
+  },
+      _computed_containerStyle: function() {
+    return `height: ${this.properties.height || '180px'}; border-radius: ${this.properties.borderRadius || '8px'};`
+  },
+      _updateComputed: function(changes) {
+    const table = [["normalizedSlides",["slides"]],["clampedIndex",["currentIndex","slides"]],["containerStyle",["height","borderRadius"]]];
+    const writes = changes?.map(key => key.replace(/\[(\d+)\]/g, '.$1'));
+    const affected = deps => !deps || writes.some(write => deps.some(dep =>
+      dep === write || dep.startsWith(write + '.') || write.startsWith(dep + '.')
+    ));
+    if (writes) {
+      for (const [key, deps] of table) {
+        if (this[key]?._isComputed && affected(deps)) this[key]._dirty = true;
+      }
+    }
+    const patch = {};
+    for (const [key, deps] of table) {
+      const computed = this[key];
+      if (computed?._isComputed) {
+        void computed.value;
+      } else if (!writes || affected(deps)) {
+        const value = this['_computed_' + key]();
+        if ((value !== null && typeof value === 'object') || !Object.is(this.data?.[key], value)) patch[key] = value;
+      }
+    }
+    if (Object.keys(patch).length) (this._setComputedData || this.setData).call(this, patch);
+  }
+    },
+    observers: {
+      slides: function() {
+    if (this.__computedReady) this._updateComputed(["slides"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      currentIndex: function() {
+    if (this.__computedReady) this._updateComputed(["currentIndex"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      height: function() {
+    if (this.__computedReady) this._updateComputed(["height"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  },
+      borderRadius: function() {
+    if (this.__computedReady) this._updateComputed(["borderRadius"]);
+    if (typeof this._queueWatchers === 'function') this._queueWatchers();
+  }
+    },
+    options: {
+      multipleSlots: true
+    },
+    _reactiveVariables: [{
+        name: "normalizedSlides",
+        type: "computed",
+        initialValue: function() {
+  const palette = ['#18a058', '#2080f0', '#f0a020', '#d03050'];
+  return (this.properties.slides || []).map((slide, idx) => ({
+    key: slide.key ?? idx,
+    src: slide.src ?? '',
+    title: slide.title ?? '',
+    description: slide.description ?? '',
+    bgStyle: `background: ${slide.background || palette[idx % 4]};`
+  }));
+}
+      }, {
+        name: "clampedIndex",
+        type: "computed",
+        initialValue: function() {
+  const total = this.normalizedSlides.value.length;
+  if (total === 0) return 0;
+  const raw = Math.floor(this.data.currentIndex || 0);
+  return Math.min(total - 1, Math.max(0, raw));
+}
+      }, {
+        name: "containerStyle",
+        type: "computed",
+        initialValue: function() { return `height: ${this.properties.height || '180px'}; border-radius: ${this.properties.borderRadius || '8px'};` }
+      }],
+    behaviors: ["wx://component-export"],
+    export: function() { return __fmpComposition.exportComponent(this, [["prev","prev"],["next","next"],["to","to"]], "__fmp_packages/PACKAGE-comp.vue"); }
+  };
+
+// 创建组件
+Component(createComponent(componentOptions));

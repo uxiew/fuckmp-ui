@@ -91,10 +91,15 @@ function onSlideChange(event: { detail?: { value?: number } }) {
   background: rgba(24, 160, 88, 0.12);
   color: var(--fmp-ui-primary-color, #18a058);
   text-align: center;
+  transition:
+    background-color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    transform 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .fmp-ui-slider__badge--dragging {
   background: var(--fmp-ui-primary-color, #18a058);
   color: #fff;
+  transform: scale(1.08);
 }
 .fmp-ui-slider__badge-text {
   font-size: 12px;

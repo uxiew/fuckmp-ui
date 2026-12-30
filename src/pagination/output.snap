@@ -47,7 +47,7 @@ function classes(value, encoded) {
 
 module.exports = { classes: classes };
 </wxs>
-<view class="{{'fmp-ui-pagination' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-pagination--' + mergedSize)], [2, [['fmp-ui-pagination--disabled', disabled]]]]], true))}} fmp-scope-SCOPE"><button disabled="{{!canPrev}}" aria-label="上一页" bind:tap="prevPage" class="{{'fmp-ui-pagination__btn' + ' ' + (!canPrev ? 'fmp-ui-pagination__btn--disabled' : '')}} fmp-scope-SCOPE"><text class="fmp-scope-SCOPE">{{prevText}}</text></button><view wx:if="{{simple}}" class="fmp-ui-pagination__simple fmp-scope-SCOPE"><text class="fmp-ui-pagination__simple-current fmp-scope-SCOPE">{{currentPage}}</text><text class="fmp-ui-pagination__simple-sep fmp-scope-SCOPE"> / </text><text class="fmp-ui-pagination__simple-total fmp-scope-SCOPE">{{totalPages}}</text></view><view wx:else class="fmp-ui-pagination__pages fmp-scope-SCOPE"><button wx:for="{{pageEntries}}" wx:for-item="entry" wx:for-index="__fmpIndex727" wx:key="key" disabled="{{disabled}}" bind:tap="goToPage" data-arg0="{{entry.target}}" data-fmp-args="v" class="{{'fmp-ui-pagination__item' + ' ' + (((entry.active ? 'fmp-ui-pagination__item--active' : '') + ' ' + (entry.ellipsis ? 'fmp-ui-pagination__item--ellipsis' : '')))}} fmp-scope-SCOPE"><text class="fmp-scope-SCOPE">{{entry.label}}</text></button></view><button disabled="{{!canNext}}" aria-label="下一页" bind:tap="nextPage" class="{{'fmp-ui-pagination__btn' + ' ' + (!canNext ? 'fmp-ui-pagination__btn--disabled' : '')}} fmp-scope-SCOPE"><text class="fmp-scope-SCOPE">{{nextText}}</text></button></view>
+<view class="{{'fmp-ui-pagination' + ' ' + (fmpBindings.classes([1, [[0, ('fmp-ui-pagination--' + mergedSize)], [2, [['fmp-ui-pagination--disabled', disabled]]]]], true))}} fmp-scope-SCOPE"><button hover-class="{{canPrev ? 'fmp-ui-pagination__btn--pressed' : 'none'}}" disabled="{{!canPrev}}" aria-label="上一页" bind:tap="prevPage" class="{{'fmp-ui-pagination__btn' + ' ' + (!canPrev ? 'fmp-ui-pagination__btn--disabled' : '')}} fmp-scope-SCOPE"><text class="fmp-scope-SCOPE">{{prevText}}</text></button><view wx:if="{{simple}}" class="fmp-ui-pagination__simple fmp-scope-SCOPE"><text class="fmp-ui-pagination__simple-current fmp-scope-SCOPE">{{currentPage}}</text><text class="fmp-ui-pagination__simple-sep fmp-scope-SCOPE"> / </text><text class="fmp-ui-pagination__simple-total fmp-scope-SCOPE">{{totalPages}}</text></view><view wx:else class="fmp-ui-pagination__pages fmp-scope-SCOPE"><button wx:for="{{pageEntries}}" wx:for-item="entry" wx:for-index="__fmpIndex801" wx:key="key" hover-class="{{disabled ? 'none' : 'fmp-ui-pagination__item--pressed'}}" disabled="{{disabled}}" bind:tap="goToPage" data-arg0="{{entry.target}}" data-fmp-args="v" class="{{'fmp-ui-pagination__item' + ' ' + (((entry.active ? 'fmp-ui-pagination__item--active' : '') + ' ' + (entry.ellipsis ? 'fmp-ui-pagination__item--ellipsis' : '')))}} fmp-scope-SCOPE"><text class="fmp-scope-SCOPE">{{entry.label}}</text></button></view><button hover-class="{{canNext ? 'fmp-ui-pagination__btn--pressed' : 'none'}}" disabled="{{!canNext}}" aria-label="下一页" bind:tap="nextPage" class="{{'fmp-ui-pagination__btn' + ' ' + (!canNext ? 'fmp-ui-pagination__btn--disabled' : '')}} fmp-scope-SCOPE"><text class="fmp-scope-SCOPE">{{nextText}}</text></button></view>
 
 --- WXSS ---
 :host { display: block; width: 100%; }
@@ -78,6 +78,16 @@ module.exports = { classes: classes };
   color: var(--fmp-ui-text-color, rgb(51, 54, 57));
   font-size: 13px;
   line-height: 1;
+  transition:
+    background-color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    border-color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    color 0.2s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1)),
+    transform 0.14s var(--fmp-ui-bezier, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.fmp-ui-pagination__btn--pressed.fmp-scope-SCOPE, .fmp-ui-pagination__item--pressed.fmp-scope-SCOPE {
+  border-color: var(--fmp-ui-primary-color, #18a058);
+  color: var(--fmp-ui-primary-color, #18a058);
+  transform: scale(0.96);
 }
 .fmp-ui-pagination--small .fmp-ui-pagination__btn.fmp-scope-SCOPE, .fmp-ui-pagination--small .fmp-ui-pagination__item.fmp-scope-SCOPE {
   min-width: 26px;
